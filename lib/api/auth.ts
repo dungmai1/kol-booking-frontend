@@ -1,4 +1,4 @@
-import { api, saveTokens, clearTokens } from './client';
+import { api, saveTokens } from './client';
 import type {
   AuthTokens,
   MeResponse,
@@ -21,11 +21,8 @@ export const authApi = {
     return api.post<AuthTokens>('/auth/register', data);
   },
 
-  async login(data: LoginRequest): Promise<AuthTokens> {
-    clearTokens();
-    const tokens = await api.post<AuthTokens>('/auth/login', data);
-    saveTokens(tokens);
-    return tokens;
+  login(data: LoginRequest): Promise<AuthTokens> {
+    return api.post<AuthTokens>('/auth/login', data);
   },
 
   async refresh(data: RefreshTokenRequest): Promise<AuthTokens> {
@@ -35,8 +32,7 @@ export const authApi = {
   },
 
   async logout(data: LogoutRequest): Promise<void> {
-    await api.post('/auth/logout', data);
-    clearTokens();
+    await api.post('/auth/logout', data, { authenticated: false, retryUnauthorized: false });
   },
 
   verifyEmail(data: VerifyEmailRequest): Promise<AuthTokens> {

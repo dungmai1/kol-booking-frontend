@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, ApiError } from './client';
 
 export interface KolSearchCriteria {
   category: string | null;
@@ -42,6 +42,7 @@ export interface AiChatRequest {
 
 export interface AiChatResponse {
   conversationId: string;
+  expiresAt?: string;
   reply: string;
   intent: string;
   criteria: KolSearchCriteria;
@@ -56,11 +57,19 @@ export interface AiHealthResponse {
 }
 
 export const aiAssistantApi = {
-  health(): Promise<AiHealthResponse> {
-    return api.get<AiHealthResponse>('/ai-assistant/health');
+  async health(signal?: AbortSignal): Promise<AiHealthResponse> {
+    const data = await api.get<AiHealthResponse>('/ai-assistant/health', { signal, authenticated: false });
+    if (typeof data?.status !== 'string' || !data.status.trim()) {
+      throw new ApiError(200, null, 'Không xác định được trạng thái dịch vụ.', 'malformed');
+    }
+    return data;
   },
 
-  chat(data: AiChatRequest): Promise<AiChatResponse> {
-    return api.post<AiChatResponse>('/ai-assistant/chat', data);
+  async chat(data: AiChatRequest, signal?: AbortSignal): Promise<AiChatResponse> {
+    const reply = await api.post<AiChatResponse>('/ai-assistant/chat', data, { signal, retryUnauthorized: false });
+    if (typeof reply?.conversationId !== 'string' || !reply.conversationId.trim() || typeof reply.reply !== 'string') {
+      throw new ApiError(200, null, 'Phản hồi AI không hợp lệ.', 'malformed');
+    }
+    return reply;
   },
 };

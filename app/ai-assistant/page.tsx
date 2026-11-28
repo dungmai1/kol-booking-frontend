@@ -2,23 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   Bot,
-  CheckCircle2,
   ChevronDown,
   History,
   Loader2,
   MessageSquarePlus,
-  RefreshCw,
   SendHorizontal,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   UserRound,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { Header } from '@/components/header';
 import {
   Sheet,
@@ -36,7 +32,10 @@ import {
   type KolSearchCriteria,
 } from '@/lib/api/ai-assistant';
 import { formatMinPrice } from '@/lib/utils';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { ApiError, getAuthSession, resolveMediaUrl } from '@/lib/api/client';
+import { authApi } from '@/lib/api/auth';
+import { brandApi } from '@/lib/api/brand';
+import { conversationExpiresAt, isConversationExpired, MAX_CONVERSATIONS, readAssistantCache, writeAssistantCache } from '@/lib/ai-assistant/cache';
 
 type Message = {
   id: string;
@@ -45,19 +44,24 @@ type Message = {
   clarificationQuestions?: string[];
 };
 
-type ServiceStatus = 'checking' | 'ready' | 'processing' | 'error';
+type ServiceStatus = { kind: 'checking' | 'unavailable' } | { kind: 'reported'; status: string };
+type ResultState = 'untouched' | 'clarifying' | 'empty' | 'results';
+type ResetReason = 'unavailable' | 'expired' | 'evicted' | 'notFound';
+type ChatError = { kind: 'error'; message: string; prompt: string; retry?: { conversationId: string | null } };
+type Turn = { kind: 'idle' | 'pending' | 'slow' } | ChatError;
 type ActivePanel = 'chat' | 'results';
 type SortKey = 'matchScore' | 'followers' | 'price' | 'rating';
 
-const STORAGE_KEY = 'kol_ai_assistant_conversation_id';
-const HISTORY_STORAGE_KEY = 'kol_ai_assistant_conversation_history';
-const MAX_HISTORY_ITEMS = 20;
+const MAX_MESSAGE_LENGTH = 4000;
 const LOGIN_REDIRECT_URL = `/auth/login?redirect=${encodeURIComponent('/ai-assistant')}`;
 
 type ConversationHistoryItem = {
   conversationId: string;
   title: string;
-  updatedAt: string;
+  createdAt: number;
+  lastActivityAt: number;
+  expiresAt?: number;
+  resultState: ResultState;
   messages: Message[];
   criteria: KolSearchCriteria;
   recommendations: KolRecommendationItem[];
@@ -86,68 +90,126 @@ const PROMPT_EXAMPLES = [
 const QUICK_PLATFORM_REPLIES = ['TikTok', 'Instagram', 'YouTube', 'Facebook'];
 
 export default function AiAssistantPage() {
-  const router = useRouter();
-  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [criteria, setCriteria] = useState<KolSearchCriteria>(EMPTY_CRITERIA);
-  const [recommendations, setRecommendations] = useState<KolRecommendationItem[]>([]);
-  const [selectedKolId, setSelectedKolId] = useState<number | null>(null);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [slowLoading, setSlowLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [serviceStatus, setServiceStatus] = useState<ServiceStatus>('checking');
-  const [activePanel, setActivePanel] = useState<ActivePanel>('chat');
-  const [sortKey, setSortKey] = useState<SortKey>('matchScore');
-  const [conversationHistory, setConversationHistory] = useState<ConversationHistoryItem[]>([]);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const messagesRef = useRef<Message[]>([]);
+  const { user, isLoading } = useAuth();
+  const session = getAuthSession();
+  const isBrand = user?.role === 'BRAND' && user.status === 'ACTIVE' && user.userId > 0;
+
+  if (!isLoading && isBrand) {
+    return <BrandEligibility key={`${user.userId}:${session}`} userId={user.userId} email={user.email} session={session} />;
+  }
+  return <AssistantGate kind={isLoading ? 'checking' : 'restricted'} guest={!user} />;
+}
+
+function AssistantGate({ kind, guest, onRetry }: {
+  kind: 'checking' | 'restricted' | 'error'; guest?: boolean; onRetry?: () => void;
+}) {
+  return (
+    <>
+      <Header />
+      <main className="min-h-screen bg-surface-soft px-4 py-8">
+        <section className="mx-auto max-w-xl rounded-md border border-hairline bg-canvas p-6">
+          <h1 className="font-display text-[22px] font-bold text-ink">Tìm KOL bằng AI</h1>
+          {kind === 'checking' ? <p role="status">Đang kiểm tra quyền truy cập…</p>
+            : kind === 'error' ? <p role="alert">Chưa xác minh được hồ sơ Brand.</p>
+              : <p className="mt-2">Hồ sơ brand chưa được duyệt. Trợ lý chỉ mở cho tài khoản Brand đang hoạt động có hồ sơ đã duyệt.</p>}
+          {guest && kind === 'restricted' && <Link href={LOGIN_REDIRECT_URL} className="btn-pin-primary mt-4">Đăng nhập</Link>}
+          {onRetry && <button type="button" onClick={onRetry} className="btn-pin-secondary mt-4">Kiểm tra lại hồ sơ</button>}
+        </section>
+      </main>
+    </>
+  );
+}
+
+function BrandEligibility({ userId, email, session }: { userId: number; email: string; session: string | null }) {
+  const [gate, setGate] = useState<'checking' | 'restricted' | 'error' | 'approved'>('checking');
+  const [check, setCheck] = useState(0);
 
   useEffect(() => {
-    const history = readConversationHistory();
-    setConversationHistory(history);
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-
-    const savedConversation = history.find((item) => item.conversationId === saved);
-    if (savedConversation) {
-      hydrateConversation(savedConversation);
-      return;
-    }
-
-    setConversationId(saved);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    aiAssistantApi
-      .health()
-      .then(() => {
-        if (!cancelled) setServiceStatus('ready');
+    let live = true;
+    Promise.all([authApi.getMe(), brandApi.getMyProfile()])
+      .then(([user, profile]) => {
+        if (!live || getAuthSession() !== session) return;
+        setGate(user.id === userId && user.role === 'BRAND' && user.status === 'ACTIVE' &&
+          profile.userId === userId && profile.status === 'APPROVED' ? 'approved' : 'restricted');
       })
       .catch(() => {
-        if (!cancelled) setServiceStatus('error');
+        if (live && getAuthSession() === session) setGate('error');
+      });
+    return () => { live = false; };
+  }, [userId, session, check]);
+
+  if (gate !== 'approved') return <AssistantGate kind={gate} onRetry={gate === 'error' ? () => {
+    setGate('checking');
+    setCheck((value) => value + 1);
+  } : undefined} />;
+  return <AssistantWorkspace userId={userId} email={email} session={session} onNotApproved={() => setGate('restricted')} />;
+}
+
+function AssistantWorkspace({ userId, email, session, onNotApproved }: {
+  userId: number; email: string; session: string | null; onNotApproved: () => void;
+}) {
+  const [initial] = useState(() => readSnapshot(userId));
+  const [history, setHistory] = useState(initial.history);
+  const cache = useRef(initial);
+  const [conversation, setConversation] = useState(initial.active);
+  const conversationId = conversation?.conversationId ?? null;
+  const messages = conversation?.messages ?? [];
+  const criteria = conversation?.criteria ?? EMPTY_CRITERIA;
+  const recommendations = conversation?.recommendations ?? [];
+  const selectedKolId = conversation?.selectedKolId ?? null;
+  const [input, setInput] = useState('');
+  const [turn, setTurn] = useState<Turn>({ kind: 'idle' });
+  const [pendingMessage, setPendingMessage] = useState<Message | null>(null);
+  const [resetReason, setResetReason] = useState<ResetReason | null>(initial.expired ? 'unavailable' : null);
+  const [serviceStatus, setServiceStatus] = useState<ServiceStatus>({ kind: 'checking' });
+  const [activePanel, setActivePanel] = useState<ActivePanel>('chat');
+  const [sortKey, setSortKey] = useState<SortKey>('matchScore');
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const isLoading = turn.kind === 'pending' || turn.kind === 'slow';
+
+  useEffect(() => {
+    if (getAuthSession() === session) saveSnapshot(userId, initial);
+    const controller = new AbortController();
+    aiAssistantApi.health(controller.signal)
+      .then(({ status }) => {
+        if (!controller.signal.aborted) setServiceStatus({ kind: 'reported', status });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setServiceStatus({ kind: 'unavailable' });
       });
     return () => {
-      cancelled = true;
+      controller.abort();
+      request.current?.abort();
+      request.current = null;
     };
-  }, []);
+  }, [initial, session, userId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, isLoading, slowLoading]);
+  }, [conversation, pendingMessage, turn.kind]);
 
   useEffect(() => {
-    if (!isLoading) {
-      setSlowLoading(false);
-      return;
+    if (!history.length) return;
+    const expiresAt = Math.min(...history.map((item) => conversationExpiresAt(item.createdAt, item.lastActivityAt, item.expiresAt)));
+    function prune() {
+      if (getAuthSession() !== session) return;
+      const current = cache.current;
+      if (current.active && hasExpired(current.active)) {
+        // A turn sent before the deadline can receive a new deadline or a typed 404.
+        if (!request.current) expireConversation(current.active);
+      } else if (current.history.some(hasExpired)) {
+        persist(current.active, current.history, current.expired);
+      }
     }
-    const timer = window.setTimeout(() => setSlowLoading(true), 3000);
-    return () => window.clearTimeout(timer);
-  }, [isLoading]);
+    const timer = window.setTimeout(prune, Math.max(0, expiresAt - Date.now()));
+    window.addEventListener('focus', prune);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', prune);
+    };
+  });
 
   const sortedRecommendations = useMemo(() => {
     return [...recommendations].sort((a, b) => {
@@ -158,172 +220,177 @@ export default function AiAssistantPage() {
     });
   }, [recommendations, sortKey]);
 
-  const selectedKol = useMemo(() => {
-    if (!sortedRecommendations.length) return null;
-    return sortedRecommendations.find((kol) => kol.kolId === selectedKolId) ?? sortedRecommendations[0];
-  }, [selectedKolId, sortedRecommendations]);
+  const selectedKol = sortedRecommendations.find((kol) => kol.kolId === selectedKolId) ?? sortedRecommendations[0] ?? null;
 
-  async function sendMessage(text = input.trim()) {
-    const message = text.trim();
-    if (!message || isLoading) return;
-    if (isAuthLoading) return;
-    if (!isAuthenticated) {
-      toast.error('Vui lòng đăng nhập để gửi tin nhắn cho AI.');
-      router.push(LOGIN_REDIRECT_URL);
+  function persist(active: ConversationHistoryItem | null, items: ConversationHistoryItem[], wasExpired = false) {
+    if (getAuthSession() !== session) return;
+    const history = items.filter((item) => !hasExpired(item))
+      .sort((a, b) => b.lastActivityAt - a.lastActivityAt).slice(0, MAX_CONVERSATIONS);
+    const snapshot = { active, history, expired: wasExpired };
+    cache.current = snapshot;
+    saveSnapshot(userId, snapshot);
+    setHistory(history);
+    setConversation(active);
+  }
+
+  function abandonTurn() {
+    request.current?.abort();
+    request.current = null;
+    setTurn({ kind: 'idle' });
+    setPendingMessage(null);
+  }
+
+  function expireConversation(item: ConversationHistoryItem, reason: ResetReason = 'unavailable') {
+    persist(null, cache.current.history.filter((entry) => entry.conversationId !== item.conversationId), true);
+    abandonTurn();
+    setResetReason(reason);
+    setActivePanel('chat');
+  }
+
+  async function sendMessage(text = input, retryConversationId?: string | null) {
+    if (getAuthSession() !== session || request.current) return;
+    const prompt = text.trim();
+    if (!prompt || (retryConversationId === undefined && turn.kind === 'error' && turn.prompt === prompt)) return;
+    if (prompt.length > MAX_MESSAGE_LENGTH) {
+      setTurn({ kind: 'error', message: 'Tin nhắn không được dài quá 4000 ký tự.', prompt });
+      return;
+    }
+    const before = cache.current.active;
+    const baseId = before?.conversationId ?? null;
+    if (retryConversationId !== undefined && retryConversationId !== baseId) return;
+    if (before && hasExpired(before)) {
+      expireConversation(before);
       return;
     }
 
-    const userMessage: Message = { id: crypto.randomUUID(), role: 'user', content: message };
-    const nextMessages = [...messagesRef.current, userMessage];
-
-    setError('');
-    setIsLoading(true);
-    setServiceStatus('processing');
-    setConversationMessages(nextMessages);
+    const controller = new AbortController();
+    request.current = controller;
+    const ownsRequest = () => request.current === controller && !controller.signal.aborted && getAuthSession() === session;
+    const sentAt = Date.now();
+    const userMessage: Message = { id: crypto.randomUUID(), role: 'user', content: prompt };
+    setPendingMessage(userMessage);
+    setTurn({ kind: 'pending' });
+    setResetReason(null);
+    const timer = window.setTimeout(() => {
+      if (ownsRequest()) setTurn({ kind: 'slow' });
+    }, 3000);
 
     try {
-      const response = await aiAssistantApi.chat({
-        conversationId,
-        message,
-      });
-      applyChatResponse(response);
+      const response = await aiAssistantApi.chat({ conversationId: baseId, message: prompt }, controller.signal);
+      if (!ownsRequest()) return;
+      const continues = before?.conversationId === response.conversationId;
+      const nextRecommendations = (Array.isArray(response.recommendations) ? response.recommendations : [])
+        .map(normalizeRecommendation).filter((item): item is KolRecommendationItem => item !== null);
+      const questions = Array.isArray(response.clarificationQuestions)
+        ? response.clarificationQuestions.filter((item) => typeof item === 'string') : [];
+      const nextMessages: Message[] = [...(continues ? before.messages : []), userMessage, {
+        id: crypto.randomUUID(), role: 'assistant', content: response.reply, clarificationQuestions: questions,
+      }];
+      const item: ConversationHistoryItem = {
+        conversationId: response.conversationId,
+        title: getConversationTitle(nextMessages),
+        createdAt: continues ? before.createdAt : sentAt,
+        lastActivityAt: sentAt,
+        expiresAt: parseExpiry(response.expiresAt) ?? (continues ? before.expiresAt : undefined),
+        messages: nextMessages,
+        criteria: normalizeCriteria(response.criteria),
+        recommendations: nextRecommendations,
+        selectedKolId: nextRecommendations[0]?.kolId ?? null,
+        resultState: response.needClarification === true ? 'clarifying' : nextRecommendations.length ? 'results' : 'empty',
+      };
+      if (hasExpired(item)) {
+        expireConversation(item);
+        return;
+      }
+      persist(item, [item, ...cache.current.history.filter((entry) => entry.conversationId !== baseId && entry.conversationId !== item.conversationId)]);
+      setTurn({ kind: 'idle' });
       setInput('');
-    } catch {
-      setError('Không thể lấy đề xuất lúc này. Vui lòng thử lại sau.');
-      setInput(message);
-      setConversationMessages([
-        ...messagesRef.current,
-        {
-          id: crypto.randomUUID(),
-          role: 'assistant',
-          content: 'Không thể lấy đề xuất lúc này. Vui lòng thử lại sau.',
-        },
-      ]);
-      setServiceStatus('error');
+      if (item.resultState === 'results') setActivePanel('results');
+    } catch (error) {
+      if (!ownsRequest()) return;
+      if (error instanceof ApiError && error.status === 403 && error.errorCode === 'BRAND_PROFILE_NOT_APPROVED') {
+        onNotApproved();
+        return;
+      }
+      const reason = getResetReason(error);
+      if (before && reason) {
+        expireConversation(before, reason);
+        return;
+      }
+      const failure = classifyChatError(error);
+      setTurn({ kind: 'error', message: failure.message, prompt,
+        retry: failure.retryable ? { conversationId: baseId } : undefined });
+      setInput(prompt);
     } finally {
-      setIsLoading(false);
-      setServiceStatus((current) => (current === 'processing' ? 'ready' : current));
-    }
-  }
-
-  function applyChatResponse(response: AiChatResponse) {
-    const nextCriteria = response.criteria ?? EMPTY_CRITERIA;
-    const nextRecommendations = response.recommendations ?? [];
-    const nextSelectedKolId = nextRecommendations[0]?.kolId ?? null;
-    const nextMessages = [
-      ...messagesRef.current,
-      {
-        id: crypto.randomUUID(),
-        role: 'assistant' as const,
-        content: response.reply,
-        clarificationQuestions: response.clarificationQuestions,
-      },
-    ];
-
-    setConversationId(response.conversationId);
-    localStorage.setItem(STORAGE_KEY, response.conversationId);
-    setCriteria(nextCriteria);
-    setRecommendations(nextRecommendations);
-    setSelectedKolId(nextSelectedKolId);
-    setConversationMessages(nextMessages);
-    upsertConversationHistory({
-      conversationId: response.conversationId,
-      title: getConversationTitle(nextMessages),
-      updatedAt: new Date().toISOString(),
-      messages: nextMessages,
-      criteria: nextCriteria,
-      recommendations: nextRecommendations,
-      selectedKolId: nextSelectedKolId,
-    });
-    if (nextRecommendations.length) {
-      setActivePanel('results');
+      window.clearTimeout(timer);
+      if (ownsRequest()) {
+        request.current = null;
+        setPendingMessage(null);
+      }
     }
   }
 
   function startNewConversation() {
-    localStorage.removeItem(STORAGE_KEY);
-    setConversationId(null);
-    setConversationMessages([]);
-    setCriteria(EMPTY_CRITERIA);
-    setRecommendations([]);
-    setSelectedKolId(null);
+    abandonTurn();
+    persist(null, cache.current.history);
     setInput('');
-    setError('');
+    setResetReason(null);
     setActivePanel('chat');
     setHistoryOpen(false);
   }
 
   function hydrateConversation(item: ConversationHistoryItem) {
-    const nextCriteria = item.criteria ?? EMPTY_CRITERIA;
-    const nextRecommendations = item.recommendations ?? [];
-
-    setConversationId(item.conversationId);
-    localStorage.setItem(STORAGE_KEY, item.conversationId);
-    setConversationMessages(item.messages);
-    setCriteria(nextCriteria);
-    setRecommendations(nextRecommendations);
-    setSelectedKolId(item.selectedKolId ?? nextRecommendations[0]?.kolId ?? null);
+    abandonTurn();
     setInput('');
-    setError('');
-    setActivePanel(nextRecommendations.length ? 'results' : 'chat');
     setHistoryOpen(false);
+    if (hasExpired(item)) {
+      expireConversation(item);
+      return;
+    }
+    persist(item, cache.current.history);
+    setResetReason(null);
+    setActivePanel(item.resultState === 'results' ? 'results' : 'chat');
   }
 
   function deleteConversation(conversationToDelete: string) {
-    const nextHistory = conversationHistory.filter((item) => item.conversationId !== conversationToDelete);
-    writeConversationHistory(nextHistory);
-    setConversationHistory(nextHistory);
-
-    if (conversationId === conversationToDelete) {
-      startNewConversation();
+    const current = cache.current;
+    const nextHistory = current.history.filter((item) => item.conversationId !== conversationToDelete);
+    if (current.active?.conversationId === conversationToDelete) {
+      abandonTurn();
+      persist(null, nextHistory);
+      setInput('');
+      setResetReason(null);
+      setActivePanel('chat');
+    } else {
+      persist(current.active, nextHistory, current.expired);
     }
   }
 
   function selectKol(kolId: number) {
-    setSelectedKolId(kolId);
-    if (!conversationId || messagesRef.current.length === 0) return;
-
-    upsertConversationHistory({
-      conversationId,
-      title: getConversationTitle(messagesRef.current),
-      updatedAt: new Date().toISOString(),
-      messages: messagesRef.current,
-      criteria,
-      recommendations,
-      selectedKolId: kolId,
-    });
+    const active = cache.current.active;
+    if (!active || hasExpired(active)) return;
+    const selected = { ...active, selectedKolId: kolId };
+    persist(selected, cache.current.history.map((item) => item.conversationId === active.conversationId ? selected : item));
   }
 
-  function setConversationMessages(nextMessages: Message[]) {
-    messagesRef.current = nextMessages;
-    setMessages(nextMessages);
-  }
-
-  function upsertConversationHistory(item: ConversationHistoryItem) {
-    const current = readConversationHistory();
-    const nextHistory = [
-      item,
-      ...current.filter((historyItem) => historyItem.conversationId !== item.conversationId),
-    ].slice(0, MAX_HISTORY_ITEMS);
-
-    writeConversationHistory(nextHistory);
-    setConversationHistory(nextHistory);
-  }
-
+  const failure = turn.kind === 'error' ? turn : null;
+  const retry = failure?.retry;
   const chatPanel = (
     <ChatPanel
-      messages={messages}
+      messages={pendingMessage ? [...messages, pendingMessage] : messages}
       input={input}
       isLoading={isLoading}
-      slowLoading={slowLoading}
-      error={error}
+      slowLoading={turn.kind === 'slow'}
+      error={failure?.message ?? ''}
+      resetReason={resetReason}
+      onStartNew={startNewConversation}
+      onRetry={retry && failure ? () => { void sendMessage(failure.prompt, retry.conversationId); } : undefined}
+      canSend={!!input.trim() && input.trim() !== failure?.prompt}
       onInputChange={setInput}
       onSend={() => sendMessage()}
       onPromptClick={setInput}
       onQuickReply={sendMessage}
       messagesEndRef={messagesEndRef}
-      canSendChat={isAuthenticated}
-      isAuthLoading={isAuthLoading}
     />
   );
 
@@ -335,8 +402,9 @@ export default function AiAssistantPage() {
       sortKey={sortKey}
       onSortChange={setSortKey}
       onSelectKol={selectKol}
-      onRetry={() => input.trim() && sendMessage()}
-      hasConversation={messages.length > 0 || !!conversationId}
+      pending={isLoading}
+      resultState={conversation?.resultState ?? 'untouched'}
+      failed={!!failure}
     />
   );
 
@@ -347,16 +415,16 @@ export default function AiAssistantPage() {
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-4 sm:py-6">
           <section className="bg-canvas border border-hairline rounded-md overflow-hidden">
             <AssistantHeader
-              status={isLoading ? 'processing' : serviceStatus}
+              status={serviceStatus}
               conversationId={conversationId}
-              brandLabel={isAuthenticated ? user?.email ?? 'Brand' : 'Chưa đăng nhập'}
-              historyCount={conversationHistory.length}
+              brandLabel={email}
+              historyCount={history.length}
               onOpenHistory={() => setHistoryOpen(true)}
               onNewConversation={startNewConversation}
             />
             <ConversationHistorySheet
               open={historyOpen}
-              conversations={conversationHistory}
+              conversations={history}
               activeConversationId={conversationId}
               onOpenChange={setHistoryOpen}
               onSelect={hydrateConversation}
@@ -510,7 +578,7 @@ function ConversationHistorySheet({
                         )}
                       </div>
                       <p className="mt-1 text-xs text-mute">
-                        {formatConversationTime(conversation.updatedAt)}
+                        {formatConversationTime(new Date(conversation.lastActivityAt).toISOString())}
                         {recommendationCount > 0 ? ` · ${recommendationCount} KOL` : ''}
                       </p>
                       <p className="mt-1 truncate text-xs text-ash">
@@ -544,33 +612,11 @@ function ConversationHistorySheet({
 }
 
 function StatusPill({ status }: { status: ServiceStatus }) {
-  const data: Record<ServiceStatus, { label: string; className: string; icon: React.ReactNode }> = {
-    checking: {
-      label: 'Đang kiểm tra',
-      className: 'bg-surface-card text-mute',
-      icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
-    },
-    ready: {
-      label: 'Sẵn sàng',
-      className: 'bg-success-pale text-success-deep',
-      icon: <CheckCircle2 className="h-3.5 w-3.5" />,
-    },
-    processing: {
-      label: 'Đang xử lý',
-      className: 'bg-ink text-on-dark',
-      icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
-    },
-    error: {
-      label: 'Lỗi backend',
-      className: 'bg-pin-red text-on-dark',
-      icon: <AlertCircle className="h-3.5 w-3.5" />,
-    },
-  };
-
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${data[status].className}`}>
-      {data[status].icon}
-      {data[status].label}
+    <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-surface-card px-3 py-1 text-xs font-bold text-mute">
+      {status.kind === 'checking' ? 'Đang kiểm tra dịch vụ'
+        : status.kind === 'reported' ? `Trạng thái báo cáo: ${status.status.trim().slice(0, 48)}`
+          : 'Chưa xác định được trạng thái dịch vụ'}
     </span>
   );
 }
@@ -581,26 +627,30 @@ function ChatPanel({
   isLoading,
   slowLoading,
   error,
+  resetReason,
+  onStartNew,
+  onRetry,
+  canSend,
   onInputChange,
   onSend,
   onPromptClick,
   onQuickReply,
   messagesEndRef,
-  canSendChat,
-  isAuthLoading,
 }: {
   messages: Message[];
   input: string;
   isLoading: boolean;
   slowLoading: boolean;
   error: string;
+  resetReason: ResetReason | null;
+  onStartNew: () => void;
+  onRetry?: () => void;
+  canSend: boolean;
   onInputChange: (value: string) => void;
   onSend: () => void;
   onPromptClick: (value: string) => void;
   onQuickReply: (value: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
-  canSendChat: boolean;
-  isAuthLoading: boolean;
 }) {
   return (
     <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-canvas">
@@ -641,7 +691,7 @@ function ChatPanel({
                 <div className="rounded-md bg-surface-card px-4 py-3 text-sm text-ink">
                   <span className="inline-flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    {slowLoading ? 'Đang lấy dữ liệu KOL phù hợp...' : 'Đang phân tích yêu cầu...'}
+                    {slowLoading ? 'Phản hồi đang mất nhiều thời gian hơn…' : 'Đang chờ phản hồi…'}
                   </span>
                 </div>
               </div>
@@ -652,10 +702,16 @@ function ChatPanel({
       </div>
 
       <div className="border-t border-hairline-soft bg-canvas p-3 sm:p-4">
+        {resetReason && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+            <p role="status">{RESET_MESSAGES[resetReason]}</p>
+            <button type="button" className="btn-pin-secondary" onClick={onStartNew}>Bắt đầu phiên mới</button>
+          </div>
+        )}
         {error && (
-          <div className="mb-3 flex items-center gap-2 rounded-md border border-pin-red/30 bg-pin-red/5 px-3 py-2 text-sm font-semibold text-pin-red">
-            <AlertCircle className="h-4 w-4" />
-            {error}
+          <div className="mb-3 rounded-md border border-pin-red/30 bg-pin-red/5 px-3 py-2 text-sm font-semibold text-pin-red">
+            <p role="alert" className="flex items-center gap-2"><AlertCircle className="h-4 w-4" />{error}</p>
+            {onRetry && <button type="button" onClick={onRetry} className="btn-pin-secondary mt-2">Thử gửi lại</button>}
           </div>
         )}
         <div className="flex items-end gap-2">
@@ -663,23 +719,22 @@ function ChatPanel({
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 onSend();
               }
             }}
             disabled={isLoading}
             rows={3}
+            aria-label="Tin nhắn cho AI"
+            maxLength={MAX_MESSAGE_LENGTH}
             placeholder="Ví dụ: Tôi cần KOL thời trang trên TikTok, trên 100k follower, ngân sách dưới 10 triệu"
             className="min-h-[84px] flex-1 resize-none rounded-md border border-hairline bg-canvas px-4 py-3 text-sm text-ink outline-none transition-shadow placeholder:text-ash focus:border-ink focus:ring-2 focus:ring-focus-outer/40 disabled:cursor-not-allowed disabled:bg-surface-card"
           />
           <button
             onClick={onSend}
-            disabled={!input.trim() || isLoading || isAuthLoading}
-            aria-disabled={!canSendChat}
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:bg-surface-card disabled:text-ash ${
-              canSendChat ? 'bg-pin-red text-on-dark hover:bg-pin-red-pressed' : 'bg-surface-card text-ash hover:bg-secondary-bg'
-            }`}
+            disabled={!canSend || isLoading}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pin-red text-on-dark transition-colors hover:bg-pin-red-pressed disabled:cursor-not-allowed disabled:bg-surface-card disabled:text-ash"
             aria-label="Gửi"
           >
             {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizontal className="h-5 w-5" />}
@@ -765,8 +820,9 @@ function ResultsPanel({
   sortKey,
   onSortChange,
   onSelectKol,
-  onRetry,
-  hasConversation,
+  pending,
+  resultState,
+  failed,
 }: {
   criteria: KolSearchCriteria;
   recommendations: KolRecommendationItem[];
@@ -774,8 +830,9 @@ function ResultsPanel({
   sortKey: SortKey;
   onSortChange: (value: SortKey) => void;
   onSelectKol: (kolId: number) => void;
-  onRetry: () => void;
-  hasConversation: boolean;
+  pending: boolean;
+  resultState: ResultState;
+  failed: boolean;
 }) {
   return (
     <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-surface-soft">
@@ -788,11 +845,7 @@ function ResultsPanel({
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-[20px] font-bold text-ink">KOL đề xuất</h2>
-              <p className="text-sm text-mute">
-                {recommendations.length > 0
-                  ? `${recommendations.length} hồ sơ có thể so sánh`
-                  : 'AI sẽ hiển thị kết quả sau khi đủ tiêu chí.'}
-              </p>
+              {recommendations.length > 0 && <p className="text-sm text-mute">{recommendations.length} hồ sơ được đề xuất</p>}
             </div>
             <label className="inline-flex items-center gap-2 rounded-full bg-canvas px-3 py-2 text-sm font-bold text-ink">
               <SlidersHorizontal className="h-4 w-4" />
@@ -811,18 +864,16 @@ function ResultsPanel({
             </label>
           </div>
 
-          {!hasConversation ? (
-            <EmptyResults
-              title="Chưa có KOL đề xuất"
-              body="Nhập nhu cầu tìm KOL ở tab Chat để AI phân tích tiêu chí và trả về danh sách phù hợp."
-            />
-          ) : recommendations.length === 0 ? (
-            <EmptyResults
-              title="Chưa có KOL phù hợp"
-              body="Nếu AI đã hỏi thêm, hãy bổ sung nền tảng, ngân sách hoặc follower. Nếu cần, hãy thử mở rộng tiêu chí tìm kiếm."
-              actionLabel="Gửi lại yêu cầu"
-              onAction={onRetry}
-            />
+          {pending && <p role="status" className="mb-3 text-sm text-mute">Đang chờ phản hồi cho yêu cầu mới…</p>}
+          {failed && <p className="mb-3 text-sm text-mute">Không có phản hồi mới. Xem chi tiết ở Chat.</p>}
+          {resultState === 'clarifying' && !pending && !failed && <p className="mb-3 text-sm text-mute">Xem câu hỏi bổ sung ở Chat.</p>}
+          {recommendations.length === 0 ? (
+            pending || failed || resultState === 'clarifying' ? null : (
+              <EmptyResults
+                title={resultState === 'untouched' ? 'Chưa có KOL đề xuất' : 'Chưa có đề xuất cho lượt này'}
+                body={resultState === 'untouched' ? 'Nhập nhu cầu tìm KOL ở tab Chat để bắt đầu.' : 'Xem phản hồi của AI trong tab Chat.'}
+              />
+            )
           ) : (
             <div className="space-y-3">
               {recommendations.map((kol) => (
@@ -921,7 +972,7 @@ function RecommendationCard({
               </div>
             </div>
             <span className="shrink-0 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-on-dark">
-              {kol.matchScore}% phù hợp
+              Điểm phù hợp: {kol.matchScore}
             </span>
           </div>
 
@@ -959,7 +1010,7 @@ function SelectedKolDetail({ kol }: { kol: KolRecommendationItem | null }) {
           <Avatar name={kol.displayName} src={kol.avatarUrl} size="lg" />
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-ink">{kol.displayName}</h3>
-            <p className="text-sm text-mute">{kol.matchScore}% phù hợp</p>
+            <p className="text-sm text-mute">Điểm phù hợp: {kol.matchScore}</p>
           </div>
         </div>
       </div>
@@ -1023,28 +1074,12 @@ function PlatformRow({ platform }: { platform: KolRecommendationPlatform }) {
   );
 }
 
-function EmptyResults({
-  title,
-  body,
-  actionLabel,
-  onAction,
-}: {
-  title: string;
-  body: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}) {
+function EmptyResults({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex min-h-[340px] flex-col items-center justify-center rounded-md border border-dashed border-hairline bg-canvas p-8 text-center">
       <Bot className="mb-4 h-10 w-10 text-mute" />
       <h3 className="font-display text-[20px] font-bold text-ink">{title}</h3>
       <p className="mt-2 max-w-[460px] text-sm leading-6 text-mute">{body}</p>
-      {actionLabel && onAction && (
-        <button onClick={onAction} className="btn-pin-secondary !rounded-full mt-5">
-          <RefreshCw className="h-4 w-4" />
-          {actionLabel}
-        </button>
-      )}
     </div>
   );
 }
@@ -1085,9 +1120,7 @@ function formatCompact(value: number): string {
 }
 
 function formatEngagement(value?: number | null): string {
-  if (value === null || value === undefined) return 'N/A';
-  const percent = value <= 1 ? value * 100 : value;
-  return `${percent.toFixed(1)}%`;
+  return value == null ? 'N/A' : String(value);
 }
 
 function formatPlatform(value: string): string {
@@ -1112,36 +1145,65 @@ function kolDetailHref(kol: KolRecommendationItem): string {
   return `/kol/${slug || kol.kolId}`;
 }
 
-function readConversationHistory(): ConversationHistoryItem[] {
-  if (typeof window === 'undefined') return [];
+type Snapshot = { history: ConversationHistoryItem[]; active: ConversationHistoryItem | null; expired: boolean };
 
-  try {
-    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
-    if (!raw) return [];
+function readSnapshot(userId: number): Snapshot {
+  const saved = readAssistantCache(userId);
+  if (!isRecord(saved)) return { history: [], active: null, expired: false };
+  const history = (Array.isArray(saved.history) ? saved.history : [])
+    .map(normalizeConversationHistoryItem)
+    .filter((item): item is ConversationHistoryItem => item !== null && !hasExpired(item))
+    .sort((a, b) => b.lastActivityAt - a.lastActivityAt).slice(0, MAX_CONVERSATIONS);
+  const active = history.find((item) => item.conversationId === saved.activeConversationId) ?? null;
+  return { history, active, expired: !active && (saved.expired === true || typeof saved.activeConversationId === 'string') };
+}
 
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+function saveSnapshot(userId: number, snapshot: Snapshot) {
+  writeAssistantCache(userId, { history: snapshot.history, activeConversationId: snapshot.active?.conversationId ?? null, expired: snapshot.expired });
+}
 
-    return parsed
-      .map(normalizeConversationHistoryItem)
-      .filter((item): item is ConversationHistoryItem => item !== null);
-  } catch {
-    return [];
+function hasExpired(item: ConversationHistoryItem) {
+  return isConversationExpired(item.createdAt, item.lastActivityAt, Date.now(), item.expiresAt);
+}
+
+function parseExpiry(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/.test(value)) return undefined;
+  const deadline = Date.parse(value);
+  return Number.isFinite(deadline) ? deadline : undefined;
+}
+
+const RESET_MESSAGES: Record<ResetReason, string> = {
+  unavailable: 'Phiên đã lưu không còn khả dụng.',
+  expired: 'Phiên đã hết hạn.',
+  evicted: 'Phiên đã bị đóng.',
+  notFound: 'Không tìm thấy phiên.',
+};
+
+function getResetReason(error: unknown): ResetReason | undefined {
+  if (!(error instanceof ApiError) || error.status !== 404) return;
+  switch (error.errorCode) {
+    case 'CONVERSATION_EXPIRED': return 'expired';
+    case 'CONVERSATION_EVICTED': return 'evicted';
+    case 'CONVERSATION_NOT_FOUND': return 'notFound';
   }
 }
 
-function writeConversationHistory(items: ConversationHistoryItem[]) {
-  if (typeof window === 'undefined') return;
-
-  try {
-    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // localStorage can fail in private mode or when quota is full.
+function classifyChatError(error: unknown): { message: string; retryable?: boolean } {
+  if (error instanceof ApiError) {
+    if (error.status === 401) return { message: 'Không xác thực được yêu cầu. Hãy kiểm tra phiên đăng nhập.' };
+    if (error.status === 403) return { message: 'Tài khoản không có quyền gửi yêu cầu này.' };
+    if (error.status === 400 || error.status === 422) return { message: 'Yêu cầu chưa hợp lệ. Hãy kiểm tra nội dung.' };
+    const interruptedConnection = error.kind === 'network' && (error.status === 0 || (error.status >= 200 && error.status < 300));
+    if (error.kind !== 'aborted' && (interruptedConnection || (error.status >= 500 && error.status < 600))) {
+      return { message: 'Chưa nhận được kết quả. Yêu cầu trước có thể đã được xử lý.', retryable: true };
+    }
   }
+  return { message: 'Không nhận được phản hồi hợp lệ. Bạn có thể bắt đầu phiên mới nếu không thể tiếp tục.' };
 }
 
 function normalizeConversationHistoryItem(value: unknown): ConversationHistoryItem | null {
-  if (!isRecord(value) || typeof value.conversationId !== 'string' || !value.conversationId.trim()) {
+  if (!isRecord(value) || typeof value.conversationId !== 'string' || !value.conversationId.trim() ||
+      typeof value.createdAt !== 'number' || typeof value.lastActivityAt !== 'number') {
     return null;
   }
 
@@ -1154,7 +1216,7 @@ function normalizeConversationHistoryItem(value: unknown): ConversationHistoryIt
         .filter((recommendation): recommendation is KolRecommendationItem => recommendation !== null)
     : [];
   const selectedKolId = typeof value.selectedKolId === 'number' ? value.selectedKolId : null;
-  const updatedAt = typeof value.updatedAt === 'string' ? value.updatedAt : new Date().toISOString();
+  const resultState = value.resultState === 'clarifying' ? 'clarifying' : recommendations.length ? 'results' : 'empty';
   const title = typeof value.title === 'string' && value.title.trim()
     ? value.title.trim()
     : getConversationTitle(messages);
@@ -1162,7 +1224,10 @@ function normalizeConversationHistoryItem(value: unknown): ConversationHistoryIt
   return {
     conversationId: value.conversationId,
     title,
-    updatedAt,
+    createdAt: value.createdAt,
+    lastActivityAt: value.lastActivityAt,
+    expiresAt: typeof value.expiresAt === 'number' && Number.isFinite(value.expiresAt) ? value.expiresAt : undefined,
+    resultState,
     messages,
     criteria: normalizeCriteria(value.criteria),
     recommendations,

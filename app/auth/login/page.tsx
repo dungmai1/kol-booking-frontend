@@ -18,6 +18,8 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const blockedNotice = searchParams.get('blocked') === '1';
+  const redirects = searchParams.getAll('redirect');
+  const returnToAssistant = redirects.length === 1 && redirects[0] === '/ai-assistant';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +52,7 @@ function LoginForm() {
       router.refresh();
       if (tokens.role === 'ADMIN') router.push('/admin');
       else if (tokens.role === 'KOL') router.push('/kol-dashboard/me');
+      else if (tokens.role === 'BRAND' && returnToAssistant) router.push('/ai-assistant');
       else router.push('/dashboard');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
