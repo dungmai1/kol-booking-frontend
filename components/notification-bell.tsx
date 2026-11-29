@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCheck, Inbox, Loader2 } from 'lucide-react';
-import { useNotifications } from '@/hooks/use-notifications';
+import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import {
   notificationIcon,
   notificationAccent,
@@ -21,7 +21,7 @@ export function NotificationBell() {
     refreshRecent,
     markRead,
     markAllRead,
-  } = useNotifications();
+  } = useNotificationsContext();
 
   useEffect(() => {
     function onClick(e: MouseEvent) {

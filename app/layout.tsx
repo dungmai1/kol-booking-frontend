@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, Manrope } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { EmailVerificationGate } from '@/components/email-verification-gate'
 import { AccountStatusGate } from '@/components/account-status-gate'
 import { Toaster } from '@/components/ui/sonner'
@@ -50,9 +51,11 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          <AccountStatusGate>
-            <EmailVerificationGate>{children}</EmailVerificationGate>
-          </AccountStatusGate>
+          <NotificationsProvider>
+            <AccountStatusGate>
+              <EmailVerificationGate>{children}</EmailVerificationGate>
+            </AccountStatusGate>
+          </NotificationsProvider>
         </AuthProvider>
         <Toaster position="top-right" richColors />
         {process.env.NODE_ENV === 'production' && <Analytics />}

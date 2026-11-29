@@ -111,7 +111,12 @@ function AssistantGate({ kind, guest, onRetry }: {
           <h1 className="font-display text-[22px] font-bold text-ink">Tìm KOL bằng AI</h1>
           {kind === 'checking' ? <p role="status">Đang kiểm tra quyền truy cập…</p>
             : kind === 'error' ? <p role="alert">Chưa xác minh được hồ sơ Brand.</p>
-              : <p className="mt-2">Hồ sơ brand chưa được duyệt. Trợ lý chỉ mở cho tài khoản Brand đang hoạt động có hồ sơ đã duyệt.</p>}
+              : guest ? (
+                  <p className="mt-2">Đăng nhập với tài khoản Brand đã duyệt để dùng trợ lý.</p>
+                )
+              : (
+                  <p className="mt-2">Hồ sơ brand chưa được duyệt. Trợ lý chỉ mở cho tài khoản Brand đang hoạt động có hồ sơ đã duyệt.</p>
+                )}
           {guest && kind === 'restricted' && <Link href={LOGIN_REDIRECT_URL} className="btn-pin-primary mt-4">Đăng nhập</Link>}
           {onRetry && <button type="button" onClick={onRetry} className="btn-pin-secondary mt-4">Kiểm tra lại hồ sơ</button>}
         </section>
@@ -951,12 +956,17 @@ function RecommendationCard({
   const primaryPlatform = kol.platforms[0];
 
   return (
-    <button
-      onClick={onSelect}
-      className={`w-full rounded-md border bg-canvas p-4 text-left transition-colors ${
-        selected ? 'border-ink shadow-sm' : 'border-hairline hover:border-ink'
+    <div
+      className={`rounded-md border bg-canvas p-4 transition-colors ${
+        selected ? 'border-ink shadow-sm' : 'border-hairline'
       }`}
     >
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-label={`Xem trước ${kol.displayName}`}
+        className="w-full text-left"
+      >
       <div className="flex gap-3 sm:gap-4">
         <Avatar name={kol.displayName} src={kol.avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -989,7 +999,18 @@ function RecommendationCard({
           </div>
         </div>
       </div>
-    </button>
+      </button>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-mute">{selected ? 'Đang xem trước' : 'Nhấn để xem trước'}</span>
+        <Link
+          href={kolDetailHref(kol)}
+          onClick={(event) => event.stopPropagation()}
+          className="btn-pin-secondary !rounded-full"
+        >
+          Xem hồ sơ
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -1086,12 +1107,13 @@ function EmptyResults({ title, body }: { title: string; body: string }) {
 
 function Avatar({ name, src, size = 'md' }: { name: string; src?: string | null; size?: 'md' | 'lg' }) {
   const sizeClass = size === 'lg' ? 'h-14 w-14' : 'h-14 w-14 sm:h-16 sm:w-16';
-  const resolvedSrc = resolveMediaUrl(src) || null;
+  const [failed, setFailed] = useState(false);
+  const resolvedSrc = !failed ? resolveMediaUrl(src) || null : null;
   return (
     <div className={`${sizeClass} shrink-0 overflow-hidden rounded-full bg-secondary-bg`}>
       {resolvedSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={resolvedSrc} alt={name} className="h-full w-full object-cover" />
+        <img src={resolvedSrc} alt={name} className="h-full w-full object-cover" onError={() => setFailed(true)} />
       ) : (
         <div className="grid h-full w-full place-items-center bg-ink text-xl font-bold text-on-dark">
           {name[0]?.toUpperCase() ?? 'K'}

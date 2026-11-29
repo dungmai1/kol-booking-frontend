@@ -5,7 +5,12 @@ const { chromium, expect } = require('@playwright/test');
 
 const origin = process.env.AI_TEST_ORIGIN || 'http://localhost:3100';
 const cacheKey = (id) => `kol_ai_assistant:v2:${id}`;
-const response = (id) => ({ conversationId: id, reply: 'fixture reply', criteria: {}, recommendations: [], needClarification: false, clarificationQuestions: [] });
+const response = (id, recommendations = []) => ({ conversationId: id, reply: 'fixture reply', criteria: {}, recommendations, needClarification: false, clarificationQuestions: [] });
+const kolFixture = (kolId, slug) => ({
+  kolId, displayName: `KOL ${kolId}`, avatarUrl: `https://blocked.example.test/avatar-${kolId}.jpg`, slug,
+  categories: ['Thời trang'], platforms: [{ platform: 'TIKTOK', followers: 120000, engagementRate: 4.2, averageViews: 90000 }],
+  priceFrom: 5000000, rating: 4.5, completedBookingCount: 12, matchScore: 87, reason: 'fixture reason',
+});
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
@@ -43,6 +48,44 @@ const composer = (page) => page.getByRole('textbox', { name: 'Tin nhắn cho AI'
 const submit = (page) => page.getByRole('button', { name: 'Gửi', exact: true });
 async function send(page, prompt) { await composer(page).fill(prompt); await submit(page).click(); }
 
+async function resultsFixture(t) {
+  const context = await fixture(t, { chat: (route, ok) => route.fulfill({ json: { success: true, data: response('layout', [kolFixture(21, 'kol-a'), kolFixture(22, 'kol-b'), kolFixture(23, 'kol-c')]) } }) });
+  await send(context.page, 'layout fixture');
+  await expect(context.page.getByText('KOL 21').first()).toBeVisible();
+  return context;
+}
+
+test('AI page layout holds at 390px and 768px: no overflow, results above detail', async (t) => {
+  for (const width of [390, 768]) {
+    const context = await browser.newContext({ viewport: { width, height: 850 } });
+    t.after(() => context.close());
+    await context.route('**/api/v1/**', async (route) => {
+      const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
+      const ok = (data) => route.fulfill({ json: { success: true, data } });
+      if (path === '/users/me') return ok({ id: 1, email: 'a@example.test', role: 'BRAND', status: 'ACTIVE', emailVerified: true });
+      if (path === '/brands/me') return ok({ userId: 1, status: 'APPROVED' });
+      if (path === '/ai-assistant/health') return ok({ status: 'fixture-ok', service: 'fixture' });
+      if (path === '/ai-assistant/chat') return ok(response('layout', [kolFixture(21, 'kol-a'), kolFixture(22, 'kol-b')]));
+      if (path.endsWith('/stream')) return route.fulfill({ contentType: 'text/event-stream', body: ': fixture\n\n' });
+      return ok(path.includes('unread') ? 0 : []);
+    });
+    await context.addInitScript(() => { localStorage.setItem('kol_access_token', 'a'); localStorage.setItem('kol_refresh_token', 'refresh-a'); });
+    const page = await context.newPage();
+    await page.goto(`${origin}/ai-assistant`);
+    await send(page, 'layout fixture');
+    await expect(page.getByText('KOL 21').first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 0, `horizontal overflow at ${width}px: ${overflow}px`);
+    const listY = await page.getByRole('heading', { name: 'KOL đề xuất' }).boundingBox();
+    const detailY = await page.getByText('Đang chọn').boundingBox();
+    assert.ok(listY && detailY && listY.y < detailY.y, `at ${width}px the results list must precede the detail rail`);
+    const profileLinks = page.locator('a[href^="/kol/"]');
+    assert.ok((await profileLinks.count()) >= 2, `profile links missing at ${width}px`);
+    await page.screenshot({ path: `/tmp/e2e-fix-${width}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 function hold() {
   let release;
   const promise = new Promise((resolve) => { release = resolve; });
@@ -53,7 +96,33 @@ test('Brand with unapproved profile cannot see or use the composer', async (t) =
   const { page, requests } = await fixture(t, { status: 'DRAFT' });
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(composer(page)).toHaveCount(0);
+  await expect(page.getByText('Hồ sơ brand chưa được duyệt', { exact: false })).toBeVisible();
+  await expect(page.getByText('Đăng nhập với tài khoản Brand', { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Đăng nhập' })).toHaveCount(0);
   assert.deepEqual(requests, []);
+});
+
+test('guests are asked to sign in, not told their profile is unapproved', async (t) => {
+  const { page } = await fixture(t, { account: null });
+  await expect(page.getByText('Đăng nhập với tài khoản Brand đã duyệt để dùng trợ lý.')).toBeVisible();
+  await expect(page.getByText('Hồ sơ brand chưa được duyệt', { exact: false })).toHaveCount(0);
+  const login = page.getByRole('main').getByRole('link', { name: 'Đăng nhập' });
+  await expect(login).toBeVisible();
+  assert.match(await login.getAttribute('href'), /redirect=%2Fai-assistant$/);
+  await expect(composer(page)).toHaveCount(0);
+});
+
+test('a failed avatar falls back to initials and each card links to the KOL profile', async (t) => {
+  const { page, requests } = await fixture(t, { chat: (route, ok) => route.fulfill({ json: { success: true, data: response('avatars', [kolFixture(11, 'kol-meo'), kolFixture(12, null)]) } }) });
+  await send(page, 'show kol fixtures');
+  await expect(page.getByText('KOL 11').first()).toBeVisible();
+  await expect(page.locator('img[src*="blocked.example.test"]')).toHaveCount(0); // onError swapped for the initials fallback
+  await expect(page.getByText('K', { exact: true }).first()).toBeVisible();
+  const links = page.locator('a[href^="/kol/"]');
+  assert.equal(await links.count(), 3); // two cards + detail panel 'Xem chi tiết'
+  assert.equal(await links.nth(0).getAttribute('href'), '/kol/kol-meo');
+  assert.equal(await links.nth(1).getAttribute('href'), '/kol/12'); // numeric fallback when slug missing
+  assert.equal(requests.length, 1);
 });
 
 test('expired local conversation is not restored or sent back to Spring', async (t) => {

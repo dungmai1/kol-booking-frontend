@@ -6,7 +6,7 @@ import type { NotificationResponse, PageResponse } from '@/lib/api/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSse } from '@/hooks/use-sse';
 
-interface UseNotificationsResult {
+export interface UseNotificationsResult {
   unreadCount: number;
   recent: NotificationResponse[];
   isLoadingRecent: boolean;
