@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '@/components/header';
 import { KOLCard } from '@/components/kol-card';
@@ -115,7 +115,14 @@ function DiscoverPageContent() {
     }
   }, [searchQuery, selectedCategoryId, selectedPlatform, minRating, sort]);
 
+  const isFirstDiscoverFetch = useRef(true);
   useEffect(() => {
+    // First fetch fires on mount; later changes (typing, filters) stay debounced.
+    if (isFirstDiscoverFetch.current) {
+      isFirstDiscoverFetch.current = false;
+      void fetchKols(0);
+      return;
+    }
     const timer = setTimeout(() => fetchKols(0), 350);
     return () => clearTimeout(timer);
   }, [fetchKols]);

@@ -68,7 +68,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
       }
     }
     load();
-  }, [slug, isAuthenticated, user]);
+  }, [slug]);
 
   const handleFavorite = useCallback(async () => {
     if (!isAuthenticated || !kol) return;

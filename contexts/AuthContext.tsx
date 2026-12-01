@@ -38,6 +38,37 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const AUTH_USER_KEY = 'kol_auth_user';
+
+function readPersistedUser(): AuthUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AuthUser>;
+    if (typeof parsed?.userId !== 'number' || typeof parsed?.email !== 'string' || !parsed?.role) return null;
+    return parsed as AuthUser;
+  } catch {
+    return null;
+  }
+}
+
+function persistUser(user: AuthUser): void {
+  try {
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+  } catch {
+    // storage unavailable/quota — optimistic restore just finds nothing
+  }
+}
+
+function clearPersistedUser(): void {
+  try {
+    localStorage.removeItem(AUTH_USER_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function ensureCurrentSession(session: string | null) {
   if (getAuthSession() !== session) {
     throw new ApiError(0, null, 'Phiên đăng nhập đã thay đổi.', 'aborted');
@@ -59,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ++validation;
       observedSession = getAuthSession();
       observedAccess = false;
+      clearPersistedUser();
       setUser(null);
       setIsLoading(false);
     }
@@ -70,12 +102,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       observedAccess = hasAccess;
       const version = ++validation;
       const current = () => !cancelled && validation === version && getAuthSession() === session;
-      setUser(null);
-      setIsLoading(hasAccess);
+      // Optimistic: surface the persisted user while /users/me verifies.
+      const persisted = hasAccess ? readPersistedUser() : null;
+      setUser(persisted);
+      setIsLoading(hasAccess && !persisted);
       if (!hasAccess) return;
       try {
         const me = await authApi.getMe();
-        if (current()) setUser({ userId: me.id, email: me.email, role: me.role, status: me.status, emailVerified: me.emailVerified });
+        const verified: AuthUser = { userId: me.id, email: me.email, role: me.role, status: me.status, emailVerified: me.emailVerified };
+        if (current()) {
+          setUser(verified);
+          persistUser(verified);
+        }
       } catch (error) {
         if (current() && error instanceof ApiError && error.kind === 'http' && error.status === 401 && !getRefreshToken()) {
           clearTokens();
@@ -102,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (data: LoginRequest): Promise<AuthTokens & { emailVerified: boolean }> => {
     clearTokens();
+    clearPersistedUser();
     const session = getAuthSession();
     const tokens = await authApi.login(data);
     ensureCurrentSession(session);
@@ -114,29 +153,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status = me.status;
     } catch { /* fallback to defaults */ }
     ensureCurrentSession(session);
-    setUser({
+    const user: AuthUser = {
       userId: tokens.userId,
       email: tokens.email,
       role: tokens.role,
       status,
       emailVerified,
-    });
+    };
+    setUser(user);
+    persistUser(user);
     return { ...tokens, emailVerified };
   }, []);
 
   const register = useCallback(async (data: RegisterRequest): Promise<AuthTokens> => {
     clearTokens();
+    clearPersistedUser();
     const session = getAuthSession();
     const tokens = await authApi.register(data);
     ensureCurrentSession(session);
     saveTokens(tokens);
-    setUser({
+    const user: AuthUser = {
       userId: tokens.userId,
       email: tokens.email,
       role: tokens.role,
       status: 'PENDING_VERIFICATION',
       emailVerified: false,
-    });
+    };
+    setUser(user);
+    persistUser(user);
     return tokens;
   }, []);
 
@@ -152,13 +196,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearTokens();
     const session = getAuthSession();
     saveTokens(tokens);
-    setUser({
+    const user: AuthUser = {
       userId: tokens.userId,
       email: tokens.email,
       role: tokens.role,
       status: 'ACTIVE',
       emailVerified,
-    });
+    };
+    setUser(user);
+    persistUser(user);
     authApi
       .getMe()
       .then((me) => {
@@ -177,6 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async (): Promise<void> => {
     const refreshToken = getRefreshToken();
     clearTokens();
+    clearPersistedUser();
     setUser(null);
     if (refreshToken) {
       try {

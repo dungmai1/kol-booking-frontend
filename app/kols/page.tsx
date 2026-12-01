@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { Header } from '@/components/header';
 import { KolSearchCard } from '@/components/kol-search-card';
@@ -120,7 +120,14 @@ export default function KolsSearchPage() {
     }
   }, [searchParams]);
 
+  const isFirstKolsFetch = useRef(true);
   useEffect(() => {
+    // First fetch fires on mount; later changes (typing, filters) stay debounced.
+    if (isFirstKolsFetch.current) {
+      isFirstKolsFetch.current = false;
+      void fetchKols();
+      return;
+    }
     const t = setTimeout(fetchKols, 300);
     return () => clearTimeout(t);
   }, [fetchKols]);

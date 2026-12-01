@@ -5,7 +5,7 @@ import { kolApi } from '@/lib/api/kol';
 import { categoriesApi } from '@/lib/api/categories';
 import type { KolSummaryResponse, CategoryResponse } from '@/lib/api/types';
 import { Search, Loader2, ChevronLeft, ChevronRight, Eye, Star } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { KOLDetailModal } from '@/components/kol-detail-modal';
 import { KOLCard } from '@/components/kol-card';
 import { formatMinPrice } from '@/lib/utils';
@@ -53,7 +53,14 @@ export default function KOLProfilesPage() {
     }
   }, [searchQuery, selectedCategoryId, sortBy]);
 
+  const isFirstProfilesFetch = useRef(true);
   useEffect(() => {
+    // First fetch fires on mount; later changes (typing, filters) stay debounced.
+    if (isFirstProfilesFetch.current) {
+      isFirstProfilesFetch.current = false;
+      void fetchKols(0);
+      return;
+    }
     const timer = setTimeout(() => fetchKols(0), 350);
     return () => clearTimeout(timer);
   }, [fetchKols]);
