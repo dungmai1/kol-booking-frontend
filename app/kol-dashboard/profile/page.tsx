@@ -14,7 +14,7 @@ import { Header } from '@/components/header';
 import { PortfolioItemCard, PortfolioMediaPreview } from '@/components/portfolio-item-card';
 import { useAuth } from '@/contexts/AuthContext';
 import { kolApi, normalizePlatform } from '@/lib/api/kol';
-import { categoriesApi } from '@/lib/api/categories';
+import { getCategoriesCached } from '@/lib/query/queries';
 import { filesApi } from '@/lib/api/files';
 import { resolveMediaUrl } from '@/lib/api/client';
 import {
@@ -149,7 +149,7 @@ export default function KolProfileEditPage() {
     let mounted = true;
     Promise.allSettled([
       kolApi.getMyProfile(),
-      categoriesApi.getAll(),
+      getCategoriesCached(),
     ]).then(([pRes, cRes]) => {
       if (!mounted) return;
       if (pRes.status === 'fulfilled') {

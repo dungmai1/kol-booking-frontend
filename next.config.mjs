@@ -10,6 +10,9 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/login', destination: '/auth/login', permanent: true },
+      // The KOL list lives on /discover (grid + table views, advanced filters); query strings are kept.
+      { source: '/kols', destination: '/discover', permanent: false },
+      { source: '/kol-profiles', destination: '/discover?view=table', permanent: false },
       // Email links from backend use /api/v1/auth/* — map to frontend auth pages (query string preserved).
       {
         source: '/api/v1/auth/verify-email',

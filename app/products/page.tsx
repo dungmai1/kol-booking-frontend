@@ -8,7 +8,7 @@ import { Header } from '@/components/header';
 import { ProductCard } from '@/components/product-card';
 import { PaginationBar } from '@/components/pagination-bar';
 import { productsApi } from '@/lib/api/products';
-import { categoriesApi } from '@/lib/api/categories';
+import { getCategoriesCached } from '@/lib/query/queries';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ProductResponse, CategoryResponse, Platform } from '@/lib/api/types';
 import { PLATFORM_LABEL, PLATFORM_OPTIONS } from '@/lib/products/meta';
@@ -47,7 +47,7 @@ export default function ProductsBrowsePage() {
   const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
 
   useEffect(() => {
-    categoriesApi.getAll().then(setCategories).catch(() => setCategories([]));
+    getCategoriesCached().then(setCategories).catch(() => setCategories([]));
   }, []);
 
   const fetchProducts = useCallback(async () => {

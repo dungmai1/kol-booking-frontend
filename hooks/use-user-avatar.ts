@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { brandApi, kolApi } from '@/lib/api';
 import { resolveMediaUrl } from '@/lib/api/client';
 import type { Role } from '@/lib/api/types';
+import { useMyBrandProfile, useMyKolProfile } from '@/lib/query/queries';
 
 function initialsFrom(text: string | undefined): string {
   const trimmed = text?.trim();
@@ -11,54 +10,31 @@ function initialsFrom(text: string | undefined): string {
   return trimmed[0].toUpperCase();
 }
 
+/**
+ * Header avatar + label. Reads the own profile through the client cache, so the header no longer
+ * re-requests `/kols/me` or `/brands/me` on every page transition (and shares the entry with any
+ * page that reads the same profile through the cache).
+ */
 export function useUserAvatar(email: string | undefined, role: Role | undefined) {
-  const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
-  const [label, setLabel] = useState('');
+  const kol = useMyKolProfile(role === 'KOL');
+  const brand = useMyBrandProfile(role === 'BRAND');
 
-  useEffect(() => {
-    if (!role) {
-      setAvatarSrc(null);
-      setLabel('');
-      return;
-    }
+  let avatarSrc: string | null = null;
+  let label = '';
 
-    if (role === 'ADMIN') {
-      setAvatarSrc(null);
-      setLabel(email ?? '');
-      return;
-    }
-
-    let cancelled = false;
-
-    async function load() {
-      try {
-        if (role === 'KOL') {
-          const profile = await kolApi.getMyProfile();
-          if (cancelled) return;
-          setAvatarSrc(profile.avatarUrl ? resolveMediaUrl(profile.avatarUrl) : null);
-          setLabel(profile.displayName || email || '');
-          return;
-        }
-
-        if (role === 'BRAND') {
-          const profile = await brandApi.getMyProfile();
-          if (cancelled) return;
-          setAvatarSrc(profile.logoUrl ? resolveMediaUrl(profile.logoUrl) : null);
-          setLabel(profile.companyName || profile.contactName || email || '');
-        }
-      } catch {
-        if (!cancelled) {
-          setAvatarSrc(null);
-          setLabel(email ?? '');
-        }
-      }
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [email, role]);
+  if (role === 'ADMIN') {
+    label = email ?? '';
+  } else if (role === 'KOL') {
+    const profile = kol.data;
+    avatarSrc = profile?.avatarUrl ? resolveMediaUrl(profile.avatarUrl) : null;
+    if (profile) label = profile.displayName || email || '';
+    else if (kol.error) label = email ?? '';
+  } else if (role === 'BRAND') {
+    const profile = brand.data;
+    avatarSrc = profile?.logoUrl ? resolveMediaUrl(profile.logoUrl) : null;
+    if (profile) label = profile.companyName || profile.contactName || email || '';
+    else if (brand.error) label = email ?? '';
+  }
 
   return {
     avatarSrc,

@@ -17,7 +17,7 @@ test('card identity stays visible before the profile arrives; failed reviews do 
     if (path.endsWith('/kols/mai')) await profileGate;
     return route.fulfill({ json: { success: true, data: path.endsWith('/search') ? { content: [kol], totalPages: 1, totalElements: 1 } : path.endsWith('/kols/mai') ? kol : [] } });
   });
-  await page.goto(`${origin}/kol-profiles`);
+  await page.goto(`${origin}/discover`);
   await page.getByRole('link', { name: 'Mai An' }).click();
   await expect(page.getByRole('heading', { name: 'Mai An' })).toBeVisible();
   await expect(page.getByText(kol.bio)).toHaveCount(0);

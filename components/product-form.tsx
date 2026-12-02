@@ -3,7 +3,7 @@
 import { FilePickButton, DateField, DropdownField, ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import { Loader2, ImagePlus, X, Paperclip, FileText, ExternalLink } from 'lucide-react';
-import { categoriesApi } from '@/lib/api/categories';
+import { getCategoriesCached } from '@/lib/query/queries';
 import { resolveMediaUrl } from '@/lib/api/client';
 import { filesApi } from '@/lib/api/files';
 import type { CategoryResponse, Platform, ProductResponse, ProductCreateRequest } from '@/lib/api/types';
@@ -75,7 +75,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
   const [minFollowersError, setMinFollowersError] = useState('');
 
   useEffect(() => {
-    categoriesApi.getAll().then(setCategories).catch(() => setCategories([]));
+    getCategoriesCached().then(setCategories).catch(() => setCategories([]));
   }, []);
 
   const flatCategories: CategoryResponse[] = categories.flatMap((c) => [c, ...(c.children ?? [])]);

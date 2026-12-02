@@ -31,7 +31,7 @@ test('KOL profiles keep valid avatars and replace unavailable images in grid, ta
     ? route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="blue"/></svg>' })
     : route.fulfill({ status: 404, body: 'Not found' }));
 
-  await page.goto(`${origin}/kol-profiles`);
+  await page.goto(`${origin}/discover`);
   const brokenCard = page.getByRole('link', { name: 'An Nguyễn' });
   await expect(brokenCard.getByText('A', { exact: true })).toBeVisible();
   await expect(brokenCard.getByRole('img')).toHaveCount(0);

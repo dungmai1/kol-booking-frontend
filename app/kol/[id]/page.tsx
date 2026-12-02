@@ -3,10 +3,9 @@
 import { ActionButton } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import KolProfileLoading from './loading';
-import { kolApi } from '@/lib/api/kol';
 import { brandApi } from '@/lib/api/brand';
-import { reviewsApi } from '@/lib/api/reviews';
-import type { KolPublicResponse, ReviewResponse } from '@/lib/api/types';
+import { useKolPublicProfile, useUserReviews } from '@/lib/query/queries';
+import type { ReviewResponse } from '@/lib/api/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Star,
@@ -15,7 +14,7 @@ import {
   Heart,
   ExternalLink,
 } from 'lucide-react';
-import { useState, use, useEffect, useCallback } from 'react';
+import { useState, use, useCallback } from 'react';
 import Link from 'next/link';
 import { BookingFormDialog } from '@/components/booking-form';
 import { PortfolioItemCard } from '@/components/portfolio-item-card';
@@ -41,44 +40,24 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
   const { id: slug } = use(params);
   const { user, isAuthenticated } = useAuth();
 
-  const [kol, setKol] = useState<KolPublicResponse | null>(null);
-  const [reviews, setReviews] = useState<ReviewResponse[] | 'error' | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [isOwnerPreview, setIsOwnerPreview] = useState(false);
+  // Class-A cache: a hovered card or a revisit paints the profile on the first frame.
+  const profileQuery = useKolPublicProfile(slug);
+  const kol = profileQuery.data ?? null;
+  const reviewsQuery = useUserReviews(kol?.userId);
+  const reviews: ReviewResponse[] | 'error' | null = !kol
+    ? null
+    : !kol.userId
+      ? []
+      : reviewsQuery.data
+        ? reviewsQuery.data.content
+        : reviewsQuery.error
+          ? 'error'
+          : null;
+  const isLoading = profileQuery.isLoading;
+  const error = profileQuery.error && !kol ? 'Không tìm thấy KOL này.' : '';
+  const isOwnerPreview = !!kol && kol.status !== 'APPROVED';
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setIsLoading(true);
-      setError('');
-      setReviews(null);
-      setIsOwnerPreview(false);
-      try {
-        const profile = await kolApi.getPublicProfile(slug);
-        if (cancelled) return;
-        setKol(profile);
-        setIsOwnerPreview(profile.status !== 'APPROVED');
-        setIsLoading(false);
-        if (profile.userId) {
-          try {
-            const result = await reviewsApi.getByUser(profile.userId, 0, 10);
-            if (!cancelled) setReviews(result.content);
-          } catch {
-            if (!cancelled) setReviews('error');
-          }
-        } else setReviews([]);
-      } catch {
-        if (!cancelled) setError('Không tìm thấy KOL này.');
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-    void load();
-    return () => { cancelled = true; };
-  }, [slug]);
 
   const handleFavorite = useCallback(async () => {
     if (!isAuthenticated || !kol) return;

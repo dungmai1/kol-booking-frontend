@@ -61,6 +61,21 @@ export function clearTokens(): string {
   return nextSession;
 }
 
+// ─── Mutation hook (client cache invalidation) ────────────────────────────────
+
+const mutationListeners = new Set<() => void>();
+
+/** Called after every successful non-GET request; the client cache uses it to mark entries stale. */
+export function onMutationSuccess(listener: () => void): () => void {
+  mutationListeners.add(listener);
+  return () => mutationListeners.delete(listener);
+}
+
+function notifyMutation(method: string | undefined, path: string) {
+  if (!method || method === 'GET' || path.startsWith('/auth/')) return;
+  mutationListeners.forEach((listener) => listener());
+}
+
 // ─── Core fetch wrapper ───────────────────────────────────────────────────────
 
 type RefreshOutcome = { token: string | null; invalidatedSession?: string };
@@ -202,6 +217,7 @@ async function request<T>(
   }
   try {
     const json = await decodeResponse<T>(res, options.signal);
+    notifyMutation(options.method, path);
     return json?.data as T;
   } catch (error) {
     if (!(error instanceof ApiError) || error.kind !== 'http' ||

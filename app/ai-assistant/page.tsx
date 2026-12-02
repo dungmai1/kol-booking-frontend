@@ -29,7 +29,7 @@ import {
   type KolRecommendationPlatform,
   type KolSearchCriteria,
 } from '@/lib/api/ai-assistant';
-import { categoriesApi } from '@/lib/api/categories';
+import { getCategoriesCached } from '@/lib/query/queries';
 import type { CategoryResponse } from '@/lib/api/types';
 import { formatMinPrice } from '@/lib/utils';
 import { ApiError, getAuthSession, resolveMediaUrl } from '@/lib/api/client';
@@ -704,7 +704,7 @@ function AssistantWorkspace({ userId, email, session, onNotApproved }: {
   useEffect(() => {
     if (!editorOpen || categories) return;
     let live = true;
-    categoriesApi.getAll()
+    getCategoriesCached()
       .then((list) => {
         if (live && getAuthSession() === session) setCategories(list);
       })

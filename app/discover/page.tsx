@@ -1,37 +1,37 @@
 'use client';
 
-import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { AfButton, AfDrawer } from '@fangxinyan/aster-ui/core';
+import dynamic from 'next/dynamic';
+import { Suspense, useCallback, useRef, useState } from 'react';
+import { Loader2, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ActionButton, DropdownField, TextField } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import { KOLCard } from '@/components/kol-card';
-import { kolApi } from '@/lib/api/kol';
-import { categoriesApi } from '@/lib/api/categories';
-import { ApiError } from '@/lib/api/client';
-import type { KolSummaryResponse, CategoryResponse, Platform } from '@/lib/api/types';
-import { categoryDisplayLabel } from '@/lib/categories/display';
-import { platformLabel } from '@/lib/bookings/deliverables';
-import { cn } from '@/lib/utils';
-import { Search, Loader2, X } from 'lucide-react';
+import { ChipButton, KolFilterPanel } from '@/components/kol-filter-panel';
 import { PaginationBar } from '@/components/pagination-bar';
+import { useAuth } from '@/contexts/AuthContext';
+import { SORT_OPTIONS, useKolSearch, type SortValue } from '@/hooks/use-kol-search';
+import type { KolSummaryResponse, Platform } from '@/lib/api/types';
+import { platformLabel } from '@/lib/bookings/deliverables';
+import { categoryDisplayLabel } from '@/lib/categories/display';
+import { useCategories } from '@/lib/query/queries';
+import { cn } from '@/lib/utils';
+
+// Only needed after a user action: kept out of the route's first-load JS.
+const KolResultsTable = dynamic(() => import('@/components/kol-results-table').then((m) => m.KolResultsTable), {
+  ssr: false,
+  loading: () => <div className="h-64 rounded-md bg-surface-card motion-safe:animate-pulse" />,
+});
+const KOLDetailModal = dynamic(() => import('@/components/kol-detail-modal').then((m) => m.KOLDetailModal), {
+  ssr: false,
+});
 
 const PLATFORMS: Platform[] = ['TIKTOK', 'INSTAGRAM', 'YOUTUBE', 'FACEBOOK'];
-
 const PAGE_SIZE = 24;
 /** Sticky header height (64px) plus a little breathing room. */
 const HEADER_OFFSET = 80;
-/** Only free-text typing waits; chip and sort changes fetch immediately. */
-const SEARCH_DEBOUNCE_MS = 300;
-
-const SORT_VALUES = ['featured', 'rating', 'price_asc', 'price_desc', 'followers'] as const;
-type SortValue = (typeof SORT_VALUES)[number];
-
-function parseSort(param: string | null): SortValue {
-  if (param && (SORT_VALUES as readonly string[]).includes(param)) {
-    return param as SortValue;
-  }
-  return 'featured';
-}
+/** Cards in the first visible row(s) load their photo eagerly. */
+const EAGER_CARDS = 6;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,8 +42,8 @@ function DiscoverFallback() {
     <>
       <Header />
       <main className="min-h-screen bg-surface-soft">
-        <div className="flex items-center justify-center py-32">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
+        <div className="mx-auto max-w-[1280px] px-3 sm:px-6 pt-6 pb-16">
+          <DiscoverSkeleton />
         </div>
       </main>
     </>
@@ -51,307 +51,211 @@ function DiscoverFallback() {
 }
 
 /**
- * Discover — Pinterest search-results page (DESIGN.md §Layout):
- *   • Compact filter-chip strip at the top (no hero, no big banner)
- *   • Masonry pin grid with 8px gutters and mixed aspect ratios
- *   • Inverted chip = active filter
+ * Discover — the single KOL list (`/kols` and `/kol-profiles` redirect here).
  *
- * Loading model (keeps the switch between categories calm):
- *   • The previous results stay on screen, dimmed, while the next request is in
- *     flight — no empty flash, no layout collapse, no scroll jump.
- *   • Every request aborts the one before it, so rapid chip clicks can never
- *     paint a stale page.
- *   • Skeleton tiles are only used for the very first paint.
+ *   • Quick chip strip (category / platform) + "Bộ lọc" drawer for price, followers, gender, rating.
+ *   • Grid (pin cards) or table view; filters, sort, page and view live in the URL.
+ *
+ * Loading model:
+ *   • Results come from the client cache: a revisit, back/forward or an already-seen page paints
+ *     immediately and revalidates behind.
+ *   • While a new query loads, the previous results stay on screen, dimmed — no empty flash, no
+ *     layout collapse. Skeleton tiles are only used when there is nothing at all to show.
+ *   • The next page is prefetched, so paging is usually a cache hit.
  */
 function DiscoverPageContent() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const sort = parseSort(searchParams.get('sort'));
+  const { user, isAuthenticated } = useAuth();
+  const canFavorite = isAuthenticated && user?.role === 'BRAND';
 
-  const [kols, setKols] = useState<KolSummaryResponse[]>([]);
-  const [categories, setCategories] = useState<CategoryResponse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
-  const [error, setError] = useState('');
+  const search = useKolSearch({ pageSize: PAGE_SIZE });
+  const { filters, page, view, results } = search;
+  const categories = useCategories();
 
-  // `searchQuery` is the input value; `appliedQuery` is the debounced one that fetches.
-  const [searchQuery, setSearchQuery] = useState('');
-  const [appliedQuery, setAppliedQuery] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
-  const [selectedPlatform, setSelectedPlatform] = useState<Platform | ''>('');
-  const [minRating, setMinRating] = useState(0);
-
-  const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
-
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [selectedKol, setSelectedKol] = useState<KolSummaryResponse | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    categoriesApi.getAll().then(setCategories).catch(() => {});
-  }, []);
-
-  // URL → state (homepage category tiles, header search). Only applied when the
-  // URL value actually changes, so an unrelated re-render never wipes typing.
-  const appliedUrlQuery = useRef<string | null>(null);
-  const appliedUrlCategory = useRef<string | null>(null);
-  useEffect(() => {
-    const urlQuery = searchParams.get('q') ?? '';
-    if (appliedUrlQuery.current !== urlQuery) {
-      appliedUrlQuery.current = urlQuery;
-      setSearchQuery(urlQuery);
-      setAppliedQuery(urlQuery.trim());
-    }
-
-    const urlCategory = searchParams.get('categoryId') ?? '';
-    if (appliedUrlCategory.current !== urlCategory) {
-      appliedUrlCategory.current = urlCategory;
-      const parsed = parseInt(urlCategory, 10);
-      if (!isNaN(parsed)) setSelectedCategoryId(parsed);
-    }
-  }, [searchParams]);
-
-  // Debounce free-text only — category / platform / sort flip instantly.
-  useEffect(() => {
-    const next = searchQuery.trim();
-    if (next === appliedQuery) return;
-    const timer = setTimeout(() => setAppliedQuery(next), SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [searchQuery, appliedQuery]);
+  const data = results.data;
+  const kols = data?.content ?? [];
+  const totalElements = data?.totalElements ?? 0;
+  const totalPages = data?.totalPages ?? 0;
+  const isRefreshing = results.isFetching && !!data;
+  const isStaleView = results.isPlaceholder;
 
   const scrollToResults = useCallback(() => {
     const el = resultsRef.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-    window.scrollTo({
-      top: Math.max(0, top),
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
+    if (window.scrollY <= top) return;
+    window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, []);
-
-  const fetchKols = useCallback(
-    async (currentPage = 0, options: { scrollToResults?: boolean } = {}) => {
-      // Supersede the in-flight request: last click wins, stale responses are dropped.
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-      const requestId = ++requestIdRef.current;
-
-      setIsFetching(true);
-      setError('');
-
-      try {
-        const res = await kolApi.search(
-          {
-            page: currentPage,
-            size: PAGE_SIZE,
-            sort,
-            ...(appliedQuery && { q: appliedQuery }),
-            ...(selectedCategoryId && { categoryIds: [selectedCategoryId as number] }),
-            ...(selectedPlatform && { platforms: [selectedPlatform] }),
-            ...(minRating > 0 && { minRating }),
-          },
-          controller.signal,
-        );
-        if (requestId !== requestIdRef.current) return;
-
-        setKols(res.content);
-        setTotalPages(res.totalPages);
-        setTotalElements(res.totalElements);
-        setPage(currentPage);
-        if (options.scrollToResults) scrollToResults();
-      } catch (err) {
-        if (requestId !== requestIdRef.current) return;
-        if (err instanceof ApiError && (err.kind === 'aborted' || err.name === 'AbortError')) return;
-        setKols([]);
-        setError('Không thể tải danh sách KOL. Vui lòng thử lại.');
-      } finally {
-        if (requestId === requestIdRef.current) {
-          setIsFetching(false);
-          setIsLoading(false);
-        }
-      }
-    },
-    [appliedQuery, selectedCategoryId, selectedPlatform, minRating, sort, scrollToResults],
-  );
-
-  // A new query shape (filters, sort, typed text) always restarts at page 1.
-  useEffect(() => {
-    void fetchKols(0);
-  }, [fetchKols]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  const isRefreshing = isFetching && kols.length > 0;
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
       if (nextPage === page) return;
-      void fetchKols(nextPage, { scrollToResults: true });
+      search.setPage(nextPage);
+      scrollToResults();
     },
-    [fetchKols, page],
+    [page, search, scrollToResults],
   );
 
-  function handleSortChange(next: SortValue) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (next === 'featured') params.delete('sort');
-    else params.set('sort', next);
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
-
-  const hasActiveFilters = !!selectedCategoryId || !!selectedPlatform || minRating > 0;
-
-  function clearFilters() {
-    setSelectedCategoryId('');
-    setSelectedPlatform('');
-    setMinRating(0);
-  }
-
-  function resetAll() {
-    clearFilters();
-    setSearchQuery('');
-    setAppliedQuery('');
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('q');
-    params.delete('categoryId');
-    const qs = params.toString();
-    appliedUrlQuery.current = '';
-    appliedUrlCategory.current = '';
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
+  const singleCategory = filters.categoryIds.length === 1 ? filters.categoryIds[0] : null;
+  const singlePlatform = filters.platforms.length === 1 ? filters.platforms[0] : null;
 
   return (
     <>
       <Header />
       <main className="min-h-screen bg-surface-soft">
         <div ref={resultsRef} className="mx-auto max-w-[1280px] px-3 sm:px-6 pt-6 scroll-mt-20">
-          {/* Inline page search (mobile-first) */}
-          <div className="md:hidden mb-4">
+          {/* Inline page search */}
+          <div className="mb-4 max-w-2xl">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mute pointer-events-none" />
               <TextField
                 type="text"
                 placeholder="Tìm theo tên, danh mục..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Tìm KOL"
+                value={search.queryInput}
+                onChange={(e) => search.setQueryInput(e.target.value)}
                 className="pin-search h-12"
               />
             </div>
           </div>
 
-          {/* Filter-chip strip — horizontally scrollable on mobile */}
+          {/* Quick filter strip — horizontally scrollable on mobile */}
           <div className="flex items-center gap-2 overflow-x-auto pb-3 -mx-3 px-3 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {/* Category chip group */}
-            <Chip
-              active={selectedCategoryId === ''}
-              onClick={() => setSelectedCategoryId('')}
+            <ChipButton
+              className="shrink-0 !text-sm"
+              active={filters.categoryIds.length === 0}
+              onClick={() => search.setFilters({ categoryIds: [] })}
             >
               Tất cả
-            </Chip>
-            {categories.slice(0, 12).map((cat) => (
-              <Chip
+            </ChipButton>
+            {(categories.data ?? []).slice(0, 12).map((cat) => (
+              <ChipButton
                 key={cat.id}
-                active={selectedCategoryId === cat.id}
-                onClick={() => setSelectedCategoryId(selectedCategoryId === cat.id ? '' : cat.id)}
+                className="shrink-0 !text-sm"
+                active={filters.categoryIds.includes(cat.id)}
+                onClick={() => search.setFilters({ categoryIds: singleCategory === cat.id ? [] : [cat.id] })}
               >
                 {categoryDisplayLabel(cat)}
-              </Chip>
+              </ChipButton>
             ))}
 
-            {/* Visual separator */}
             <span className="mx-1 h-6 w-px bg-hairline shrink-0" aria-hidden />
 
-            {/* Platform chip group */}
             {PLATFORMS.map((p) => (
-              <Chip
+              <ChipButton
                 key={p}
-                active={selectedPlatform === p}
-                onClick={() => setSelectedPlatform(selectedPlatform === p ? '' : p)}
+                className="shrink-0 !text-sm"
+                active={filters.platforms.includes(p)}
+                onClick={() => search.setFilters({ platforms: singlePlatform === p ? [] : [p] })}
               >
                 {platformLabel[p]}
-              </Chip>
+              </ChipButton>
             ))}
           </div>
 
-          {/* Result count + sort */}
+          {/* Result count + actions */}
           <div className="flex items-center justify-between gap-4 pt-4 pb-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
               <h1
                 aria-live="polite"
                 className="font-display font-bold text-ink text-[20px] lg:text-[22px] tracking-tight"
               >
-                {isLoading ? 'Đang tìm…' : (
+                {!data ? 'Đang tìm…' : (
                   <>
                     <span className="text-pin-red">{totalElements}</span> KOL phù hợp
-                    {appliedQuery && <span className="text-mute font-normal text-[16px]"> với "{appliedQuery}"</span>}
+                    {filters.q && <span className="text-mute font-normal text-[16px]"> với "{filters.q}"</span>}
                   </>
                 )}
               </h1>
               {isRefreshing && (
-                <Loader2 className="w-4 h-4 shrink-0 text-mute animate-spin" aria-hidden="true" />
+                <Loader2 className="w-4 h-4 shrink-0 text-mute motion-safe:animate-spin" aria-hidden="true" />
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              {hasActiveFilters && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {search.activeFilterCount > 0 && (
                 <ActionButton
-                  onClick={clearFilters}
+                  type="button"
+                  onClick={search.clearFilters}
                   className="inline-flex items-center gap-1 text-sm font-bold text-ink hover:text-pin-red transition-colors"
                 >
                   <X className="w-3.5 h-3.5" /> Xóa bộ lọc
                 </ActionButton>
               )}
+              <ActionButton
+                type="button"
+                onClick={() => setFiltersOpen(true)}
+                className="inline-flex items-center gap-2 bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold hover:bg-secondary-bg transition-colors"
+                aria-label="Mở bộ lọc"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                Bộ lọc
+                {search.activeFilterCount > 0 && (
+                  <span className="grid place-items-center min-w-[20px] h-5 px-1 rounded-full bg-pin-red text-on-dark text-[10px]">
+                    {search.activeFilterCount}
+                  </span>
+                )}
+              </ActionButton>
               <DropdownField
-                value={sort}
-                onValueChange={(value) => handleSortChange(value as SortValue)} aria-label="Sắp xếp KOL"
+                value={filters.sort}
+                onValueChange={(value) => search.setFilters({ sort: value as SortValue })}
+                aria-label="Sắp xếp KOL"
                 className="max-w-full"
               >
-                <option value="featured">Nổi bật</option>
-                <option value="rating">Đánh giá cao</option>
-                <option value="price_asc">Giá thấp → cao</option>
-                <option value="price_desc">Giá cao → thấp</option>
-                <option value="followers">Nhiều người theo dõi</option>
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
               </DropdownField>
+              <div role="group" aria-label="Kiểu hiển thị" className="inline-flex gap-1 rounded-full bg-surface-card p-1">
+                <AfButton size="sm" variant={view === 'grid' ? 'primary' : 'ghost'} aria-pressed={view === 'grid'} onClick={() => search.setView('grid')}>
+                  Lưới
+                </AfButton>
+                <AfButton size="sm" variant={view === 'table' ? 'primary' : 'ghost'} aria-pressed={view === 'table'} onClick={() => search.setView('table')}>
+                  Bảng
+                </AfButton>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Masonry grid */}
         <div className="mx-auto max-w-[1280px] px-3 sm:px-6 pb-16">
-          {isLoading ? (
+          {!data && !results.error ? (
             <DiscoverSkeleton />
-          ) : error ? (
+          ) : !data ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
-              <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-              <ActionButton onClick={() => fetchKols(0)} className="btn-pin-secondary !rounded-full">
+              <p className="text-pin-red text-base font-bold mb-4">Không thể tải danh sách KOL. Vui lòng thử lại.</p>
+              <ActionButton type="button" onClick={() => void results.refetch()} className="btn-pin-secondary !rounded-full">
                 Thử lại
               </ActionButton>
             </div>
-          ) : kols.length === 0 ? (
+          ) : kols.length === 0 && !isStaleView ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
               <p className="text-ink text-lg font-bold mb-2">Không tìm thấy KOL phù hợp</p>
               <p className="text-mute mb-6">Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm</p>
-              <ActionButton onClick={resetAll} className="btn-pin-primary !rounded-full">
+              <ActionButton type="button" onClick={search.reset} className="btn-pin-primary !rounded-full">
                 Đặt lại tất cả
               </ActionButton>
             </div>
           ) : (
             <div
-              aria-busy={isFetching}
+              aria-busy={results.isFetching}
               className={cn(
                 'transition-opacity duration-150 ease-out motion-reduce:transition-none',
-                isRefreshing && 'opacity-60',
+                isStaleView && 'opacity-60',
               )}
             >
-              <div className="pin-masonry">
-                {kols.map((kol) => (
-                  <KOLCard key={kol.id} kol={kol} />
-                ))}
-              </div>
+              {view === 'grid' ? (
+                <div className="pin-masonry">
+                  {kols.map((kol, index) => (
+                    <KOLCard key={kol.id} kol={kol} canFavorite={canFavorite} eager={index < EAGER_CARDS} />
+                  ))}
+                </div>
+              ) : (
+                <KolResultsTable kols={kols} onPreview={setSelectedKol} />
+              )}
 
               <PaginationBar
                 page={page}
@@ -364,6 +268,31 @@ function DiscoverPageContent() {
             </div>
           )}
         </div>
+
+        <AfDrawer
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
+          title="Bộ lọc"
+          size="md"
+          closeLabel="Đóng"
+          className="w-full sm:max-w-sm bg-canvas"
+          bodyClassName="px-4 pb-24"
+        >
+          <KolFilterPanel
+            filters={filters}
+            categories={categories.data}
+            activeFilterCount={search.activeFilterCount}
+            onChange={search.setFilters}
+            onClear={search.clearFilters}
+          />
+          <div className="sticky bottom-0 -mx-4 mt-6 bg-canvas border-t border-hairline p-4">
+            <ActionButton type="button" onClick={() => setFiltersOpen(false)} className="w-full btn-pin-primary !rounded-full">
+              {data ? `Xem ${totalElements} KOL` : 'Áp dụng'}
+            </ActionButton>
+          </div>
+        </AfDrawer>
+
+        {selectedKol && <KOLDetailModal kol={selectedKol} onClose={() => setSelectedKol(null)} />}
       </main>
     </>
   );
@@ -374,28 +303,6 @@ export default function DiscoverPage() {
     <Suspense fallback={<DiscoverFallback />}>
       <DiscoverPageContent />
     </Suspense>
-  );
-}
-
-/* ────────────────────────── Chip / Skeleton ────────────────────────── */
-
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <ActionButton
-      onClick={onClick}
-      className={`pin-chip shrink-0 ${active ? 'pin-chip-active' : ''}`}
-      aria-pressed={active}
-    >
-      {children}
-    </ActionButton>
   );
 }
 

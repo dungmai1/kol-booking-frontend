@@ -23,7 +23,7 @@ test('Aster controls keep the KOL theme and preserve search, filters, and pagina
     return url.pathname.endsWith('/kols/search') && url.searchParams.get(key) === value;
   });
 
-  await page.goto(`${origin}/kol-profiles`);
+  await page.goto(`${origin}/discover`);
   const logo = page.getByRole('link', { name: 'KOL Hub', exact: true });
   const monogram = logo.getByText('K', { exact: true });
   await expect(monogram).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -36,13 +36,11 @@ test('Aster controls keep the KOL theme and preserve search, filters, and pagina
   await expect(page.getByRole('link', { name: 'An Nguyễn' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-  const name = page.getByRole('textbox', { name: 'Tìm theo tên KOL' });
+  const name = page.getByRole('textbox', { name: 'Tìm KOL' });
   await Promise.all([waitForSearch('q', 'An'), name.fill('An')]);
-  const category = page.getByRole('combobox', { name: 'Danh mục' });
-  await category.click();
-  await Promise.all([waitForSearch('categoryIds', '7'), page.getByRole('option', { name: 'Thời trang' }).click()]);
+  await Promise.all([waitForSearch('categoryIds', '7'), page.getByRole('button', { name: 'Thể thao', exact: true }).click()]);
 
-  const sort = page.getByRole('combobox', { name: 'Sắp xếp' });
+  const sort = page.getByRole('combobox', { name: 'Sắp xếp KOL' });
   await sort.focus();
   await sort.press('Enter');
   await expect(sort).toHaveAttribute('aria-expanded', 'true');
@@ -53,13 +51,17 @@ test('Aster controls keep the KOL theme and preserve search, filters, and pagina
   await sort.press('ArrowDown');
   await Promise.all([waitForSearch('sort', 'rating'), sort.press('Enter')]);
 
+  const nextPagePrefetch = waitForSearch('page', '1');
   const table = page.getByRole('button', { name: 'Bảng', exact: true });
   await table.click();
   await expect(table).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('table')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
-  await Promise.all([waitForSearch('page', '1'), page.getByRole('button', { name: 'Trang sau' }).click()]);
-  await expect(page.getByText('Trang 2 / 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+  // The next page is prefetched into the client cache, so the click itself is a cache hit.
+  await nextPagePrefetch;
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page).toHaveURL(/[?&]page=2/);
+  await expect(page.getByRole('button', { name: 'Previous page' })).toBeEnabled();
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(origin);

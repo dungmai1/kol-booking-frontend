@@ -1,48 +1,60 @@
 'use client';
 
-import { Star } from 'lucide-react';
+import { Heart, Star } from 'lucide-react';
 import Link from 'next/link';
-import { rememberKolCard } from '@/lib/kol-navigation-preview';
-import type { KolSummaryResponse } from '@/lib/api/types';
-import { formatMinPrice } from '@/lib/utils';
+import { memo, useState } from 'react';
+import { ActionButton } from '@/components/aster-controls';
 import { MediaImage } from '@/components/media-image';
+import { brandApi } from '@/lib/api/brand';
+import type { KolSummaryResponse } from '@/lib/api/types';
+import { rememberKolCard } from '@/lib/kol-navigation-preview';
+import { prefetchKolPublicProfile } from '@/lib/query/queries';
+import { formatMinPrice } from '@/lib/utils';
+
+function formatFollowers(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
+  return `${n}`;
+}
 
 /**
- * Pin-card adaptation for the KOL discovery grid.
+ * Pin-card for the KOL discovery grid.
  *
  * Per DESIGN.md §Components: container is `surface-card` with `rounded-md`
- * (16px), no internal padding — the photograph IS the card. Metadata sits
- * over the image (overlay-pill bottom-left for the price tag) and in a
- * compact attribution row beneath.
+ * (16px), no internal padding — the photograph IS the card. Image area is
+ * locked to 4:5 so nothing shifts when the photo arrives.
  *
- * Image area is locked to a single 4:5 aspect ratio so every card in the
- * uniform grid has the same width AND same image height; the info strip
- * below sits at a fixed line-count, keeping all tiles visually aligned.
+ * Hover/focus warms the profile into the client cache, so the click lands on
+ * real content instead of a skeleton. `canFavorite` adds the BRAND heart toggle.
  */
-export function KOLCard({ kol }: { kol: KolSummaryResponse }) {
-  const formattedFollowers =
-    kol.maxFollowerCount >= 1_000_000
-      ? `${(kol.maxFollowerCount / 1_000_000).toFixed(1)}M`
-      : kol.maxFollowerCount >= 1_000
-        ? `${(kol.maxFollowerCount / 1_000).toFixed(0)}K`
-        : `${kol.maxFollowerCount}`;
-
-  const priceLabel = formatMinPrice(kol.minPrice);
+export const KOLCard = memo(function KOLCard({
+  kol,
+  canFavorite = false,
+  eager = false,
+}: {
+  kol: KolSummaryResponse;
+  canFavorite?: boolean;
+  /** First row of the grid: load the photo eagerly. */
+  eager?: boolean;
+}) {
+  const warm = () => prefetchKolPublicProfile(kol.slug);
 
   return (
     <Link
       href={`/kol/${kol.slug}`}
       onNavigate={() => rememberKolCard(kol)}
+      onMouseEnter={warm}
+      onFocus={warm}
+      onTouchStart={warm}
       className="pin-card group flex flex-col h-full"
       aria-label={kol.displayName}
     >
-      {/* Image well — fixed 4:5, image scales with object-cover */}
       <div className="relative w-full aspect-[4/5] bg-secondary-bg overflow-hidden rounded-md">
         <MediaImage
           src={kol.avatarUrl}
           alt={kol.displayName}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.02]"
+          loading={eager ? 'eager' : 'lazy'}
           fallback={(
             <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-gradient-to-br from-secondary-bg to-stone">
               <span className="font-display font-extrabold text-6xl text-mute">
@@ -52,19 +64,18 @@ export function KOLCard({ kol }: { kol: KolSummaryResponse }) {
           )}
         />
 
-        {/* Pin overlay pill: anchored bottom-left, the system's signature gesture */}
         <span className="pin-overlay-pill bottom-3 left-3">
-          {priceLabel}
+          {formatMinPrice(kol.minPrice)}
         </span>
 
+        {canFavorite && <FavoriteToggle kolId={kol.id} initial={kol.isFavorite ?? false} />}
       </div>
 
-      {/* Compact attribution strip — fixed height, sits flush against the image */}
       <div className="flex items-center justify-between gap-2 px-1 pt-2 pb-3 mt-auto">
         <div className="min-w-0">
           <p className="font-bold text-sm text-ink truncate">{kol.displayName}</p>
           <p className="text-xs text-mute truncate">
-            {formattedFollowers} người theo dõi
+            {formatFollowers(kol.maxFollowerCount)} người theo dõi
             {kol.city && ` · ${kol.city}`}
           </p>
         </div>
@@ -76,5 +87,39 @@ export function KOLCard({ kol }: { kol: KolSummaryResponse }) {
         </div>
       </div>
     </Link>
+  );
+});
+
+function FavoriteToggle({ kolId, initial }: { kolId: number; initial: boolean }) {
+  const [isFavorite, setIsFavorite] = useState(initial);
+  const [pending, setPending] = useState(false);
+
+  async function toggle(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (pending) return;
+    const next = !isFavorite;
+    setIsFavorite(next);
+    setPending(true);
+    try {
+      if (next) await brandApi.addFavorite(kolId);
+      else await brandApi.removeFavorite(kolId);
+    } catch {
+      setIsFavorite(!next);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <ActionButton
+      type="button"
+      onClick={toggle}
+      aria-pressed={isFavorite}
+      aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+      className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-full bg-canvas/90 backdrop-blur-sm text-ink hover:bg-canvas transition-colors shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+    >
+      <Heart className={`w-4 h-4 transition-colors ${isFavorite ? 'fill-pin-red text-pin-red' : 'text-ink'}`} />
+    </ActionButton>
   );
 }

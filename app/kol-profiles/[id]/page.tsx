@@ -82,7 +82,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Không tìm thấy KOL</h1>
             <p className="text-gray-600 mb-6">Hồ sơ bạn đang tìm không tồn tại.</p>
-            <Link href="/kol-profiles" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link href="/discover?view=table" className="text-blue-600 hover:text-blue-700 font-medium">
               Quay lại danh sách KOL
             </Link>
           </div>
@@ -111,7 +111,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
         {/* Hero */}
         <div className="bg-surface-dark py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link href="/kol-profiles" className="inline-flex items-center gap-2 text-white hover:text-brand-red mb-6 transition-colors">
+            <Link href="/discover?view=table" className="inline-flex items-center gap-2 text-white hover:text-brand-red mb-6 transition-colors">
               <ArrowLeft className="w-5 h-5" />
               Quay lại danh sách
             </Link>
