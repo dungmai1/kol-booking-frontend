@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, DropdownField, TextAreaField, TextField } from '@/components/aster-controls';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -16,13 +17,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { Header } from '@/components/header';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { AfDrawer, AfRadio } from '@fangxinyan/aster-ui/core';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   aiAssistantApi,
@@ -336,55 +331,47 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
           <Sparkles className="h-4 w-4 text-pin-red" />
           <h2 className="font-display text-[18px] font-bold text-ink">Chỉnh sửa tiêu chí</h2>
         </div>
-        <button type="button" onClick={onCancel} className="btn-pin-secondary !rounded-full">Đóng</button>
+        <ActionButton type="button" onClick={onCancel} className="btn-pin-secondary !rounded-full">Đóng</ActionButton>
       </div>
 
       <fieldset className="rounded-md border border-hairline bg-surface-soft p-3">
         <legend className="px-1 text-xs font-bold uppercase text-mute">Chế độ áp dụng</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-hairline bg-canvas p-3 text-sm">
-            <input
-              type="radio"
-              name="criteria-mode"
-              className="mt-1"
-              checked={form.mode === 'filter'}
-              onChange={() => update('mode', 'filter')}
-            />
-            <span>
-              <span className="block font-bold text-ink">Lọc bắt buộc</span>
-              <span className="block text-xs text-mute">Chỉ hiện hồ sơ khớp tất cả điều kiện.</span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-hairline bg-canvas p-3 text-sm">
-            <input
-              type="radio"
-              name="criteria-mode"
-              className="mt-1"
-              checked={form.mode === 'preferred'}
-              onChange={() => update('mode', 'preferred')}
-            />
-            <span>
-              <span className="block font-bold text-ink">Chỉ ưu tiên</span>
-              <span className="block text-xs text-mute">Không loại hồ sơ; điều kiện dùng để chấm điểm ưu tiên.</span>
-            </span>
-          </label>
+          <AfRadio
+            name="criteria-mode"
+            value="filter"
+            checked={form.mode === 'filter'}
+            onCheckedChange={(checked) => { if (checked) update('mode', 'filter'); }}
+            label="Lọc bắt buộc"
+            description="Chỉ hiện hồ sơ khớp tất cả điều kiện."
+            className="rounded-md border border-hairline bg-canvas p-3 text-sm"
+          />
+          <AfRadio
+            name="criteria-mode"
+            value="preferred"
+            checked={form.mode === 'preferred'}
+            onCheckedChange={(checked) => { if (checked) update('mode', 'preferred'); }}
+            label="Chỉ ưu tiên"
+            description="Không loại hồ sơ; điều kiện dùng để chấm điểm ưu tiên."
+            className="rounded-md border border-hairline bg-canvas p-3 text-sm"
+          />
         </div>
       </fieldset>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <label className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Ngành hàng</span>
-          <select
+          <DropdownField
             value={form.categorySlug}
-            onChange={(event) => update('categorySlug', event.target.value)}
-            className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-bold text-ink outline-none focus:border-ink"
+            onValueChange={(value) => update('categorySlug', value)}
+            className="max-w-full w-full"
             aria-label="Ngành hàng"
           >
             <option value="">Tất cả</option>
             {(categories ?? []).map((category) => (
               <option key={category.slug} value={category.slug}>{category.name}</option>
             ))}
-          </select>
+          </DropdownField>
           {categories === null && <span className="mt-1 block text-xs text-mute">Đang tải danh mục…</span>}
         </label>
 
@@ -392,7 +379,7 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
           <legend className="mb-1 text-[11px] font-bold uppercase text-mute">Nền tảng</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORM_OPTIONS.map((platform) => (
-              <button
+              <ActionButton
                 key={platform}
                 type="button"
                 onClick={() => togglePlatform(platform)}
@@ -404,14 +391,14 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
                 }`}
               >
                 {formatPlatform(platform)}
-              </button>
+              </ActionButton>
             ))}
           </div>
         </fieldset>
 
-        <label className="text-sm">
+        <div className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Follower tối thiểu</span>
-          <input
+          <TextField
             type="text"
             inputMode="numeric"
             value={form.minFollowers}
@@ -419,10 +406,10 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
             className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-ink"
             aria-label="Follower tối thiểu"
           />
-        </label>
-        <label className="text-sm">
+        </div>
+        <div className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Follower tối đa</span>
-          <input
+          <TextField
             type="text"
             inputMode="numeric"
             value={form.maxFollowers}
@@ -430,10 +417,10 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
             className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-ink"
             aria-label="Follower tối đa"
           />
-        </label>
-        <label className="text-sm">
+        </div>
+        <div className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Ngân sách tối thiểu (VND)</span>
-          <input
+          <TextField
             type="text"
             inputMode="numeric"
             value={form.minBudgetVnd}
@@ -441,10 +428,10 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
             className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-ink"
             aria-label="Ngân sách tối thiểu (VND)"
           />
-        </label>
-        <label className="text-sm">
+        </div>
+        <div className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Ngân sách tối đa (VND)</span>
-          <input
+          <TextField
             type="text"
             inputMode="numeric"
             value={form.maxBudgetVnd}
@@ -452,68 +439,68 @@ function CriteriaEditor({ categories, prefill, onCancel, onSubmit }: {
             className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-ink"
             aria-label="Ngân sách tối đa (VND)"
           />
-        </label>
-        <label className="text-sm">
+        </div>
+        <div className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Thành phố</span>
-          <input
+          <TextField
             type="text"
             value={form.city}
             onChange={(event) => update('city', event.target.value)}
             className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-ink"
             aria-label="Thành phố"
           />
-        </label>
+        </div>
         <label className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Giới tính</span>
-          <select
+          <DropdownField
             value={form.gender}
-            onChange={(event) => update('gender', event.target.value)}
-            className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-bold text-ink outline-none focus:border-ink"
+            onValueChange={(value) => update('gender', value)}
+            className="max-w-full w-full"
             aria-label="Giới tính"
           >
             <option value="">Không yêu cầu</option>
             {GENDER_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </DropdownField>
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Dịch vụ</span>
-          <select
+          <DropdownField
             value={form.serviceType}
-            onChange={(event) => update('serviceType', event.target.value)}
-            className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-bold text-ink outline-none focus:border-ink"
+            onValueChange={(value) => update('serviceType', value)}
+            className="max-w-full w-full"
             aria-label="Dịch vụ"
           >
             <option value="">Không yêu cầu</option>
             {SERVICE_TYPE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </DropdownField>
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-[11px] font-bold uppercase text-mute">Mục tiêu chiến dịch</span>
-          <select
+          <DropdownField
             value={form.goal}
-            onChange={(event) => update('goal', event.target.value)}
-            className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-bold text-ink outline-none focus:border-ink"
+            onValueChange={(value) => update('goal', value)}
+            className="max-w-full w-full"
             aria-label="Mục tiêu chiến dịch"
           >
             <option value="">Không yêu cầu</option>
             {GOAL_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </DropdownField>
         </label>
       </div>
 
       {error && <p role="alert" className="rounded-md border border-pin-red/30 bg-pin-red/5 px-3 py-2 text-sm font-semibold text-pin-red">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" disabled={submitting} className="btn-pin-primary !rounded-full">
+        <ActionButton type="submit" disabled={submitting} className="btn-pin-primary !rounded-full">
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Tìm KOL'}
-        </button>
-        <button type="button" onClick={onCancel} className="btn-pin-secondary !rounded-full">Hủy</button>
+        </ActionButton>
+        <ActionButton type="button" onClick={onCancel} className="btn-pin-secondary !rounded-full">Hủy</ActionButton>
         <span className="text-xs text-mute">{form.mode === 'preferred' ? 'Điều kiện trên sẽ thành ưu tiên mềm, không loại hồ sơ.' : 'Kết quả thay thế danh sách hiện tại; có thể quay lại.'}</span>
       </div>
     </form>
@@ -589,7 +576,7 @@ function AssistantGate({ kind, guest, onRetry }: {
                   <p className="mt-2">Hồ sơ brand chưa được duyệt. Trợ lý chỉ mở cho tài khoản Brand đang hoạt động có hồ sơ đã duyệt.</p>
                 )}
           {guest && kind === 'restricted' && <Link href={LOGIN_REDIRECT_URL} className="btn-pin-primary mt-4">Đăng nhập</Link>}
-          {onRetry && <button type="button" onClick={onRetry} className="btn-pin-secondary mt-4">Kiểm tra lại hồ sơ</button>}
+          {onRetry && <ActionButton type="button" onClick={onRetry} className="btn-pin-secondary mt-4">Kiểm tra lại hồ sơ</ActionButton>}
         </section>
       </main>
     </>
@@ -1017,22 +1004,22 @@ function AssistantWorkspace({ userId, email, session, onNotApproved }: {
 
             <div className="lg:hidden border-b border-hairline-soft bg-surface-soft px-3 py-2">
               <div className="grid grid-cols-2 rounded-full bg-secondary-bg p-1">
-                <button
+                <ActionButton
                   onClick={() => setActivePanel('chat')}
                   className={`h-9 rounded-full text-sm font-bold transition-colors ${
                     activePanel === 'chat' ? 'bg-canvas text-ink shadow-sm' : 'text-mute'
                   }`}
                 >
                   Chat
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
                   onClick={() => setActivePanel('results')}
                   className={`h-9 rounded-full text-sm font-bold transition-colors ${
                     activePanel === 'results' ? 'bg-canvas text-ink shadow-sm' : 'text-mute'
                   }`}
                 >
                   Kết quả {displayItems.length > 0 ? `(${displayItems.length})` : ''}
-                </button>
+                </ActionButton>
               </div>
             </div>
 
@@ -1087,14 +1074,14 @@ function AssistantHeader({
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-2">
-        <button onClick={onOpenHistory} className="btn-pin-secondary !rounded-full">
+        <ActionButton onClick={onOpenHistory} className="btn-pin-secondary !rounded-full">
           <History className="h-4 w-4" />
           Lịch sử{historyCount > 0 ? ` (${historyCount})` : ''}
-        </button>
-        <button onClick={onNewConversation} className="btn-pin-secondary !rounded-full">
+        </ActionButton>
+        <ActionButton onClick={onNewConversation} className="btn-pin-secondary !rounded-full">
           <MessageSquarePlus className="h-4 w-4" />
           Cuộc trò chuyện mới
-        </button>
+        </ActionButton>
       </div>
     </div>
   );
@@ -1118,16 +1105,16 @@ function ConversationHistorySheet({
   onNewConversation: () => void;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full border-hairline bg-canvas p-0 sm:max-w-md">
-        <SheetHeader className="border-b border-hairline-soft p-5 pr-12">
-          <SheetTitle className="font-display text-[22px] font-bold text-ink">
-            Lịch sử trò chuyện
-          </SheetTitle>
-          <SheetDescription className="text-sm text-mute">
-            Mở lại các cuộc trò chuyện AI đã dùng trên trình duyệt này.
-          </SheetDescription>
-        </SheetHeader>
+    <AfDrawer open={open} onOpenChange={onOpenChange}
+      title="Lịch sử trò chuyện"
+      size="md"
+      closeLabel="Đóng"
+      className="w-full sm:max-w-md bg-canvas"
+      bodyClassName="p-0"
+    >
+        <p className="border-b border-hairline-soft px-4 pb-4 text-sm text-mute">
+          Mở lại các cuộc trò chuyện AI đã dùng trên trình duyệt này.
+        </p>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {conversations.length === 0 ? (
@@ -1147,7 +1134,7 @@ function ConversationHistorySheet({
                       isActive ? 'border-ink' : 'border-hairline hover:border-ink'
                     }`}
                   >
-                    <button
+                    <ActionButton
                       type="button"
                       onClick={() => onSelect(conversation)}
                       className="min-w-0 flex-1 rounded-md px-2 py-2 text-left"
@@ -1167,15 +1154,15 @@ function ConversationHistorySheet({
                       <p className="mt-1 truncate text-xs text-ash">
                         Conversation {conversation.conversationId.slice(0, 8)}
                       </p>
-                    </button>
-                    <button
+                    </ActionButton>
+                    <ActionButton
                       type="button"
                       onClick={() => onDelete(conversation.conversationId)}
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-mute transition-colors hover:bg-secondary-bg hover:text-ink"
                       aria-label={`Xóa ${conversation.title}`}
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </ActionButton>
                   </div>
                 );
               })}
@@ -1184,13 +1171,12 @@ function ConversationHistorySheet({
         </div>
 
         <div className="border-t border-hairline-soft p-4">
-          <button onClick={onNewConversation} className="btn-pin-primary !rounded-full w-full">
+          <ActionButton onClick={onNewConversation} className="btn-pin-primary !rounded-full w-full">
             <MessageSquarePlus className="h-4 w-4" />
             Cuộc trò chuyện mới
-          </button>
+          </ActionButton>
         </div>
-      </SheetContent>
-    </Sheet>
+    </AfDrawer>
   );
 }
 
@@ -1251,13 +1237,13 @@ function ChatPanel({
             </p>
             <div className="mt-6 space-y-2">
               {PROMPT_EXAMPLES.map((prompt) => (
-                <button
+                <ActionButton
                   key={prompt}
                   onClick={() => onPromptClick(prompt)}
                   className="block w-full rounded-md border border-hairline bg-surface-soft px-4 py-3 text-left text-sm font-semibold text-ink transition-colors hover:border-ink"
                 >
                   {prompt}
-                </button>
+                </ActionButton>
               ))}
             </div>
           </div>
@@ -1288,17 +1274,17 @@ function ChatPanel({
         {resetReason && (
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <p role="status">{RESET_MESSAGES[resetReason]}</p>
-            <button type="button" className="btn-pin-secondary" onClick={onStartNew}>Bắt đầu phiên mới</button>
+            <ActionButton type="button" className="btn-pin-secondary" onClick={onStartNew}>Bắt đầu phiên mới</ActionButton>
           </div>
         )}
         {error && (
           <div className="mb-3 rounded-md border border-pin-red/30 bg-pin-red/5 px-3 py-2 text-sm font-semibold text-pin-red">
             <p role="alert" className="flex items-center gap-2"><AlertCircle className="h-4 w-4" />{error}</p>
-            {onRetry && <button type="button" onClick={onRetry} className="btn-pin-secondary mt-2">Thử gửi lại</button>}
+            {onRetry && <ActionButton type="button" onClick={onRetry} className="btn-pin-secondary mt-2">Thử gửi lại</ActionButton>}
           </div>
         )}
         <div className="flex items-end gap-2">
-          <textarea
+          <TextAreaField
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
@@ -1314,14 +1300,14 @@ function ChatPanel({
             placeholder="Ví dụ: Tôi cần KOL thời trang trên TikTok, trên 100k follower, ngân sách dưới 10 triệu"
             className="min-h-[84px] flex-1 resize-none rounded-md border border-hairline bg-canvas px-4 py-3 text-sm text-ink outline-none transition-shadow placeholder:text-ash focus:border-ink focus:ring-2 focus:ring-focus-outer/40 disabled:cursor-not-allowed disabled:bg-surface-card"
           />
-          <button
+          <ActionButton
             onClick={onSend}
             disabled={!canSend || isLoading}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pin-red text-on-dark transition-colors hover:bg-pin-red-pressed disabled:cursor-not-allowed disabled:bg-surface-card disabled:text-ash"
             aria-label="Gửi"
           >
             {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizontal className="h-5 w-5" />}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>
@@ -1373,14 +1359,14 @@ function MessageBubble({
             {showPlatformReplies && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {QUICK_PLATFORM_REPLIES.map((reply) => (
-                  <button
+                  <ActionButton
                     key={reply}
                     onClick={() => onQuickReply(reply)}
                     disabled={disabled}
                     className="rounded-full bg-surface-card px-3 py-1.5 text-xs font-bold text-ink transition-colors hover:bg-secondary-bg disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {reply}
-                  </button>
+                  </ActionButton>
                 ))}
               </div>
             )}
@@ -1448,10 +1434,10 @@ function ResultsPanel({
             </div>
             <label className="inline-flex items-center gap-2 rounded-full bg-canvas px-3 py-2 text-sm font-bold text-ink">
               <SlidersHorizontal className="h-4 w-4" />
-              <select
+              <DropdownField
                 value={sortKey}
-                onChange={(e) => onSortChange(e.target.value as SortKey)}
-                className="bg-transparent text-sm font-bold outline-none"
+                onValueChange={(value) => onSortChange(value as SortKey)}
+                className="max-w-full"
                 aria-label="Sắp xếp KOL"
               >
                 <option value="ai">Theo AI đề xuất</option>
@@ -1459,7 +1445,7 @@ function ResultsPanel({
                 <option value="followers">Người theo dõi</option>
                 <option value="price">Giá thấp</option>
                 <option value="rating">Đánh giá</option>
-              </select>
+              </DropdownField>
               <ChevronDown className="h-4 w-4 text-mute" />
             </label>
           </div>
@@ -1469,9 +1455,9 @@ function ResultsPanel({
               <p className="font-bold text-ink">
                 {searchMode === 'preferred' ? 'Kết quả theo tiêu chí ưu tiên' : 'Kết quả theo tiêu chí bạn chỉnh sửa'}
               </p>
-              <button type="button" onClick={onExitSearch} className="btn-pin-secondary !rounded-full">
+              <ActionButton type="button" onClick={onExitSearch} className="btn-pin-secondary !rounded-full">
                 Quay lại kết quả trò chuyện
-              </button>
+              </ActionButton>
             </div>
           )}
           {hasMore && items.length > 0 && (
@@ -1531,10 +1517,10 @@ function CriteriaSummary({ rows, searchMode, onEdit }: {
             {searchMode === 'preferred' ? 'Tiêu chí ưu tiên' : searchMode ? 'Tiêu chí đang lọc' : 'Tiêu chí hiện tại'}
           </h2>
         </div>
-        <button type="button" onClick={onEdit} className="btn-pin-secondary !rounded-full">
+        <ActionButton type="button" onClick={onEdit} className="btn-pin-secondary !rounded-full">
           <SlidersHorizontal className="h-4 w-4" />
           Chỉnh sửa tiêu chí
-        </button>
+        </ActionButton>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
         {rows.map((row) => (
@@ -1578,7 +1564,7 @@ function RecommendationCard({
         selected ? 'border-ink shadow-sm' : 'border-hairline'
       }`}
     >
-      <button
+      <ActionButton
         type="button"
         onClick={onSelect}
         aria-label={`Xem trước ${kol.displayName}`}
@@ -1619,7 +1605,7 @@ function RecommendationCard({
           </div>
         </div>
       </div>
-      </button>
+      </ActionButton>
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-mute">{selected ? 'Đang xem trước' : 'Nhấn để xem trước'}</span>
         <Link
@@ -1683,7 +1669,7 @@ function SelectedKolDetail({ kol, onSelect }: { kol: KolResultItem | null; onSel
         <Link href={kolDetailHref(kol)} className="btn-pin-secondary !rounded-full">
           Xem chi tiết
         </Link>
-        <button
+        <ActionButton
           className="btn-pin-primary !rounded-full"
           type="button"
           onClick={() => {
@@ -1692,7 +1678,7 @@ function SelectedKolDetail({ kol, onSelect }: { kol: KolResultItem | null; onSel
           }}
         >
           Xem trước
-        </button>
+        </ActionButton>
       </div>
     </div>
   );
@@ -1731,9 +1717,9 @@ function EmptyResults({ title, body, actionLabel, onAction }: {
       <h3 className="font-display text-[20px] font-bold text-ink">{title}</h3>
       <p className="mt-2 max-w-[460px] text-sm leading-6 text-mute">{body}</p>
       {actionLabel && onAction && (
-        <button type="button" onClick={onAction} className="btn-pin-secondary !rounded-full mt-5">
+        <ActionButton type="button" onClick={onAction} className="btn-pin-secondary !rounded-full mt-5">
           {actionLabel}
-        </button>
+        </ActionButton>
       )}
     </div>
   );

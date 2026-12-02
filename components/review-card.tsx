@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { Star, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import type { ReviewResponse } from '@/lib/api/types';
@@ -46,7 +47,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
 
       <p className="text-sm text-body leading-relaxed mb-4">{review.comment}</p>
 
-      <button
+      <ActionButton
         onClick={handleHelpful}
         className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
           helpful ? 'bg-ink text-on-dark' : 'bg-surface-card text-ink hover:bg-secondary-bg'
@@ -54,7 +55,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       >
         <ThumbsUp className="w-3.5 h-3.5" />
         Hữu ích {helpfulCount > 0 && `· ${helpfulCount}`}
-      </button>
+      </ActionButton>
     </article>
   );
 }

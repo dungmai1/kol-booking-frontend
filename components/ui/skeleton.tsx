@@ -1,13 +1,6 @@
-import { cn } from '@/lib/utils'
+import { AfSkeleton, type AfSkeletonProps } from '@fangxinyan/aster-ui/core';
+import { cn } from '@/lib/utils';
 
-function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="skeleton"
-      className={cn('bg-accent animate-pulse rounded-md', className)}
-      {...props}
-    />
-  )
+export function Skeleton({ className, ...props }: AfSkeletonProps) {
+  return <AfSkeleton className={cn('block rounded-md', className)} {...props} />;
 }
-
-export { Skeleton }

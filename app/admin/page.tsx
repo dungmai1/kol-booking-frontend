@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -12,7 +13,6 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  CalendarRange,
   ArrowUpRight,
   Star,
   Trophy,
@@ -23,19 +23,9 @@ import {
   Download,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { DateRange } from 'react-day-picker';
-import { toast } from 'sonner';
-import {
-  CartesianGrid,
-  Area,
-  AreaChart as RechartsAreaChart,
-  Bar,
-  BarChart as RechartsBarChart,
-  Line,
-  LineChart as RechartsLineChart,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { AfAvatar, AfDateRangePicker, afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { PeriodBars, TrendChart } from '@/components/aster-charts';
+type DateRange = { from: Date; to: Date };
 
 import { adminApi } from '@/lib/api/admin';
 import { ApiError, resolveMediaUrl } from '@/lib/api/client';
@@ -48,14 +38,7 @@ import type {
   StatsGranularity,
 } from '@/lib/api/types';
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { AfBreadcrumb } from '@fangxinyan/aster-ui/core';
 import {
   Card,
   CardContent,
@@ -65,27 +48,8 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
+import { MarketplaceTable } from '@/components/aster-table';
+
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -221,7 +185,6 @@ function deltaInfo(curr: number, prev?: number) {
 export default function AdminDashboardPage() {
   const [preset, setPreset] = useState<Preset>('30d');
   const [customRange, setCustomRange] = useState<DateRange | undefined>();
-  const [customPopOpen, setCustomPopOpen] = useState(false);
 
   const range = useMemo<{ from?: string; to?: string }>(() => {
     if (preset === 'custom') {
@@ -358,15 +321,6 @@ export default function AdminDashboardPage() {
     { key: 'activeBookings', label: 'Booking đang chạy',  icon: Activity,  iconBg: 'bg-red-50',    iconColor: 'text-red-500',    formatter: compactNumber },
   ];
 
-  // ─── Chart configs ──────────────────────────────────────────────────────────
-
-  const revenueConfig: ChartConfig = {
-    fee: { label: 'Phí nền tảng', color: '#6366f1' },
-  };
-  const bookingConfig: ChartConfig = {
-    count: { label: 'Số booking', color: '#22c55e' },
-  };
-
   const revenueData = useMemo(() => {
     const rows = revenue ?? [];
     const detected: StatsGranularity = rows.length > 0
@@ -502,25 +456,11 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/" className="text-mute hover:text-pin-red">Trang chủ</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/admin" className="text-mute hover:text-pin-red">Quản trị</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="text-ink font-semibold">Tổng quan</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <AfBreadcrumb aria-label="Đường dẫn" separator="chevron" items={[
+        { label: <Link href="/">Trang chủ</Link>, asChild: true },
+        { label: <Link href="/admin">Quản trị</Link>, asChild: true },
+        { label: 'Tổng quan' },
+      ]} />
 
       {/* Dashboard header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -539,7 +479,7 @@ export default function AdminDashboardPage() {
               <span className="font-semibold text-ink">{fmtTime(lastUpdated)}</span>
             </span>
           )}
-          <button
+          <ActionButton
             type="button"
             onClick={fetchAll}
             disabled={isLoading}
@@ -547,7 +487,7 @@ export default function AdminDashboardPage() {
           >
             <RotateCcw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Làm mới
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -562,7 +502,7 @@ export default function AdminDashboardPage() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {(['30d', '90d', '1y'] as const).map((p) => (
-            <button
+            <ActionButton
               key={p}
               type="button"
               onClick={() => handlePresetSelect(p)}
@@ -573,46 +513,26 @@ export default function AdminDashboardPage() {
               }`}
             >
               {p === '30d' ? '30 ngày' : p === '90d' ? '90 ngày' : '1 năm'}
-            </button>
+            </ActionButton>
           ))}
-          <Popover open={customPopOpen} onOpenChange={setCustomPopOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                onClick={() => setPreset('custom')}
-                className={`h-8 px-3 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 transition-colors border ${
-                  preset === 'custom'
-                    ? 'bg-ink text-on-dark border-ink'
-                    : 'bg-surface-card text-ink border-hairline hover:border-ink'
-                }`}
-              >
-                <CalendarRange className="w-3.5 h-3.5" />
-                {preset === 'custom' && customRange?.from && customRange?.to
-                  ? `${fmtDateLabel(toIsoDateTime(customRange.from))} → ${fmtDateLabel(toIsoDateTime(customRange.to, true))}`
-                  : 'Tùy chọn'}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-auto p-0">
-              <Calendar
-                mode="range"
-                numberOfMonths={2}
-                selected={customRange}
-                onSelect={(r) => {
-                  setCustomRange(r);
-                  if (r?.from && r?.to) setCustomPopOpen(false);
-                }}
-              />
-            </PopoverContent>
-          </Popover>
+          <AfDateRangePicker
+            value={customRange ? { start: customRange.from, end: customRange.to, compare: false } : undefined}
+            max={new Date()}
+            presets={[]}
+            onChange={({ start, end }) => {
+              setCustomRange({ from: start, to: end });
+              setPreset('custom');
+            }}
+          />
           <div className="w-px h-6 bg-hairline" />
-          <button
+          <ActionButton
             type="button"
             onClick={exportStatsCsv}
             disabled={revenueLoading || bookingsLoading}
             className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-semibold border border-hairline text-ink hover:border-ink transition-colors disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" /> Export CSV
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -702,7 +622,7 @@ export default function AdminDashboardPage() {
                   { m: 'fee' as const, label: 'Phí nền tảng' },
                   { m: 'count' as const, label: 'Số booking' },
                 ] as const).map(({ m, label }) => (
-                  <button
+                  <ActionButton
                     key={m}
                     type="button"
                     onClick={() => setChartMetric(m)}
@@ -711,7 +631,7 @@ export default function AdminDashboardPage() {
                     }`}
                   >
                     {label}
-                  </button>
+                  </ActionButton>
                 ))}
               </div>
               {/* Granularity selector */}
@@ -721,7 +641,7 @@ export default function AdminDashboardPage() {
                   { g: 'month' as const, label: 'Tháng' },
                   { g: 'year' as const, label: 'Năm' },
                 ] as const).map(({ g, label }) => (
-                  <button
+                  <ActionButton
                     key={g}
                     type="button"
                     onClick={() => setGranularity(g)}
@@ -730,13 +650,13 @@ export default function AdminDashboardPage() {
                     }`}
                   >
                     {label}
-                  </button>
+                  </ActionButton>
                 ))}
               </div>
             </div>
             <div className="flex border border-hairline rounded-lg overflow-hidden">
               {CHART_TYPE_OPTIONS.map(({ t, label }) => (
-                <button
+                <ActionButton
                   key={t}
                   type="button"
                   onClick={() => setActiveChartType(t)}
@@ -745,7 +665,7 @@ export default function AdminDashboardPage() {
                   }`}
                 >
                   {label}
-                </button>
+                </ActionButton>
               ))}
             </div>
           </div>
@@ -754,92 +674,24 @@ export default function AdminDashboardPage() {
           <CardContent className="px-5 pt-5 pb-0">
             {(() => {
               const isFee = chartMetric === 'fee';
-              const chartData = isFee ? revenueChartData : bookingChartData;
+              const points = isFee
+                ? revenueChartData.map((row) => ({ label: row.period, value: row.fee }))
+                : bookingChartData.map((row) => ({ label: row.period, value: row.count }));
               const chartTotal = isFee ? revenuePeriodTotal : bookingPeriodTotal;
-              const chartConfig = isFee ? revenueConfig : bookingConfig;
               const chartLoading = isFee ? revenueLoading : bookingsLoading;
               const chartError = isFee ? revenueError : bookingsError;
-              const dataKey = isFee ? 'fee' : 'count';
-              const color = isFee ? 'var(--color-fee)' : 'var(--color-count)';
-              const yFmt = isFee
-                ? (v: number) => compactVnd(v)
-                : (v: number) => compactNumber(v);
-              const yWidth = isFee ? 64 : 40;
-              const tooltipFmt = isFee
-                ? (v: unknown, n: unknown) => [vnd(Number(v)), String(revenueConfig[n as keyof typeof revenueConfig]?.label ?? n)]
-                : (v: unknown) => [compactNumber(Number(v)), 'Số booking'];
-              const gradId = isFee ? 'feeAreaGrad2' : 'bookAreaGrad2';
+              const label = isFee ? 'Phí nền tảng' : 'Số booking';
+              const color = isFee ? 'var(--primary)' : 'var(--success-deep)';
+              const format = isFee ? vnd : (value: number) => value.toLocaleString('vi-VN');
 
               if (chartLoading) return <Skeleton className="h-[380px] w-full rounded-xl" />;
               if (chartError) return <ChartErrorState message={chartError} onRetry={fetchAll} />;
-              if (!chartData.length || chartTotal === 0) return <ChartEmptyState />;
+              if (!points.length || chartTotal === 0) return <ChartEmptyState />;
 
-              // Dynamic bar width: wider when few data points, capped when many
-              const barSize = chartData.length <= 6
-                ? Math.min(96, Math.floor(600 / Math.max(chartData.length, 1)))
-                : Math.min(56, Math.floor(700 / Math.max(chartData.length, 1)));
-
-              // Recharts iterates props.children by element type — JSX variables work fine here,
-              // but never wrap them in a Fragment (<></>) since Recharts won't descend into it.
-              const xAxis = (
-                <XAxis
-                  dataKey="period"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  fontSize={12}
-                  tick={{ fill: '#64748b' }}
-                  interval={chartData.length > 16 ? Math.ceil(chartData.length / 8) - 1 : 0}
-                />
-              );
-              const yAxis = (
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  fontSize={12}
-                  tickFormatter={yFmt}
-                  width={yWidth}
-                  tick={{ fill: '#64748b' }}
-                  allowDecimals={false}
-                />
-              );
-              const grid = (
-                <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#f1f5f9" />
-              );
-              const tooltip = (
-                <ChartTooltip
-                  cursor={{ fill: 'rgba(100,116,139,0.06)' }}
-                  content={<ChartTooltipContent formatter={tooltipFmt} />}
-                />
-              );
-
-              return (
-                <ChartContainer config={chartConfig} className="h-[380px] w-full">
-                  {activeChartType === 'bar' ? (
-                    <RechartsBarChart data={chartData} barSize={barSize} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-                      {grid}{xAxis}{yAxis}{tooltip}
-                      <Bar dataKey={dataKey} fill={color} radius={[6, 6, 0, 0]} />
-                    </RechartsBarChart>
-                  ) : activeChartType === 'line' ? (
-                    <RechartsLineChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-                      {grid}{xAxis}{yAxis}{tooltip}
-                      <Line dataKey={dataKey} type="monotone" stroke={color} strokeWidth={3} dot={{ r: 5, fill: color, strokeWidth: 0 }} activeDot={{ r: 7, fill: color }} />
-                    </RechartsLineChart>
-                  ) : (
-                    <RechartsAreaChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-                      <defs>
-                        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor={color} stopOpacity={0.35} />
-                          <stop offset="95%" stopColor={color} stopOpacity={0.02} />
-                        </linearGradient>
-                      </defs>
-                      {grid}{xAxis}{yAxis}{tooltip}
-                      <Area dataKey={dataKey} type="monotone" stroke={color} strokeWidth={3} fill={`url(#${gradId})`} dot={{ r: 5, fill: color, strokeWidth: 0 }} activeDot={{ r: 7, fill: color }} />
-                    </RechartsAreaChart>
-                  )}
-                </ChartContainer>
-              );
+              return activeChartType === 'bar'
+                ? <PeriodBars points={points} label={label} color={color} format={format} height={380} />
+                : <TrendChart points={points} label={label} color={color} format={format}
+                    formatAxis={isFee ? compactVnd : compactNumber} area={activeChartType === 'area'} height={380} />;
             })()}
           </CardContent>
 
@@ -848,7 +700,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ background: chartMetric === 'fee' ? 'var(--color-fee)' : 'var(--color-count)' }}
+                style={{ background: chartMetric === 'fee' ? 'var(--primary)' : 'var(--success-deep)' }}
               />
               <span className="text-xs font-semibold text-mute">
                 {chartMetric === 'fee' ? 'Phí nền tảng' : 'Số booking'}
@@ -1001,14 +853,14 @@ export default function AdminDashboardPage() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button
+              <ActionButton
                 type="button"
                 onClick={exportTopKolCsv}
                 disabled={topKolsLoading || !topKols?.length}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-mute border border-hairline rounded-lg px-3 h-8 hover:border-ink hover:text-ink transition-colors disabled:opacity-40"
               >
                 <Download className="w-3.5 h-3.5" /> CSV
-              </button>
+              </ActionButton>
               <Button asChild variant="ghost" className="text-mute hover:text-pin-red h-8 px-2">
                 <Link href="/admin/kols/review" className="inline-flex items-center gap-1 text-sm font-semibold">
                   Quản lý KOL <ArrowUpRight className="w-4 h-4" />
@@ -1037,58 +889,51 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-hairline hover:bg-transparent">
-                      <TableHead className="w-14 text-mute font-semibold">#</TableHead>
-                      <TableHead className="text-mute font-semibold">KOL</TableHead>
-                      <TableHead className="text-mute font-semibold text-right">Thu nhập KOL</TableHead>
-                      <TableHead className="text-mute font-semibold text-right">Booking</TableHead>
-                      <TableHead className="text-mute font-semibold">Đánh giá</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {topKols.slice(0, 10).map((kol, idx) => {
-                      const rank = idx + 1;
-                      const avatarUrl = (kol as AdminTopKol & { avatarUrl?: string | null }).avatarUrl ?? null;
-                      const trimmedName = kol.displayName?.trim() ?? '';
-                      const avatarInitials = trimmedName.slice(0, 2).toUpperCase();
-                      const hasId = typeof kol.id === 'number' && kol.id > 0;
-                      return (
-                        <TableRow key={kol.id ?? `idx-${idx}`} className="border-hairline">
-                          <TableCell>
-                            <RankBadge rank={rank} />
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <Avatar className="w-9 h-9 ring-1 ring-hairline">
-                                {avatarUrl && <AvatarImage src={resolveMediaUrl(avatarUrl)} alt={trimmedName || 'KOL'} />}
-                                <AvatarFallback className="bg-surface-soft text-ink text-xs font-bold">
-                                  {avatarInitials || '—'}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="min-w-0">
-                                <div className="text-ink font-semibold text-sm truncate">
-                                  {trimmedName || <span className="text-mute italic">Chưa có tên</span>}
-                                </div>
-                                {hasId && <div className="text-mute text-xs">ID #{kol.id}</div>}
+                <MarketplaceTable
+                  label="Top 10 KOL"
+                  headers={[
+                    { title: "#", width: 56 },
+                    { title: "KOL" },
+                    { title: "Thu nhập KOL", align: 'right' },
+                    { title: "Booking", align: 'right' },
+                    { title: "Đánh giá" },
+                  ]}
+                  rows={topKols.slice(0, 10).map((kol, idx) => {
+                    const rank = idx + 1;
+                    const avatarUrl = (kol as AdminTopKol & { avatarUrl?: string | null }).avatarUrl ?? null;
+                    const trimmedName = kol.displayName?.trim() ?? '';
+                    const avatarInitials = trimmedName.slice(0, 2).toUpperCase();
+                    const hasId = typeof kol.id === 'number' && kol.id > 0;
+                    return {
+                      id: kol.id ?? `idx-${idx}`,
+                      cells: [
+                        <>
+                          <RankBadge rank={rank} />
+                        </>,
+                        <>
+                          <div className="flex items-center gap-3">
+                            <AfAvatar name={trimmedName || 'KOL'} src={resolveMediaUrl(avatarUrl)} initials={avatarInitials || '—'} size={36} color="var(--ink)" className="ring-1 ring-hairline" />
+                            <div className="min-w-0">
+                              <div className="text-ink font-semibold text-sm truncate">
+                                {trimmedName || <span className="text-mute italic">Chưa có tên</span>}
                               </div>
+                              {hasId && <div className="text-mute text-xs">ID #{kol.id}</div>}
                             </div>
-                          </TableCell>
-                          <TableCell className="text-right text-ink font-semibold tabular-nums">
-                            {vnd(kol.kolNet)}
-                          </TableCell>
-                          <TableCell className="text-right text-ink tabular-nums">
-                            {compactNumber(kol.bookingCount)}
-                          </TableCell>
-                          <TableCell>
-                            <StarRating value={kol.avgRating} />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
+                          </div>
+                        </>,
+                        <div className="text-right text-ink font-semibold tabular-nums">
+                          {vnd(kol.kolNet)}
+                        </div>,
+                        <div className="text-right text-ink tabular-nums">
+                          {compactNumber(kol.bookingCount)}
+                        </div>,
+                        <>
+                          <StarRating value={kol.avgRating} />
+                        </>,
+                      ],
+                    };
+                  })}
+                />
               </div>
             )}
           </CardContent>
@@ -1108,13 +953,13 @@ function ChartErrorState({ message, onRetry }: { message: string; onRetry?: () =
           <AlertCircle className="w-4 h-4" /> {message}
         </div>
         {onRetry && (
-          <button
+          <ActionButton
             type="button"
             onClick={onRetry}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-mute border border-hairline rounded-lg px-3 h-7 hover:border-ink hover:text-ink transition-colors"
           >
             <RotateCcw className="w-3 h-3" /> Thử lại
-          </button>
+          </ActionButton>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DropdownField, ActionButton } from '@/components/aster-controls';
 import { useState, useEffect } from 'react';
 import { Header } from '@/components/header';
 import { ReviewCard } from '@/components/review-card';
@@ -83,7 +84,7 @@ export default function ReviewsPage() {
                       const pct = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
                       const active = filterRating === rating;
                       return (
-                        <button
+                        <ActionButton
                           key={rating}
                           onClick={() => setFilterRating(active ? null : rating)}
                           className={`w-full flex items-center gap-3 px-2 py-1.5 rounded-md transition-colors ${active ? 'bg-surface-card' : 'hover:bg-surface-card'}`}
@@ -94,14 +95,14 @@ export default function ReviewsPage() {
                             <div className="h-full bg-ink rounded-full" style={{ width: `${pct}%` }} />
                           </div>
                           <span className="text-xs text-mute w-6 text-right">{count}</span>
-                        </button>
+                        </ActionButton>
                       );
                     })}
                   </div>
                   {filterRating && (
-                    <button onClick={() => setFilterRating(null)} className="w-full mt-4 text-sm font-bold text-ink-soft hover:text-pin-red">
+                    <ActionButton onClick={() => setFilterRating(null)} className="w-full mt-4 text-sm font-bold text-ink-soft hover:text-pin-red">
                       Xóa bộ lọc
-                    </button>
+                    </ActionButton>
                   )}
                 </div>
               </aside>
@@ -110,14 +111,14 @@ export default function ReviewsPage() {
               <div className="lg:col-span-3">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-sm font-bold text-mute">Sắp xếp:</span>
-                  <select
+                  <DropdownField
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as 'recent' | 'rating')}
-                    className="bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-focus-outer cursor-pointer"
+                    onValueChange={(value) => setSortBy(value as 'recent' | 'rating')} aria-label="Sắp xếp đánh giá"
+                    className="max-w-full"
                   >
                     <option value="recent">Mới nhất</option>
                     <option value="rating">Đánh giá cao nhất</option>
-                  </select>
+                  </DropdownField>
                 </div>
 
                 {displayed.length > 0 ? (

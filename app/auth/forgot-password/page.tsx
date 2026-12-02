@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
@@ -90,14 +91,14 @@ export default function ForgotPasswordPage() {
                 {error && (
                   <p className="text-sm font-semibold text-pin-red text-left">{error}</p>
                 )}
-                <button
+                <ActionButton
                   type="submit"
                   disabled={isLoading || cooldown > 0}
                   className="btn-pin-secondary !rounded-full w-full justify-center disabled:opacity-50"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại email'}
-                </button>
+                </ActionButton>
               </form>
 
               <Link
@@ -133,7 +134,7 @@ export default function ForgotPasswordPage() {
                   <label htmlFor="forgot-email" className="block text-sm font-bold text-ink mb-2">
                     Email
                   </label>
-                  <input
+                  <TextField
                     id="forgot-email"
                     type="email"
                     value={email}
@@ -145,14 +146,14 @@ export default function ForgotPasswordPage() {
                   />
                 </div>
 
-                <button
+                <ActionButton
                   type="submit"
                   disabled={isLoading}
                   className="btn-pin-primary w-full !py-3 !rounded-full text-base"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {isLoading ? 'Đang gửi…' : 'Gửi liên kết đặt lại'}
-                </button>
+                </ActionButton>
               </form>
 
               <div className="mt-6 pt-6 border-t border-hairline-soft text-center">

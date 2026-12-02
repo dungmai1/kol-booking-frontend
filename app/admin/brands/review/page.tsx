@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
@@ -21,7 +23,7 @@ import {
   Clock,
   ShieldAlert,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -30,13 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { AfDrawer } from '@fangxinyan/aster-ui/core';
 import { Badge } from '@/components/ui/badge';
 import { PaginationBar } from '@/components/pagination-bar';
 import { adminApi } from '@/lib/api/admin';
@@ -205,7 +201,7 @@ export default function AdminBrandReviewPage() {
             <span className="text-pin-red">({totalElements})</span>
           )}
         </h2>
-        <button
+        <ActionButton
           type="button"
           onClick={fetchList}
           disabled={isLoading}
@@ -213,7 +209,7 @@ export default function AdminBrandReviewPage() {
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           Làm mới
-        </button>
+        </ActionButton>
       </div>
 
       {/* Status filter chips */}
@@ -221,7 +217,7 @@ export default function AdminBrandReviewPage() {
         {STATUS_FILTERS.map((f) => {
           const active = statusFilter === f.value;
           return (
-            <button
+            <ActionButton
               key={f.value}
               type="button"
               onClick={() => {
@@ -236,7 +232,7 @@ export default function AdminBrandReviewPage() {
               }`}
             >
               {f.label}
-            </button>
+            </ActionButton>
           );
         })}
       </div>
@@ -248,13 +244,13 @@ export default function AdminBrandReviewPage() {
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-          <button
+          <ActionButton
             type="button"
             onClick={fetchList}
             className="btn-pin-secondary !rounded-full"
           >
             Thử lại
-          </button>
+          </ActionButton>
         </div>
       ) : items.length === 0 ? (
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -269,128 +265,104 @@ export default function AdminBrandReviewPage() {
       ) : (
         <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-card">
-                <tr className="text-left text-ink">
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Tên doanh nghiệp
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Ngành
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    Mã số thuế
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Người liên hệ
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    SĐT
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    Ngày tạo
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    Trạng thái
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide text-right">
-                    Hành động
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((brand) => {
-                  const isRowPending = pendingId === brand.id;
-                  return (
-                    <tr
-                      key={brand.id}
-                      onClick={() => setDetailTarget(brand)}
-                      className="border-t border-hairline-soft hover:bg-surface-card/40 transition-colors cursor-pointer"
-                    >
-                      <td className="px-4 py-3 align-top">
-                        <div className="flex items-start gap-3">
-                          {brand.logoUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={resolveMediaUrl(brand.logoUrl)}
-                              alt={brand.companyName}
-                              className="w-10 h-10 rounded-full object-cover shrink-0 bg-surface-card"
-                            />
-                          ) : (
-                            <span className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm shrink-0">
-                              {brand.companyName?.[0]?.toUpperCase() ?? '?'}
-                            </span>
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-bold text-ink truncate">
-                              {brand.companyName}
-                            </p>
-                            <p className="text-xs text-mute mt-0.5">
-                              ID #{brand.id} • user #{brand.userId}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 align-top text-ink">
-                        {brand.industry || <span className="text-mute">—</span>}
-                      </td>
-                      <td className="px-4 py-3 align-top text-mute text-xs whitespace-nowrap font-mono">
-                        {brand.taxCode || '—'}
-                      </td>
-                      <td className="px-4 py-3 align-top text-ink">
-                        {brand.contactName || <span className="text-mute">—</span>}
-                      </td>
-                      <td className="px-4 py-3 align-top text-mute text-xs whitespace-nowrap">
-                        {brand.contactPhone || '—'}
-                      </td>
-                      <td className="px-4 py-3 align-top text-mute text-xs whitespace-nowrap">
-                        {formatDate(brand.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 align-top whitespace-nowrap">
-                        <Badge variant={profileStatusBadgeVariant(brand.status)}>
-                          {profileStatusDisplayLabel(brand.status)}
-                        </Badge>
-                      </td>
-                      <td
-                        className="px-4 py-3 align-top"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {isPendingReview(brand.status) ? (
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleApprove(brand)}
-                              disabled={isRowPending}
-                              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                            >
-                              {isRowPending ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Check className="w-3.5 h-3.5" />
-                              )}
-                              Duyệt
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openReject(brand)}
-                              disabled={isRowPending}
-                              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                              Từ chối
-                            </button>
-                          </div>
+            <MarketplaceTable
+              label="Danh sách duyệt Brand"
+              headers={[
+                { title: "Tên doanh nghiệp" },
+                { title: "Ngành" },
+                { title: "Mã số thuế" },
+                { title: "Người liên hệ" },
+                { title: "SĐT" },
+                { title: "Ngày tạo" },
+                { title: "Trạng thái" },
+                { title: "Hành động", align: 'right' },
+              ]}
+              rows={items.map((brand) => {
+                const isRowPending = pendingId === brand.id;
+                return {
+                  id: brand.id,
+                  onClick: () => setDetailTarget(brand),
+                  cells: [
+                    <>
+                      <div className="flex items-start gap-3">
+                        {brand.logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={resolveMediaUrl(brand.logoUrl)}
+                            alt={brand.companyName}
+                            className="w-10 h-10 rounded-full object-cover shrink-0 bg-surface-card"
+                          />
                         ) : (
-                          <div className="flex items-center justify-end">
-                            <span className="text-xs text-mute">Xem chi tiết</span>
-                          </div>
+                          <span className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm shrink-0">
+                            {brand.companyName?.[0]?.toUpperCase() ?? '?'}
+                          </span>
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <div className="min-w-0">
+                          <p className="font-bold text-ink truncate">
+                            {brand.companyName}
+                          </p>
+                          <p className="text-xs text-mute mt-0.5">
+                            ID #{brand.id} • user #{brand.userId}
+                          </p>
+                        </div>
+                      </div>
+                    </>,
+                    <div className="text-ink">
+                      {brand.industry || <span className="text-mute">—</span>}
+                    </div>,
+                    <div className="text-mute text-xs whitespace-nowrap font-mono">
+                      {brand.taxCode || '—'}
+                    </div>,
+                    <div className="text-ink">
+                      {brand.contactName || <span className="text-mute">—</span>}
+                    </div>,
+                    <div className="text-mute text-xs whitespace-nowrap">
+                      {brand.contactPhone || '—'}
+                    </div>,
+                    <div className="text-mute text-xs whitespace-nowrap">
+                      {formatDate(brand.createdAt)}
+                    </div>,
+                    <div className="whitespace-nowrap">
+                      <Badge variant={profileStatusBadgeVariant(brand.status)}>
+                        {profileStatusDisplayLabel(brand.status)}
+                      </Badge>
+                    </div>,
+                    <div onClick={(e) => e.stopPropagation()}>
+                      {isPendingReview(brand.status) ? (
+                        <div className="flex items-center justify-end gap-2">
+                          <ActionButton
+                            type="button"
+                            onClick={() => handleApprove(brand)}
+                            disabled={isRowPending}
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {isRowPending ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Check className="w-3.5 h-3.5" />
+                            )}
+                            Duyệt
+                          </ActionButton>
+                          <ActionButton
+                            type="button"
+                            onClick={() => openReject(brand)}
+                            disabled={isRowPending}
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Từ chối
+                          </ActionButton>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-end">
+                          <span className="text-xs text-mute">Xem chi tiết</span>
+                        </div>
+                      )}
+                    </div>,
+                  ],
+                };
+              })}
+            />
           </div>
         </div>
       )}
@@ -398,6 +370,8 @@ export default function AdminBrandReviewPage() {
       <PaginationBar
         page={page}
         totalPages={totalPages}
+        total={totalElements}
+        pageSize={PAGE_SIZE}
         onPage={(p) => {
           setPage(p);
           if (typeof window !== 'undefined') {
@@ -407,19 +381,19 @@ export default function AdminBrandReviewPage() {
       />
 
       {/* Detail Sheet */}
-      <Sheet
-        open={detailTarget !== null}
+      <AfDrawer open={detailTarget !== null}
         onOpenChange={(open) => {
           if (!open) setDetailTarget(null);
         }}
+        title="Chi tiết Brand"
+        size="md"
+        closeLabel="Đóng"
+        className="w-full sm:max-w-md bg-canvas"
+        bodyClassName="p-0"
       >
-        <SheetContent
-          side="right"
-          className="w-full sm:max-w-md p-0 bg-canvas overflow-y-auto"
-        >
           {detailTarget && (
             <>
-              <SheetHeader className="border-b border-hairline-soft p-6">
+              <div className="border-b border-hairline-soft p-6">
                 <div className="flex items-start gap-4">
                   {detailTarget.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -434,12 +408,12 @@ export default function AdminBrandReviewPage() {
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <SheetTitle className="font-display text-ink text-[20px] tracking-tight leading-tight break-words">
+                    <h3 className="font-display text-ink text-[20px] tracking-tight leading-tight break-words">
                       {detailTarget.companyName}
-                    </SheetTitle>
-                    <SheetDescription className="text-mute text-xs mt-1">
+                    </h3>
+                    <p className="text-mute text-xs mt-1">
                       Brand ID #{detailTarget.id} • user #{detailTarget.userId}
-                    </SheetDescription>
+                    </p>
                     <div className="mt-2">
                       <Badge variant={profileStatusBadgeVariant(detailTarget.status)}>
                         {profileStatusDisplayLabel(detailTarget.status)}
@@ -447,7 +421,7 @@ export default function AdminBrandReviewPage() {
                     </div>
                   </div>
                 </div>
-              </SheetHeader>
+              </div>
 
               <div className="p-6 space-y-5">
                 <DetailRow
@@ -518,7 +492,7 @@ export default function AdminBrandReviewPage() {
 
               {isPendingReview(detailTarget.status) && (
                 <div className="border-t border-hairline-soft p-6 flex items-center gap-3">
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={() => {
                       const target = detailTarget;
@@ -534,8 +508,8 @@ export default function AdminBrandReviewPage() {
                       <Check className="w-4 h-4" />
                     )}
                     Duyệt
-                  </button>
-                  <button
+                  </ActionButton>
+                  <ActionButton
                     type="button"
                     onClick={() => {
                       const target = detailTarget;
@@ -547,13 +521,12 @@ export default function AdminBrandReviewPage() {
                   >
                     <X className="w-4 h-4" />
                     Từ chối
-                  </button>
+                  </ActionButton>
                 </div>
               )}
             </>
           )}
-        </SheetContent>
-      </Sheet>
+      </AfDrawer>
 
       {/* Reject reason modal */}
       <Dialog
@@ -578,7 +551,7 @@ export default function AdminBrandReviewPage() {
             >
               Lý do từ chối <span className="text-pin-red">*</span>
             </label>
-            <textarea
+            <TextAreaField
               id="reject-reason"
               value={rejectReason}
               onChange={(e) => {
@@ -607,15 +580,15 @@ export default function AdminBrandReviewPage() {
           </div>
 
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={closeReject}
               disabled={pendingId === rejectTarget?.id}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={submitReject}
               disabled={pendingId === rejectTarget?.id}
@@ -625,7 +598,7 @@ export default function AdminBrandReviewPage() {
                 <Loader2 className="w-4 h-4 animate-spin" />
               )}
               Xác nhận từ chối
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

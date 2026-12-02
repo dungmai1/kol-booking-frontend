@@ -1,74 +1,65 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { AfPagination } from '@fangxinyan/aster-ui/core';
+import { cn } from '@/lib/utils';
 
-interface PaginationBarProps {
-  page: number;
-  totalPages: number;
-  onPage: (p: number) => void;
-  windowSize?: number;
-  className?: string;
-}
+const numberFormat = new Intl.NumberFormat('vi-VN');
 
+/**
+ * Adapter over Aster `AfPagination` (affectUI-compatible contract).
+ *
+ * The API speaks 0-based page indexes, AfPagination speaks 1-based ones — the
+ * conversion lives here and nowhere else (DESIGN.md §3).
+ *
+ * `total` turns on the affectUI range summary (`1–20 / 1.284`). Aster's own
+ * default renders `1–20 of 1,284`, so the string is supplied by `showTotal`
+ * to keep the UI in Vietnamese.
+ */
 export function PaginationBar({
   page,
   totalPages,
+  total,
+  pageSize,
   onPage,
-  windowSize = 7,
-  className = '',
-}: PaginationBarProps) {
+  className,
+  label = 'Phân trang',
+}: {
+  /** 0-based page index, as the API returns it. */
+  page: number;
+  totalPages: number;
+  /** Total row count; when known, the visible range is shown before the pager. */
+  total?: number;
+  /** Rows per page. Derived from `total`/`totalPages` when omitted. */
+  pageSize?: number;
+  onPage: (page: number) => void;
+  className?: string;
+  label?: string;
+}) {
   if (totalPages <= 1) return null;
 
-  const visible = Math.min(totalPages, windowSize);
-  const start =
-    totalPages <= windowSize
-      ? 0
-      : Math.max(0, Math.min(page - Math.floor(windowSize / 2), totalPages - windowSize));
+  const knownTotal = total !== undefined && total > 0 ? total : undefined;
+  const effectivePageSize =
+    pageSize ?? (knownTotal ? Math.max(1, Math.ceil(knownTotal / totalPages)) : undefined);
 
   return (
-    <nav
-      aria-label="Phân trang"
-      className={`mt-10 flex items-center justify-center gap-2 ${className}`}
-    >
-      <button
-        type="button"
-        onClick={() => onPage(page - 1)}
-        disabled={page === 0}
-        className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Trang trước"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
-
-      {Array.from({ length: visible }, (_, i) => {
-        const pageNum = start + i;
-        const isActive = pageNum === page;
-        return (
-          <button
-            key={pageNum}
-            type="button"
-            onClick={() => onPage(pageNum)}
-            aria-current={isActive ? 'page' : undefined}
-            className={`grid place-items-center w-10 h-10 rounded-full text-sm font-bold transition-colors ${
-              isActive
-                ? 'bg-ink text-on-dark'
-                : 'bg-surface-card text-ink hover:bg-secondary-bg'
-            }`}
-          >
-            {pageNum + 1}
-          </button>
-        );
-      })}
-
-      <button
-        type="button"
-        onClick={() => onPage(page + 1)}
-        disabled={page >= totalPages - 1}
-        className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Trang sau"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
-    </nav>
+    <AfPagination
+      aria-label={label}
+      className={cn(
+        'mt-10 flex-wrap gap-y-3',
+        knownTotal ? 'justify-center sm:justify-between' : 'justify-center',
+        className,
+      )}
+      page={page + 1}
+      totalPages={totalPages}
+      total={knownTotal}
+      pageSize={effectivePageSize}
+      showTotal={
+        knownTotal
+          ? (count, [start, end]) =>
+              `${numberFormat.format(start)}–${numberFormat.format(end)} / ${numberFormat.format(count)}`
+          : undefined
+      }
+      onPageChange={(next) => onPage(next - 1)}
+    />
   );
 }

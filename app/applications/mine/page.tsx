@@ -1,5 +1,9 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -33,12 +37,14 @@ const TERMINAL_STATUSES: ApplicationStatus[] = ['WITHDRAWN', 'REJECTED', 'BOOKIN
 const PAGE_SIZE = 12;
 
 export default function MyApplicationsPage() {
+  const { confirm } = useAsterDialog();
   const router = useRouter();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const [items, setItems] = useState<ProductApplicationResponse[]>([]);
   const [titles, setTitles] = useState<Record<number, string>>({});
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -64,6 +70,7 @@ export default function MyApplicationsPage() {
       const res = await applicationsApi.listMine(page, PAGE_SIZE);
       setItems(res.content);
       setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
 
       // Enrich with product titles (the application DTO only carries productId).
       const ids = [...new Set(res.content.map((a) => a.productId))].filter((id) => titles[id] === undefined);
@@ -92,7 +99,7 @@ export default function MyApplicationsPage() {
   }, [authLoading, isAuthenticated, user, fetchMine]);
 
   async function doWithdraw(a: ProductApplicationResponse) {
-    if (!window.confirm('Rút ứng tuyển này? Bạn sẽ không thể hoàn tác.')) return;
+    if (!await confirm('Rút ứng tuyển này? Bạn sẽ không thể hoàn tác.')) return;
     setBusyId(a.id);
     setError('');
     try {
@@ -106,7 +113,7 @@ export default function MyApplicationsPage() {
   }
 
   async function doAcceptCounter(a: ProductApplicationResponse) {
-    if (!window.confirm('Chấp nhận giá thương lượng của brand? Một booking sẽ được tạo tự động.')) return;
+    if (!await confirm('Chấp nhận giá thương lượng của brand? Một booking sẽ được tạo tự động.')) return;
     setBusyId(a.id);
     setError('');
     try {
@@ -209,7 +216,7 @@ export default function MyApplicationsPage() {
                         </Link>
                       </div>
                       {canWithdraw && (
-                        <button
+                        <ActionButton
                           type="button"
                           onClick={() => doWithdraw(a)}
                           disabled={busy}
@@ -217,7 +224,7 @@ export default function MyApplicationsPage() {
                         >
                           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Undo2 className="w-4 h-4" />}
                           Rút
-                        </button>
+                        </ActionButton>
                       )}
                     </div>
 
@@ -237,7 +244,7 @@ export default function MyApplicationsPage() {
                         )}
                         {!a.brandNegotiationNote && <div className="mb-3" />}
                         <div className="flex items-center gap-2">
-                          <button
+                          <ActionButton
                             type="button"
                             onClick={() => doAcceptCounter(a)}
                             disabled={busy}
@@ -245,8 +252,8 @@ export default function MyApplicationsPage() {
                           >
                             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                             Chấp nhận
-                          </button>
-                          <button
+                          </ActionButton>
+                          <ActionButton
                             type="button"
                             onClick={() => { setRejectCounterFor(a); setRejectCounterReply(''); }}
                             disabled={busy}
@@ -254,7 +261,7 @@ export default function MyApplicationsPage() {
                           >
                             <X className="w-4 h-4" />
                             Từ chối
-                          </button>
+                          </ActionButton>
                         </div>
                       </div>
                     )}
@@ -271,14 +278,14 @@ export default function MyApplicationsPage() {
                       return (
                         <>
                           {attachmentUrl && (
-                            <button
+                            <ActionButton
                               type="button"
                               onClick={() => setPreviewDoc(attachmentUrl)}
                               className="inline-flex items-center gap-2 mb-2 px-3 py-2 rounded-xl border border-hairline bg-surface-soft hover:border-ink text-sm font-semibold text-ink transition-colors"
                             >
                               <FileText className="w-4 h-4 shrink-0" />
                               Xem tài liệu đã gửi
-                            </button>
+                            </ActionButton>
                           )}
                           {note && (
                             <p className="text-sm text-body bg-surface-soft rounded-xl px-3 py-2 mb-2 whitespace-pre-wrap">
@@ -306,36 +313,30 @@ export default function MyApplicationsPage() {
                     {/* Chat button — available for all non-ACCEPTED/COMPLETED applications */}
                     {a.status !== 'ACCEPTED' && (
                       <div className="mt-3 pt-3 border-t border-hairline-soft flex justify-end">
-                        <button
+                        <ActionButton
                           type="button"
                           onClick={() => setChatFor(a)}
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-ink bg-surface-card hover:bg-secondary-bg transition-colors"
                         >
                           <MessageSquare className="w-4 h-4" />
                           Chat thương lượng
-                        </button>
+                        </ActionButton>
                       </div>
                     )}
                   </li>
                 );
               })}
             </ul>
-            <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />
+            <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
           </>
         )}
       </main>
 
       {/* Reject counter-offer modal with optional reply message */}
       {rejectCounterFor && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !rejectCounterSubmitting && setRejectCounterFor(null)}
-        >
+        <MarketplaceModal label="Từ chối giá thương lượng" onClose={() => !rejectCounterSubmitting && setRejectCounterFor(null)} className="max-w-[440px]">
           <div
             className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6"
-            onClick={(e) => e.stopPropagation()}
           >
             <h2 className="font-display font-bold text-xl text-ink mb-1">Từ chối giá thương lượng</h2>
             <p className="text-sm text-mute mb-1">
@@ -347,7 +348,7 @@ export default function MyApplicationsPage() {
             <p className="text-sm text-mute mb-3">
               Bạn có thể gửi kèm lý do hoặc đề xuất giá mới để brand xem xét:
             </p>
-            <textarea
+            <TextAreaField
               value={rejectCounterReply}
               onChange={(e) => setRejectCounterReply(e.target.value)}
               rows={3}
@@ -357,15 +358,15 @@ export default function MyApplicationsPage() {
             />
             <p className="text-xs text-mute text-right mb-4">{rejectCounterReply.length}/2000</p>
             <div className="flex items-center justify-end gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setRejectCounterFor(null)}
                 disabled={rejectCounterSubmitting}
                 className="btn-pin-secondary !rounded-full disabled:opacity-50"
               >
                 Huỷ
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={submitRejectCounter}
                 disabled={rejectCounterSubmitting}
@@ -373,23 +374,17 @@ export default function MyApplicationsPage() {
               >
                 {rejectCounterSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                 Từ chối & gửi phản hồi
-              </button>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
 
       {/* Negotiation chat modal */}
       {chatFor && user && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4 py-8"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setChatFor(null)}
-        >
+        <MarketplaceModal label="Chat thương lượng" onClose={() => setChatFor(null)} className="max-w-[560px]">
           <div
             className="bg-canvas rounded-2xl shadow-xl w-full max-w-[560px] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
               <div>
@@ -398,14 +393,14 @@ export default function MyApplicationsPage() {
                   {titles[chatFor.productId] ?? `Sản phẩm #${chatFor.productId}`}
                 </p>
               </div>
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setChatFor(null)}
                 className="text-mute hover:text-ink transition-colors p-1 rounded-lg hover:bg-surface-card"
                 aria-label="Đóng"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </ActionButton>
             </div>
             <div className="p-4">
               <ApplicationNegotiationChat
@@ -416,7 +411,7 @@ export default function MyApplicationsPage() {
               />
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
 
       {/* Xem trước tài liệu đã gửi */}

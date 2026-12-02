@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import {
   Wallet as WalletIcon,
@@ -361,7 +363,7 @@ export default function KolWalletPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={handleRefresh}
                 disabled={isRefreshing}
@@ -373,8 +375,8 @@ export default function KolWalletPage() {
                   <RefreshCw className="w-4 h-4" />
                 )}
                 Làm mới
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={openForm}
                 disabled={available <= 0}
@@ -382,7 +384,7 @@ export default function KolWalletPage() {
               >
                 <ArrowUpFromLine className="w-4 h-4" />
                 Yêu cầu rút tiền
-              </button>
+              </ActionButton>
             </div>
           </div>
 
@@ -580,16 +582,9 @@ export default function KolWalletPage() {
 
       {/* ─── Withdraw modal ───────────────────────────────────────────── */}
       {form.open && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          onClick={closeForm}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="withdraw-title"
-        >
+        <MarketplaceModal labelledBy="withdraw-title" onClose={closeForm} className="max-w-[480px]">
           <div
             className="bg-white rounded-2xl shadow-xl w-full max-w-[480px] p-6"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
@@ -606,7 +601,7 @@ export default function KolWalletPage() {
                   </span>
                 </p>
               </div>
-              <button
+              <ActionButton
                 type="button"
                 onClick={closeForm}
                 disabled={submitting}
@@ -614,7 +609,7 @@ export default function KolWalletPage() {
                 aria-label="Đóng"
               >
                 <XCircle className="w-5 h-5" />
-              </button>
+              </ActionButton>
             </div>
 
             <form onSubmit={handleSubmitWithdraw} className="space-y-4">
@@ -651,7 +646,7 @@ export default function KolWalletPage() {
                 <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
                   Ngân hàng <span className="text-red-500">*</span>
                 </label>
-                <input
+                <TextField
                   type="text"
                   placeholder="VD: Vietcombank"
                   value={form.bankName}
@@ -679,7 +674,7 @@ export default function KolWalletPage() {
                 <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
                   Số tài khoản <span className="text-red-500">*</span>
                 </label>
-                <input
+                <TextField
                   type="text"
                   placeholder="VD: 0123456789"
                   value={form.bankAccount}
@@ -712,7 +707,7 @@ export default function KolWalletPage() {
                 <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
                   Tên chủ tài khoản <span className="text-red-500">*</span>
                 </label>
-                <input
+                <TextField
                   type="text"
                   placeholder="Họ và tên (không dấu)"
                   value={form.accountName}
@@ -753,15 +748,15 @@ export default function KolWalletPage() {
               </p>
 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                <button
+                <ActionButton
                   type="button"
                   onClick={closeForm}
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
                   Huỷ
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
                   type="submit"
                   disabled={
                     submitting ||
@@ -779,11 +774,11 @@ export default function KolWalletPage() {
                     <ArrowUpFromLine className="w-4 h-4" />
                   )}
                   Gửi yêu cầu
-                </button>
+                </ActionButton>
               </div>
             </form>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </>
   );

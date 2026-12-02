@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
@@ -13,7 +15,7 @@ import {
   User,
 } from 'lucide-react';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -22,12 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { AfDrawer } from '@fangxinyan/aster-ui/core';
 import { PaginationBar } from '@/components/pagination-bar';
 import { adminApi } from '@/lib/api/admin';
 import { ApiError, resolveMediaUrl } from '@/lib/api/client';
@@ -100,14 +97,15 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
   const isLoading = kol !== null && pendingId === kol.id;
 
   return (
-    <Sheet open={kol !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-[520px] overflow-y-auto">
+    <AfDrawer open={kol !== null} onOpenChange={(open) => { if (!open) onClose(); }}
+      title="Hồ sơ KOL chờ duyệt"
+      size="lg"
+      closeLabel="Đóng"
+      className="w-full sm:max-w-[520px] bg-canvas"
+      bodyClassName="px-4"
+    >
         {kol && (
           <>
-            <SheetHeader className="mb-4">
-              <SheetTitle>Hồ sơ KOL chờ duyệt</SheetTitle>
-            </SheetHeader>
-
             {/* Avatar + name */}
             <div className="flex items-start gap-4 mb-5">
               {kol.avatarUrl ? (
@@ -273,7 +271,7 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
 
             {/* Action buttons */}
             <div className="flex gap-3 pt-4 border-t border-hairline-soft">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => onApprove(kol)}
                 disabled={isLoading}
@@ -285,8 +283,8 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
                   <Check className="w-4 h-4" />
                 )}
                 Duyệt KOL
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={() => onReject(kol)}
                 disabled={isLoading}
@@ -294,12 +292,11 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
               >
                 <X className="w-4 h-4" />
                 Từ chối
-              </button>
+              </ActionButton>
             </div>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+    </AfDrawer>
   );
 }
 
@@ -430,7 +427,7 @@ export default function AdminKolReviewPage() {
             <span className="text-pin-red">({totalElements})</span>
           )}
         </h2>
-        <button
+        <ActionButton
           type="button"
           onClick={fetchList}
           disabled={isLoading}
@@ -438,7 +435,7 @@ export default function AdminKolReviewPage() {
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           Làm mới
-        </button>
+        </ActionButton>
       </div>
 
       {/* Content region */}
@@ -448,13 +445,13 @@ export default function AdminKolReviewPage() {
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-          <button
+          <ActionButton
             type="button"
             onClick={fetchList}
             className="btn-pin-secondary !rounded-full"
           >
             Thử lại
-          </button>
+          </ActionButton>
         </div>
       ) : items.length === 0 ? (
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -467,124 +464,111 @@ export default function AdminKolReviewPage() {
       ) : (
         <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-card">
-                <tr className="text-left text-ink">
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Tên hiển thị
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Kênh / Followers
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    Ngày tạo
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide text-right">
-                    Hành động
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((kol) => {
-                  const isRowPending = pendingId === kol.id;
-                  const topChannel = kol.channels?.[0];
-                  return (
-                    <tr
-                      key={kol.id}
-                      className="border-t border-hairline-soft hover:bg-surface-card/40 transition-colors"
-                    >
-                      <td className="px-4 py-3 align-top">
-                        <div className="flex items-start gap-3">
-                          {kol.avatarUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={resolveMediaUrl(kol.avatarUrl)}
-                              alt={kol.displayName}
-                              className="w-10 h-10 rounded-full object-cover shrink-0"
-                            />
-                          ) : (
-                            <span className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm shrink-0">
-                              {kol.displayName?.[0]?.toUpperCase() ?? '?'}
-                            </span>
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-bold text-ink truncate">
-                              {kol.displayName}
-                            </p>
-                            <p className="text-xs text-mute mt-0.5">
-                              ID #{kol.id} · user #{kol.userId}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 align-top">
-                        {topChannel ? (
-                          <div>
-                            <p className="text-xs font-bold text-ink">
-                              {PLATFORM_LABEL[topChannel.platform] ?? topChannel.platform}
-                            </p>
-                            <p className="text-xs text-mute">
-                              {formatFollowers(topChannel.followerCount)} followers
-                            </p>
-                            {kol.channels.length > 1 && (
-                              <p className="text-xs text-mute">+{kol.channels.length - 1} kênh khác</p>
-                            )}
-                          </div>
+            <MarketplaceTable
+              label="Danh sách duyệt KOL"
+              headers={[
+                { title: "Tên hiển thị" },
+                { title: "Kênh / Followers" },
+                { title: "Ngày tạo" },
+                { title: "Hành động", align: 'right' },
+              ]}
+              rows={items.map((kol) => {
+                const isRowPending = pendingId === kol.id;
+                const topChannel = kol.channels?.[0];
+                return {
+                  id: kol.id,
+                  cells: [
+                    <>
+                      <div className="flex items-start gap-3">
+                        {kol.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={resolveMediaUrl(kol.avatarUrl)}
+                            alt={kol.displayName}
+                            className="w-10 h-10 rounded-full object-cover shrink-0"
+                          />
                         ) : (
-                          <span className="text-xs text-mute">Chưa có</span>
+                          <span className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm shrink-0">
+                            {kol.displayName?.[0]?.toUpperCase() ?? '?'}
+                          </span>
                         )}
-                      </td>
-                      <td className="px-4 py-3 align-top text-mute text-xs whitespace-nowrap">
-                        {formatDate(kol.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 align-top">
-                        <div className="flex items-center justify-end gap-2 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => setDetailKol(kol)}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-surface-card text-ink border border-hairline hover:bg-secondary-bg transition-colors"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            Xem
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleApprove(kol)}
-                            disabled={isRowPending}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                          >
-                            {isRowPending ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Check className="w-3.5 h-3.5" />
-                            )}
-                            Duyệt
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openReject(kol)}
-                            disabled={isRowPending}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            Từ chối
-                          </button>
-                          <Link
-                            href={`/kol/${kol.slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-mute hover:text-ink"
-                            title="Xem trang công khai"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </Link>
+                        <div className="min-w-0">
+                          <p className="font-bold text-ink truncate">
+                            {kol.displayName}
+                          </p>
+                          <p className="text-xs text-mute mt-0.5">
+                            ID #{kol.id} · user #{kol.userId}
+                          </p>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </div>
+                    </>,
+                    <>
+                      {topChannel ? (
+                        <div>
+                          <p className="text-xs font-bold text-ink">
+                            {PLATFORM_LABEL[topChannel.platform] ?? topChannel.platform}
+                          </p>
+                          <p className="text-xs text-mute">
+                            {formatFollowers(topChannel.followerCount)} followers
+                          </p>
+                          {kol.channels.length > 1 && (
+                            <p className="text-xs text-mute">+{kol.channels.length - 1} kênh khác</p>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-mute">Chưa có</span>
+                      )}
+                    </>,
+                    <div className="text-mute text-xs whitespace-nowrap">
+                      {formatDate(kol.createdAt)}
+                    </div>,
+                    <>
+                      <div className="flex items-center justify-end gap-2 flex-wrap">
+                        <ActionButton
+                          type="button"
+                          onClick={() => setDetailKol(kol)}
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-surface-card text-ink border border-hairline hover:bg-secondary-bg transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Xem
+                        </ActionButton>
+                        <ActionButton
+                          type="button"
+                          onClick={() => handleApprove(kol)}
+                          disabled={isRowPending}
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {isRowPending ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Check className="w-3.5 h-3.5" />
+                          )}
+                          Duyệt
+                        </ActionButton>
+                        <ActionButton
+                          type="button"
+                          onClick={() => openReject(kol)}
+                          disabled={isRowPending}
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Từ chối
+                        </ActionButton>
+                        <Link
+                          href={`/kol/${kol.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-mute hover:text-ink"
+                          title="Xem trang công khai"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </>,
+                  ],
+                };
+              })}
+            />
           </div>
         </div>
       )}
@@ -592,6 +576,8 @@ export default function AdminKolReviewPage() {
       <PaginationBar
         page={page}
         totalPages={totalPages}
+        total={totalElements}
+        pageSize={PAGE_SIZE}
         onPage={(p) => {
           setPage(p);
           if (typeof window !== 'undefined') {
@@ -638,7 +624,7 @@ export default function AdminKolReviewPage() {
             >
               Lý do từ chối <span className="text-pin-red">*</span>
             </label>
-            <textarea
+            <TextAreaField
               id="reject-reason"
               value={rejectReason}
               onChange={(e) => {
@@ -667,15 +653,15 @@ export default function AdminKolReviewPage() {
           </div>
 
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={closeReject}
               disabled={pendingId === rejectTarget?.id}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={submitReject}
               disabled={pendingId === rejectTarget?.id}
@@ -685,7 +671,7 @@ export default function AdminKolReviewPage() {
                 <Loader2 className="w-4 h-4 animate-spin" />
               )}
               Xác nhận từ chối
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

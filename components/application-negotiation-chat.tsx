@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, MessageSquare, Send } from 'lucide-react';
 import { applicationsApi } from '@/lib/api/applications';
@@ -175,13 +176,13 @@ export function ApplicationNegotiationChat({
         </p>
         <div className="flex items-center gap-3">
           {hasMore && !loading && (
-            <button
+            <ActionButton
               type="button"
               onClick={() => loadMessages(page + 1, true)}
               className="text-xs font-bold text-ink hover:underline"
             >
               Xem tin cũ hơn
-            </button>
+            </ActionButton>
           )}
           <span className="flex items-center gap-1.5 text-xs text-mute select-none">
             <span className={`inline-block w-2 h-2 rounded-full ${connected || ready ? 'bg-green-500' : 'bg-gray-400'}`} />
@@ -254,7 +255,7 @@ export function ApplicationNegotiationChat({
       ) : (
         <form onSubmit={handleSend} className="border-t border-hairline-soft p-3 flex flex-col gap-1.5">
           <div className="flex items-end gap-2">
-            <textarea
+            <TextAreaField
               ref={textareaRef}
               value={content}
               onChange={(e) => {
@@ -272,14 +273,14 @@ export function ApplicationNegotiationChat({
               rows={1}
               className="pin-input flex-1 min-h-[40px] max-h-32 resize-none overflow-y-auto text-sm"
             />
-            <button
+            <ActionButton
               type="submit"
               disabled={sending || !content.trim()}
               className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity flex-shrink-0"
               aria-label="Gửi"
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </button>
+            </ActionButton>
           </div>
           {sendError && <p className="text-xs text-pin-red">{sendError}</p>}
         </form>

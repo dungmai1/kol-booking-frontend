@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -10,14 +12,7 @@ import {
   ExternalLink,
   Gavel,
 } from 'lucide-react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { AfBreadcrumb, AfRadio } from '@fangxinyan/aster-ui/core';
 import { BookingStatusPill } from '@/components/booking-status-pill';
 import { PaginationBar } from '@/components/pagination-bar';
 import { adminApi } from '@/lib/api/admin';
@@ -109,6 +104,7 @@ export default function AdminBookingsPage() {
   const [items, setItems] = useState<BookingResponse[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,6 +125,7 @@ export default function AdminBookingsPage() {
       });
       setItems(res.content);
       setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Không tải được danh sách booking.');
       setItems([]);
@@ -188,19 +185,10 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/admin" className="text-mute hover:text-pin-red">Quản trị</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="text-ink font-semibold">Booking</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <AfBreadcrumb aria-label="Đường dẫn" separator="chevron" items={[
+        { label: <Link href="/admin">Quản trị</Link>, asChild: true },
+        { label: 'Booking' },
+      ]} />
 
       <div>
         <h2 className="font-display font-bold text-ink text-[26px] tracking-tight leading-tight">
@@ -213,7 +201,7 @@ export default function AdminBookingsPage() {
 
       <div className="flex flex-wrap items-center gap-1.5">
         {STATUS_TABS.map((t) => (
-          <button
+          <ActionButton
             key={t.value}
             type="button"
             onClick={() => {
@@ -225,7 +213,7 @@ export default function AdminBookingsPage() {
             }`}
           >
             {t.label}
-          </button>
+          </ActionButton>
         ))}
       </div>
 
@@ -306,34 +294,28 @@ export default function AdminBookingsPage() {
                       Chi tiết
                     </Link>
                     {b.status === 'DISPUTED' && (
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => openResolve(b)}
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-on-dark bg-ink hover:bg-charcoal transition-colors"
                       >
                         <Gavel className="w-4 h-4" />
                         Giải quyết
-                      </button>
+                      </ActionButton>
                     )}
                   </div>
                 </li>
               );
             })}
           </ul>
-          <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />
+          <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
         </>
       )}
 
       {resolveFor && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !resolving && setResolveFor(null)}
-        >
+        <MarketplaceModal label="Giải quyết tranh chấp" onClose={() => !resolving && setResolveFor(null)} className="max-w-[480px]">
           <div
             className="bg-canvas rounded-2xl shadow-xl w-full max-w-[480px] p-6"
-            onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-display font-bold text-xl text-ink mb-1">Giải quyết tranh chấp</h3>
             <p className="text-sm text-mute mb-4">
@@ -351,27 +333,17 @@ export default function AdminBookingsPage() {
                 <label className="block text-sm font-bold text-ink mb-2">Quyết định</label>
                 <div className="space-y-2">
                   {RESOLUTION_OPTIONS.map((opt) => (
-                    <label
+                    <AfRadio
                       key={opt.value}
-                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                        resolution === opt.value
-                          ? 'border-ink bg-surface-soft'
-                          : 'border-hairline hover:border-ink/40'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="resolution"
-                        value={opt.value}
-                        checked={resolution === opt.value}
-                        onChange={() => handleResolutionChange(opt.value)}
-                        className="mt-0.5"
-                      />
-                      <span>
-                        <span className="block text-sm font-bold text-ink">{opt.label}</span>
-                        <span className="block text-xs text-mute mt-0.5">{opt.hint}</span>
-                      </span>
-                    </label>
+                      name="resolution"
+                      value={opt.value}
+                      checked={resolution === opt.value}
+                      onCheckedChange={(checked) => { if (checked) handleResolutionChange(opt.value); }}
+                      label={opt.label}
+                      description={opt.hint}
+                      className={`w-full rounded-xl border p-3 transition-colors ${resolution === opt.value
+                        ? 'border-ink bg-surface-soft' : 'border-hairline hover:border-ink/40'}`}
+                    />
                   ))}
                 </div>
               </div>
@@ -395,7 +367,7 @@ export default function AdminBookingsPage() {
                 <label htmlFor="resolve-note" className="block text-sm font-bold text-ink mb-2">
                   Ghi chú (tuỳ chọn)
                 </label>
-                <textarea
+                <TextAreaField
                   id="resolve-note"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -407,15 +379,15 @@ export default function AdminBookingsPage() {
             </div>
 
             <div className="flex items-center justify-end gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setResolveFor(null)}
                 disabled={resolving}
                 className="btn-pin-secondary !rounded-full disabled:opacity-50"
               >
                 Huỷ
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={submitResolve}
                 disabled={resolving}
@@ -423,10 +395,10 @@ export default function AdminBookingsPage() {
               >
                 {resolving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gavel className="w-4 h-4" />}
                 Xác nhận
-              </button>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </div>
   );

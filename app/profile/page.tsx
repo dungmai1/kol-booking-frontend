@@ -1,5 +1,6 @@
 'use client';
 
+import { DropdownField, ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import Link from 'next/link';
 import { Header } from '@/components/header';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,7 @@ import type { NormalizedProfileStatus } from '@/lib/profile-status';
 import { AlertCircle, CheckCircle2, ExternalLink, Eye, Loader2, Save, Send, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import { ACCEPTED_IMAGE_ACCEPT, validateUploadFile } from '@/lib/uploads/validate';
 import { LocationSelect } from '@/components/location-select';
 import { isCompleteVietnamAddress } from '@/lib/location/address';
@@ -291,7 +292,9 @@ export default function ProfilePage() {
       return;
     }
 
-    const error = validateForm(formData);
+    const error = showSubmitBrand && !isCompleteVietnamAddress(formData.address)
+      ? 'Vui lòng chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường.'
+      : validateForm(formData);
     if (error) {
       toast.error(error);
       return;
@@ -541,7 +544,7 @@ export default function ProfilePage() {
                               if (file) void handleAvatarUpload(file);
                             }}
                           />
-                          <button
+                          <ActionButton
                             type="button"
                             disabled={isUploading}
                             onClick={() => fileInputRef.current?.click()}
@@ -549,7 +552,7 @@ export default function ProfilePage() {
                           >
                             {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                             {isUploading ? 'Đang tải…' : 'Tải logo lên'}
-                          </button>
+                          </ActionButton>
                           <p className="text-xs text-mute mt-2">JPG, PNG, GIF hoặc WEBP (tối đa 5MB)</p>
                         </div>
                       </div>
@@ -564,7 +567,7 @@ export default function ProfilePage() {
                           : 'Tiêu đề chính trên hồ sơ công khai.'
                       }
                     >
-                      <input
+                      <TextField
                         type="text"
                         name="company"
                         value={formData.company}
@@ -577,7 +580,7 @@ export default function ProfilePage() {
                       label="Mã số thuế"
                       hint="Gồm đúng 12 chữ số. Dùng để xuất hóa đơn và đối soát giao dịch."
                     >
-                      <input
+                      <TextField
                         type="text"
                         inputMode="numeric"
                         name="taxCode"
@@ -603,7 +606,7 @@ export default function ProfilePage() {
                           : 'Hiển thị dạng nhãn bên cạnh tên thương hiệu.'
                       }
                     >
-                      <select name="industry" value={formData.industry} onChange={handleChange} className="pin-input">
+                      <DropdownField name="industry" value={formData.industry} onValueChange={(value) => setFormData((prev) => ({ ...prev, industry: value }))} aria-label="Ngành nghề" className="max-w-full w-full">
                         <option value="">-- Chọn ngành nghề --</option>
                         <option>Thương mại điện tử</option>
                         <option>Thời trang</option>
@@ -611,7 +614,7 @@ export default function ProfilePage() {
                         <option>Thực phẩm & Đồ uống</option>
                         <option>Công nghệ</option>
                         <option>Khác</option>
-                      </select>
+                      </DropdownField>
                     </Field>
 
                     <Field
@@ -635,13 +638,13 @@ export default function ProfilePage() {
                       required={showSubmitBrand}
                       hint={showSubmitBrand ? 'Bắt buộc (*) — bổ sung vị trí trên hồ sơ công khai.' : 'Bổ sung vị trí trên hồ sơ công khai.'}
                     >
-                      <select name="country" value={formData.country} onChange={handleChange} className="pin-input">
+                      <DropdownField name="country" value={formData.country} onValueChange={(value) => setFormData((prev) => ({ ...prev, country: value }))} aria-label="Quốc gia" className="max-w-full w-full">
                         {COUNTRIES.map((c) => (
                           <option key={c} value={c}>
                             {c}
                           </option>
                         ))}
-                      </select>
+                      </DropdownField>
                     </Field>
 
                     <Field
@@ -653,7 +656,7 @@ export default function ProfilePage() {
                           : 'Đoạn mô tả ngắn dưới tên thương hiệu.'
                       }
                     >
-                      <textarea
+                      <TextAreaField
                         name="bio"
                         value={formData.bio}
                         onChange={handleChange}
@@ -672,7 +675,7 @@ export default function ProfilePage() {
                           : 'Liên kết website hiển thị trên hồ sơ công khai. Có thể nhập thecoffeehouse.com hoặc https://...'
                       }
                     >
-                      <input
+                      <TextField
                         type="text"
                         name="website"
                         value={formData.website}
@@ -686,16 +689,16 @@ export default function ProfilePage() {
                 </section>
 
                 <div className="flex flex-wrap gap-3">
-                  <button
+                  <ActionButton
                     type="submit"
                     disabled={isSaving || isUploading || isSubmitting}
                     className="btn-pin-primary !rounded-full flex-1 min-w-[140px] !py-3 inline-flex items-center justify-center gap-2"
                   >
                     <Save className="w-4 h-4" />
                     {isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}
-                  </button>
+                  </ActionButton>
                   {showSubmitBrand && (
-                    <button
+                    <ActionButton
                       type="button"
                       onClick={() => void handleSubmitForReview()}
                       disabled={isSubmitting || isSaving || isUploading || !canSubmitBrand}
@@ -708,16 +711,16 @@ export default function ProfilePage() {
                     >
                       {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                       {isSubmitting ? 'Đang gửi…' : 'Gửi duyệt'}
-                    </button>
+                    </ActionButton>
                   )}
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={handleCancel}
                     disabled={isSaving || isSubmitting}
                     className="btn-pin-tertiary !rounded-full flex-1 min-w-[140px] !py-3"
                   >
                     Hủy
-                  </button>
+                  </ActionButton>
                 </div>
               </form>
             </div>
@@ -737,15 +740,15 @@ export default function ProfilePage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={() => setConfirmSaveOpen(false)}
               disabled={isSaving}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={() => void performSave()}
               disabled={isSaving}
@@ -753,7 +756,7 @@ export default function ProfilePage() {
             >
               {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               Tôi cam kết & lưu
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

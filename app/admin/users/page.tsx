@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
+import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
@@ -22,7 +24,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -31,13 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { AfDrawer } from '@fangxinyan/aster-ui/core';
 import { PaginationBar } from '@/components/pagination-bar';
 import { adminApi } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
@@ -261,15 +257,15 @@ export default function AdminUsersPage() {
           )}
         </h2>
         <div className="flex items-center gap-2">
-          <button
+          <ActionButton
             type="button"
             onClick={() => setShowCreate(true)}
             className="inline-flex items-center gap-2 bg-ink text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <UserPlus className="w-4 h-4" />
             Tạo tài khoản
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={fetchList}
             disabled={isLoading}
@@ -277,7 +273,7 @@ export default function AdminUsersPage() {
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             Làm mới
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -286,7 +282,7 @@ export default function AdminUsersPage() {
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
-            <input
+            <TextField
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -294,42 +290,42 @@ export default function AdminUsersPage() {
               className="w-full rounded-full border border-hairline bg-surface-card pl-9 pr-9 py-2 text-sm text-ink placeholder:text-mute focus:outline-none focus:ring-2 focus:ring-focus-outer"
             />
             {search && (
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Xóa tìm kiếm"
                 className="absolute right-2 top-1/2 -translate-y-1/2 grid place-items-center w-6 h-6 rounded-full text-mute hover:bg-secondary-bg hover:text-ink transition-colors"
               >
                 <XIcon className="w-3.5 h-3.5" />
-              </button>
+              </ActionButton>
             )}
           </div>
 
-          <select
+          <DropdownField
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
-            className="rounded-full border border-hairline bg-surface-card px-4 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-focus-outer"
+            onValueChange={(value) => setRoleFilter(value as RoleFilter)} aria-label="Lọc vai trò"
+            className="max-w-full"
           >
             {ROLE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
             ))}
-          </select>
+          </DropdownField>
 
-          <select
+          <DropdownField
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="rounded-full border border-hairline bg-surface-card px-4 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-focus-outer"
+            onValueChange={(value) => setStatusFilter(value as StatusFilter)} aria-label="Lọc trạng thái"
+            className="max-w-full"
           >
             {STATUS_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
             ))}
-          </select>
+          </DropdownField>
 
-          <button
+          <ActionButton
             type="button"
             onClick={resetFilters}
             disabled={activeFilterCount === 0}
@@ -337,7 +333,7 @@ export default function AdminUsersPage() {
           >
             <XIcon className="w-4 h-4" />
             Đặt lại
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -348,13 +344,13 @@ export default function AdminUsersPage() {
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-          <button
+          <ActionButton
             type="button"
             onClick={fetchList}
             className="btn-pin-secondary !rounded-full"
           >
             Thử lại
-          </button>
+          </ActionButton>
         </div>
       ) : items.length === 0 ? (
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -371,175 +367,155 @@ export default function AdminUsersPage() {
       ) : (
         <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-surface-card">
-                <tr className="text-left text-ink">
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide w-16">
-                    ID
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Email
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Vai trò
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide">
-                    Trạng thái
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide whitespace-nowrap">
-                    Ngày tạo
-                  </th>
-                  <th className="px-4 py-3 font-bold text-xs uppercase tracking-wide text-right">
-                    Hành động
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((u) => {
-                  const isRowPending = pendingId === u.id;
-                  const isSelf = currentUser?.userId === u.id;
-                  // Self can't be PENDING — the current session proves the email is verified.
-                  // Defensively map self-row to ACTIVE even if the backend response is stale.
-                  const displayStatus: UserStatus =
-                    isSelf && u.status === 'PENDING_VERIFICATION' ? 'ACTIVE' : u.status;
-                  return (
-                    <tr
-                      key={u.id}
-                      onClick={() => setDetailTarget(u)}
-                      className="border-t border-hairline-soft hover:bg-surface-card/40 transition-colors cursor-pointer"
-                    >
-                      <td className="px-4 py-3 align-middle font-mono text-xs text-mute">
-                        #{u.id}
-                      </td>
-                      <td className="px-4 py-3 align-middle">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="min-w-0">
-                            <span className="font-bold text-ink truncate block">{u.email}</span>
-                            {(() => {
-                              const profileHref = userProfileHref(u);
-                              if (!profileHref) return null;
-                              return (
-                                <Link
-                                  href={profileHref}
-                                  target="_blank"
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="text-xs font-bold text-mute hover:text-pin-red transition-colors inline-flex items-center gap-1 mt-0.5"
-                                >
-                                  {u.profileDisplayName?.trim() || 'Xem hồ sơ công khai'}
-                                  <ExternalLink className="w-3 h-3 shrink-0" />
-                                </Link>
-                              );
-                            })()}
-                          </div>
-                          {isSelf && (
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-pin-red bg-pin-red/10 border border-pin-red/30 rounded-full px-2 py-0.5">
-                              BẠN
-                            </span>
-                          )}
+            <MarketplaceTable
+              label="Danh sách người dùng"
+              headers={[
+                { title: "ID", width: 64 },
+                { title: "Email" },
+                { title: "Vai trò" },
+                { title: "Trạng thái" },
+                { title: "Ngày tạo" },
+                { title: "Hành động", align: 'right' },
+              ]}
+              rows={items.map((u) => {
+                const isRowPending = pendingId === u.id;
+                const isSelf = currentUser?.userId === u.id;
+                // Self can't be PENDING — the current session proves the email is verified.
+                // Defensively map self-row to ACTIVE even if the backend response is stale.
+                const displayStatus: UserStatus =
+                isSelf && u.status === 'PENDING_VERIFICATION' ? 'ACTIVE' : u.status;
+                return {
+                  id: u.id,
+                  onClick: () => setDetailTarget(u),
+                  cells: [
+                    <div className="font-mono text-xs text-mute">
+                      #{u.id}
+                    </div>,
+                    <>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="min-w-0">
+                          <span className="font-bold text-ink truncate block">{u.email}</span>
+                          {(() => {
+                            const profileHref = userProfileHref(u);
+                            if (!profileHref) return null;
+                            return (
+                              <Link
+                                href={profileHref}
+                                target="_blank"
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-xs font-bold text-mute hover:text-pin-red transition-colors inline-flex items-center gap-1 mt-0.5"
+                              >
+                                {u.profileDisplayName?.trim() || 'Xem hồ sơ công khai'}
+                                <ExternalLink className="w-3 h-3 shrink-0" />
+                              </Link>
+                            );
+                          })()}
                         </div>
-                      </td>
-                      <td className="px-4 py-3 align-middle">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[u.role]}`}
-                        >
-                          {ROLE_LABEL[u.role]}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 align-middle">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_PILL[displayStatus]}`}
-                        >
-                          {STATUS_LABEL[displayStatus]}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 align-middle text-mute text-xs whitespace-nowrap">
-                        {formatDate(u.createdAt)}
-                      </td>
-                      <td
-                        className="px-4 py-3 align-middle"
-                        onClick={(e) => e.stopPropagation()}
+                        {isSelf && (
+                          <span className="text-[10px] font-bold uppercase tracking-wide text-pin-red bg-pin-red/10 border border-pin-red/30 rounded-full px-2 py-0.5">
+                            BẠN
+                          </span>
+                        )}
+                      </div>
+                    </>,
+                    <>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[u.role]}`}
                       >
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setDetailTarget(u)}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-surface-card text-ink hover:bg-secondary-bg transition-colors"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            Chi tiết
-                          </button>
-                          {isSelf ? (
-                            <span className="text-xs text-mute italic">
-                              Tài khoản hiện tại
-                            </span>
-                          ) : (
-                            <>
-                              {u.status === 'ACTIVE' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setConfirmTarget({ user: u, action: 'ban' })
-                                  }
-                                  disabled={isRowPending}
-                                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                >
-                                  {isRowPending ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  ) : (
-                                    <Ban className="w-3.5 h-3.5" />
-                                  )}
-                                  Cấm
-                                </button>
-                              )}
-                              {u.status === 'BANNED' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setConfirmTarget({ user: u, action: 'unban' })
-                                  }
-                                  disabled={isRowPending}
-                                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                >
-                                  {isRowPending ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  ) : (
-                                    <ShieldCheck className="w-3.5 h-3.5" />
-                                  )}
-                                  Mở khóa
-                                </button>
-                              )}
-                              {u.status === 'PENDING_VERIFICATION' && (
-                                <span className="text-xs text-mute italic">
-                                  Chờ người dùng xác minh
-                                </span>
-                              )}
-                              {u.status !== 'INACTIVE' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setConfirmTarget({ user: u, action: 'delete' })
-                                  }
-                                  disabled={isRowPending}
-                                  title="Xoá tài khoản"
-                                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                >
-                                  {isRowPending ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  )}
-                                  Xoá
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        {ROLE_LABEL[u.role]}
+                      </span>
+                    </>,
+                    <>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_PILL[displayStatus]}`}
+                      >
+                        {STATUS_LABEL[displayStatus]}
+                      </span>
+                    </>,
+                    <div className="text-mute text-xs whitespace-nowrap">
+                      {formatDate(u.createdAt)}
+                    </div>,
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-2">
+                        <ActionButton
+                          type="button"
+                          onClick={() => setDetailTarget(u)}
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-surface-card text-ink hover:bg-secondary-bg transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Chi tiết
+                        </ActionButton>
+                        {isSelf ? (
+                          <span className="text-xs text-mute italic">
+                            Tài khoản hiện tại
+                          </span>
+                        ) : (
+                          <>
+                            {u.status === 'ACTIVE' && (
+                              <ActionButton
+                                type="button"
+                                onClick={() =>
+                                  setConfirmTarget({ user: u, action: 'ban' })
+                                }
+                                disabled={isRowPending}
+                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              >
+                                {isRowPending ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Ban className="w-3.5 h-3.5" />
+                                )}
+                                Cấm
+                              </ActionButton>
+                            )}
+                            {u.status === 'BANNED' && (
+                              <ActionButton
+                                type="button"
+                                onClick={() =>
+                                  setConfirmTarget({ user: u, action: 'unban' })
+                                }
+                                disabled={isRowPending}
+                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              >
+                                {isRowPending ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <ShieldCheck className="w-3.5 h-3.5" />
+                                )}
+                                Mở khóa
+                              </ActionButton>
+                            )}
+                            {u.status === 'PENDING_VERIFICATION' && (
+                              <span className="text-xs text-mute italic">
+                                Chờ người dùng xác minh
+                              </span>
+                            )}
+                            {u.status !== 'INACTIVE' && (
+                              <ActionButton
+                                type="button"
+                                onClick={() =>
+                                  setConfirmTarget({ user: u, action: 'delete' })
+                                }
+                                disabled={isRowPending}
+                                title="Xoá tài khoản"
+                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              >
+                                {isRowPending ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                )}
+                                Xoá
+                              </ActionButton>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>,
+                  ],
+                };
+              })}
+            />
           </div>
         </div>
       )}
@@ -547,6 +523,8 @@ export default function AdminUsersPage() {
       <PaginationBar
         page={page}
         totalPages={totalPages}
+        total={totalElements}
+        pageSize={PAGE_SIZE}
         onPage={(p) => {
           setPage(p);
           if (typeof window !== 'undefined') {
@@ -556,16 +534,16 @@ export default function AdminUsersPage() {
       />
 
       {/* Detail Sheet */}
-      <Sheet
-        open={detailTarget !== null}
+      <AfDrawer open={detailTarget !== null}
         onOpenChange={(open) => {
           if (!open) setDetailTarget(null);
         }}
+        title="Chi tiết người dùng"
+        size="md"
+        closeLabel="Đóng"
+        className="w-full sm:max-w-md bg-canvas"
+        bodyClassName="p-0"
       >
-        <SheetContent
-          side="right"
-          className="w-full sm:max-w-md p-0 bg-canvas overflow-y-auto"
-        >
           {detailTarget && (() => {
             const isSelf = currentUser?.userId === detailTarget.id;
             const displayStatus: UserStatus =
@@ -577,19 +555,19 @@ export default function AdminUsersPage() {
 
             return (
               <>
-                <SheetHeader className="border-b border-hairline-soft p-6">
+                <div className="border-b border-hairline-soft p-6">
                   <div className="flex items-start gap-4">
                     <span className="grid place-items-center w-14 h-14 rounded-full bg-ink text-on-dark font-bold text-lg shrink-0">
                       {detailTarget.email?.[0]?.toUpperCase() ?? '?'}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <SheetTitle className="font-display text-ink text-[20px] tracking-tight leading-tight break-words">
+                      <h3 className="font-display text-ink text-[20px] tracking-tight leading-tight break-words">
                         {detailTarget.email}
-                      </SheetTitle>
-                      <SheetDescription className="text-mute text-xs mt-1">
+                      </h3>
+                      <p className="text-mute text-xs mt-1">
                         User ID #{detailTarget.id}
                         {isSelf ? ' • Tài khoản hiện tại' : ''}
-                      </SheetDescription>
+                      </p>
                       <div className="flex flex-wrap items-center gap-2 mt-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[detailTarget.role]}`}
@@ -604,7 +582,7 @@ export default function AdminUsersPage() {
                       </div>
                     </div>
                   </div>
-                </SheetHeader>
+                </div>
 
                 <div className="p-6 space-y-5">
                   <DetailRow icon={Mail} label="Email" value={detailTarget.email} />
@@ -690,7 +668,7 @@ export default function AdminUsersPage() {
                 {!isSelf && (
                   <div className="border-t border-hairline-soft p-6 flex items-center gap-3">
                     {detailTarget.status === 'ACTIVE' && (
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => {
                           setDetailTarget(null);
@@ -705,10 +683,10 @@ export default function AdminUsersPage() {
                           <Ban className="w-4 h-4" />
                         )}
                         Cấm người dùng
-                      </button>
+                      </ActionButton>
                     )}
                     {detailTarget.status === 'BANNED' && (
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => {
                           setDetailTarget(null);
@@ -723,7 +701,7 @@ export default function AdminUsersPage() {
                           <ShieldCheck className="w-4 h-4" />
                         )}
                         Mở khóa
-                      </button>
+                      </ActionButton>
                     )}
                     {detailTarget.status === 'PENDING_VERIFICATION' && (
                       <p className="text-sm text-mute italic text-center w-full">
@@ -731,7 +709,7 @@ export default function AdminUsersPage() {
                       </p>
                     )}
                     {detailTarget.status !== 'INACTIVE' && (
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => {
                           setDetailTarget(null);
@@ -742,15 +720,14 @@ export default function AdminUsersPage() {
                       >
                         <Trash2 className="w-4 h-4" />
                         Xoá tài khoản
-                      </button>
+                      </ActionButton>
                     )}
                   </div>
                 )}
               </>
             );
           })()}
-        </SheetContent>
-      </Sheet>
+      </AfDrawer>
 
       {/* Confirm dialog */}
       <Dialog
@@ -800,15 +777,15 @@ export default function AdminUsersPage() {
           </DialogHeader>
 
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={() => setConfirmTarget(null)}
               disabled={pendingId !== null}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={() =>
                 confirmTarget &&
@@ -831,7 +808,7 @@ export default function AdminUsersPage() {
                 : confirmTarget?.action === 'ban'
                   ? 'Xác nhận cấm'
                   : 'Xác nhận mở khóa'}
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -848,7 +825,7 @@ export default function AdminUsersPage() {
           <form onSubmit={handleCreate} className="space-y-4 pt-2">
             <div className="space-y-1">
               <label className="text-sm font-semibold text-ink">Email</label>
-              <input
+              <TextField
                 type="email"
                 value={createEmail}
                 onChange={(e) => { setCreateEmail(e.target.value); setCreateError(''); }}
@@ -859,7 +836,7 @@ export default function AdminUsersPage() {
             </div>
             <div className="space-y-1">
               <label className="text-sm font-semibold text-ink">Mật khẩu</label>
-              <input
+              <TextField
                 type="password"
                 value={createPassword}
                 onChange={(e) => { setCreatePassword(e.target.value); setCreateError(''); }}
@@ -871,33 +848,33 @@ export default function AdminUsersPage() {
             </div>
             <div className="space-y-1">
               <label className="text-sm font-semibold text-ink">Vai trò</label>
-              <select
+              <DropdownField
                 value={createRole}
-                onChange={(e) => setCreateRole(e.target.value as 'KOL' | 'BRAND')}
-                className="pin-input w-full"
+                onValueChange={(value) => setCreateRole(value as 'KOL' | 'BRAND')} aria-label="Vai trò tài khoản"
+                className="max-w-full w-full"
               >
                 <option value="KOL">KOL</option>
                 <option value="BRAND">Brand</option>
-              </select>
+              </DropdownField>
             </div>
             {createError && <p className="text-sm font-semibold text-pin-red">{createError}</p>}
             <DialogFooter>
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setShowCreate(false)}
                 disabled={creating}
                 className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
               >
                 Hủy
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="submit"
                 disabled={creating}
                 className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-ink text-on-dark hover:opacity-90 disabled:opacity-50 transition-opacity"
               >
                 {creating && <Loader2 className="w-4 h-4 animate-spin" />}
                 Tạo tài khoản
-              </button>
+              </ActionButton>
             </DialogFooter>
           </form>
         </DialogContent>

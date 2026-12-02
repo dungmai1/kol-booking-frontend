@@ -1,5 +1,6 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
 import { Header } from '@/components/header';
 import { BarChart3, BookOpen, Star, DollarSign, Loader2, ArrowRight, Megaphone, ClipboardList, Compass, Wallet } from 'lucide-react';
 import Link from 'next/link';
@@ -135,28 +136,28 @@ export default function DashboardPage() {
                     {bookings.length === 0 ? (
                       <div className="p-12 text-center text-mute">Chưa có đơn đặt nào</div>
                     ) : (
-                      <table className="w-full">
-                        <thead>
-                          <tr className="bg-surface-card">
-                            <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Chiến dịch</th>
-                            <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Ngân sách</th>
-                            <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Trạng thái</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {bookings.map(b => (
-                            <tr key={b.id} className="border-t border-hairline-soft hover:bg-surface-soft transition-colors">
-                              <td className="px-6 py-4 text-sm font-bold text-ink">{b.campaignTitle}</td>
-                              <td className="px-6 py-4 text-sm text-ink">{vnd.format(b.budget)}</td>
-                              <td className="px-6 py-4">
+                      <MarketplaceTable
+                        label="Đơn đặt gần đây"
+                        headers={[
+                          { title: "Chiến dịch" },
+                          { title: "Ngân sách" },
+                          { title: "Trạng thái" },
+                        ]}
+                        rows={bookings.map((b) => {
+                          return {
+                            id: b.id,
+                            cells: [
+                              <div className="text-sm font-bold text-ink">{b.campaignTitle}</div>,
+                              <div className="text-sm text-ink">{vnd.format(b.budget)}</div>,
+                              <>
                                 <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${statusPill(b.status)}`} style={b.status === 'COMPLETED' ? { background: 'var(--success-deep)' } : undefined}>
                                   {statusLabel[b.status] ?? b.status}
                                 </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                              </>,
+                            ],
+                          };
+                        })}
+                      />
                     )}
                   </div>
                 </div>

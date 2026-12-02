@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -18,24 +19,10 @@ import { adminApi } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
 import type { AdminCommissionSummary, AdminCommissionTransaction, AdminRevenueStats } from '@/lib/api/types';
 import { PaginationBar } from '@/components/pagination-bar';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { AfBreadcrumb } from '@fangxinyan/aster-ui/core';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { MarketplaceTable } from '@/components/aster-table';
 
 const vnd = (n: number) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n ?? 0);
@@ -159,19 +146,10 @@ export default function AdminCommissionPage() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/admin" className="text-mute hover:text-pin-red">Quản trị</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="text-ink font-semibold">Hoa hồng</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <AfBreadcrumb aria-label="Đường dẫn" separator="chevron" items={[
+        { label: <Link href="/admin">Quản trị</Link>, asChild: true },
+        { label: 'Hoa hồng' },
+      ]} />
 
       <div>
         <h2 className="font-display font-bold text-ink text-[26px] tracking-tight leading-tight">
@@ -246,7 +224,7 @@ export default function AdminCommissionPage() {
                 : `${ledgerTotal.toLocaleString('vi-VN')} giao dịch — mỗi dòng là phí thu từ một booking cụ thể`}
             </CardDescription>
           </div>
-          <button
+          <ActionButton
             type="button"
             onClick={() => {
               void fetchLedger();
@@ -257,7 +235,7 @@ export default function AdminCommissionPage() {
           >
             <RefreshCw className={`w-4 h-4 ${ledgerLoading ? 'animate-spin' : ''}`} />
             Làm mới
-          </button>
+          </ActionButton>
         </CardHeader>
         <CardContent>
           {ledgerError && (
@@ -282,90 +260,89 @@ export default function AdminCommissionPage() {
             </div>
           ) : (
             <div className="overflow-x-auto -mx-2">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-hairline hover:bg-transparent">
-                    <TableHead className="text-mute font-semibold whitespace-nowrap">Thời gian</TableHead>
-                    <TableHead className="text-mute font-semibold">Booking / Chiến dịch</TableHead>
-                    <TableHead className="text-mute font-semibold">Brand → KOL</TableHead>
-                    <TableHead className="text-mute font-semibold text-right whitespace-nowrap">Ngân sách</TableHead>
-                    <TableHead className="text-mute font-semibold text-right whitespace-nowrap">Phí ({feePercent}%)</TableHead>
-                    <TableHead className="text-mute font-semibold">Trạng thái đơn</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ledger.map((tx) => {
-                    const brand = tx.brandCompanyName?.trim() || '—';
-                    const kol = tx.kolDisplayName?.trim() || '—';
-                    const statusLabel = tx.bookingStatus
-                      ? BOOKING_STATUS_LABEL[tx.bookingStatus] ?? tx.bookingStatus
-                      : '—';
-                    const pct =
-                      tx.feePercent != null
-                        ? Number(tx.feePercent)
-                        : tx.bookingBudget && tx.bookingBudget > 0
-                          ? Math.round((tx.amount / tx.bookingBudget) * 1000) / 10
-                          : feePercent;
-
-                    return (
-                      <TableRow key={tx.id} className="border-hairline">
-                        <TableCell className="text-xs text-mute whitespace-nowrap tabular-nums">
-                          {fmtDateTime(tx.recordedAt)}
-                        </TableCell>
-                        <TableCell>
-                          {tx.bookingId ? (
-                            <div className="min-w-[160px]">
-                              <Link
-                                href={`/admin/bookings`}
-                                className="font-semibold text-ink text-sm hover:text-pin-red line-clamp-1"
-                                title={tx.campaignTitle ?? undefined}
-                              >
-                                {tx.campaignTitle ?? `Booking #${tx.bookingId}`}
-                              </Link>
-                              <p className="text-xs text-mute mt-0.5 flex items-center gap-1">
-                                #{tx.bookingId}
-                                <ExternalLink className="w-3 h-3" />
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-mute text-sm italic">Không gắn booking</span>
-                          )}
-                          {tx.note && (
-                            <p className="text-[11px] text-mute mt-0.5 line-clamp-1" title={tx.note}>
-                              {tx.note}
+              <MarketplaceTable
+                label="Giao dịch phí"
+                headers={[
+                  { title: "Thời gian" },
+                  { title: "Booking / Chiến dịch" },
+                  { title: "Brand → KOL" },
+                  { title: "Ngân sách", align: 'right' },
+                  { title: <>Phí ({feePercent}%)</>, align: 'right' },
+                  { title: "Trạng thái đơn" },
+                ]}
+                rows={ledger.map((tx) => {
+                  const brand = tx.brandCompanyName?.trim() || '—';
+                  const kol = tx.kolDisplayName?.trim() || '—';
+                  const statusLabel = tx.bookingStatus
+                  ? BOOKING_STATUS_LABEL[tx.bookingStatus] ?? tx.bookingStatus
+                  : '—';
+                  const pct =
+                  tx.feePercent != null
+                  ? Number(tx.feePercent)
+                  : tx.bookingBudget && tx.bookingBudget > 0
+                  ? Math.round((tx.amount / tx.bookingBudget) * 1000) / 10
+                  : feePercent;
+                  return {
+                    id: tx.id,
+                    cells: [
+                      <div className="text-xs text-mute whitespace-nowrap tabular-nums">
+                        {fmtDateTime(tx.recordedAt)}
+                      </div>,
+                      <>
+                        {tx.bookingId ? (
+                          <div className="min-w-[160px]">
+                            <Link
+                              href={`/admin/bookings`}
+                              className="font-semibold text-ink text-sm hover:text-pin-red line-clamp-1"
+                              title={tx.campaignTitle ?? undefined}
+                            >
+                              {tx.campaignTitle ?? `Booking #${tx.bookingId}`}
+                            </Link>
+                            <p className="text-xs text-mute mt-0.5 flex items-center gap-1">
+                              #{tx.bookingId}
+                              <ExternalLink className="w-3 h-3" />
                             </p>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          <span className="font-semibold text-ink">{brand}</span>
-                          <span className="text-mute mx-1">→</span>
-                          <span className="font-semibold text-ink">{kol}</span>
-                        </TableCell>
-                        <TableCell className="text-right text-sm tabular-nums whitespace-nowrap">
-                          {tx.bookingBudget != null ? vnd(tx.bookingBudget) : '—'}
-                        </TableCell>
-                        <TableCell className="text-right whitespace-nowrap">
-                          <span className="font-display font-bold text-pin-red tabular-nums">
-                            {vnd(tx.amount)}
-                          </span>
-                          <span className="block text-[11px] text-mute">{pct}%</span>
-                        </TableCell>
-                        <TableCell>
-                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-surface-soft text-ink border border-hairline">
-                            {statusLabel}
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                          </div>
+                        ) : (
+                          <span className="text-mute text-sm italic">Không gắn booking</span>
+                        )}
+                        {tx.note && (
+                          <p className="text-[11px] text-mute mt-0.5 line-clamp-1" title={tx.note}>
+                            {tx.note}
+                          </p>
+                        )}
+                      </>,
+                      <div className="text-sm">
+                        <span className="font-semibold text-ink">{brand}</span>
+                        <span className="text-mute mx-1">→</span>
+                        <span className="font-semibold text-ink">{kol}</span>
+                      </div>,
+                      <div className="text-right text-sm tabular-nums whitespace-nowrap">
+                        {tx.bookingBudget != null ? vnd(tx.bookingBudget) : '—'}
+                      </div>,
+                      <div className="text-right whitespace-nowrap">
+                        <span className="font-display font-bold text-pin-red tabular-nums">
+                          {vnd(tx.amount)}
+                        </span>
+                        <span className="block text-[11px] text-mute">{pct}%</span>
+                      </div>,
+                      <>
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-surface-soft text-ink border border-hairline">
+                          {statusLabel}
+                        </span>
+                      </>,
+                    ],
+                  };
+                })}
+              />
             </div>
           )}
 
           <PaginationBar
             page={ledgerPage}
             totalPages={ledgerTotalPages}
+            total={ledgerTotal}
+            pageSize={PAGE_SIZE}
             onPage={(p) => {
               setLedgerPage(p);
               if (typeof window !== 'undefined') {

@@ -1,5 +1,8 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -55,6 +58,7 @@ import {
 } from '@/lib/products/meta';
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { confirm } = useAsterDialog();
   const { id: idStr } = use(params);
   const id = Number(idStr);
   const router = useRouter();
@@ -239,7 +243,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   async function handleDelete() {
     if (!product) return;
-    if (!window.confirm('Xoá tin đăng này? Hành động không thể hoàn tác.')) return;
+    if (!await confirm('Xoá tin đăng này? Hành động không thể hoàn tác.')) return;
     await runOwnerAction(
       () => productsApi.remove(product.id),
       () => router.push('/products/manage'),
@@ -279,7 +283,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <main className="max-w-[640px] mx-auto px-4 py-20 text-center">
           <AlertCircle className="w-12 h-12 text-pin-red mx-auto mb-4" />
           <h1 className="font-display font-extrabold text-2xl text-ink mb-3">Không thể tải tin đăng</h1>
-          <button onClick={() => load()} className="btn-pin-primary !rounded-full">Thử lại</button>
+          <ActionButton onClick={() => load()} className="btn-pin-primary !rounded-full">Thử lại</ActionButton>
         </main>
       </div>
     );
@@ -502,7 +506,7 @@ function OwnerPanel({
         Chỉnh sửa
       </Link>
       {isOpen ? (
-        <button
+        <ActionButton
           type="button"
           onClick={onClose}
           disabled={busy}
@@ -510,9 +514,9 @@ function OwnerPanel({
         >
           <Lock className="w-4 h-4" />
           Đóng tin
-        </button>
+        </ActionButton>
       ) : (
-        <button
+        <ActionButton
           type="button"
           onClick={onReopen}
           disabled={busy}
@@ -520,9 +524,9 @@ function OwnerPanel({
         >
           <Unlock className="w-4 h-4" />
           Mở lại tin
-        </button>
+        </ActionButton>
       )}
-      <button
+      <ActionButton
         type="button"
         onClick={onDelete}
         disabled={busy}
@@ -530,7 +534,7 @@ function OwnerPanel({
       >
         <Trash2 className="w-4 h-4" />
         Xoá tin
-      </button>
+      </ActionButton>
       {error && <p className="text-sm text-pin-red font-medium">{error}</p>}
     </div>
   );
@@ -658,7 +662,7 @@ function KolApplyPanel({
               >
                 {fileName || 'Tài liệu đã tải lên'}
               </a>
-              <button
+              <ActionButton
                 type="button"
                 onClick={onClearFile}
                 disabled={uploadingFile || applying}
@@ -666,10 +670,10 @@ function KolApplyPanel({
                 aria-label="Xoá tài liệu"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </ActionButton>
             </div>
           ) : (
-            <button
+            <ActionButton
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadingFile || applying}
@@ -681,7 +685,7 @@ function KolApplyPanel({
                 <Paperclip className="w-4 h-4" />
               )}
               {uploadingFile ? 'Đang tải lên…' : 'Đính kèm tài liệu'}
-            </button>
+            </ActionButton>
           )}
 
           {fileError && <p className="text-xs text-pin-red">{fileError}</p>}
@@ -690,7 +694,7 @@ function KolApplyPanel({
 
       <div>
         <label className="block text-xs font-semibold text-ink mb-1.5">Lời nhắn tới thương hiệu (tuỳ chọn)</label>
-        <textarea
+        <TextAreaField
           value={message}
           onChange={(e) => onMessage(e.target.value)}
           rows={3}
@@ -707,23 +711,20 @@ function KolApplyPanel({
           onValidate={onPriceValidate}
           validateOptions={{ fieldLabel: 'Giá đề xuất' }}
           placeholder="Để trống nếu theo ngân sách"
-          className={`w-full px-3 py-2.5 rounded-xl border bg-surface-soft focus:bg-canvas focus:outline-none text-sm ${
-            proposedPriceError ? 'border-pin-red focus:border-pin-red' : 'border-hairline focus:border-ink'
-          }`}
           hasError={!!proposedPriceError}
         />
         {proposedPriceError && <p className="text-xs text-pin-red mt-1">{proposedPriceError}</p>}
         <p className="text-[11px] text-mute mt-1">Nếu được duyệt, giá này sẽ là ngân sách của booking.</p>
       </div>
       {error && <p className="text-sm text-pin-red font-medium">{error}</p>}
-      <button
+      <ActionButton
         type="submit"
         disabled={applying || uploadingFile}
         className="btn-pin-primary !rounded-xl w-full justify-center disabled:opacity-50"
       >
         {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         Gửi ứng tuyển
-      </button>
+      </ActionButton>
     </form>
   );
 }

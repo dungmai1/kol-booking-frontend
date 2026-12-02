@@ -2,9 +2,10 @@
 
 import { Star } from 'lucide-react';
 import Link from 'next/link';
+import { rememberKolCard } from '@/lib/kol-navigation-preview';
 import type { KolSummaryResponse } from '@/lib/api/types';
 import { formatMinPrice } from '@/lib/utils';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 
 /**
  * Pin-card adaptation for the KOL discovery grid.
@@ -31,27 +32,25 @@ export function KOLCard({ kol }: { kol: KolSummaryResponse }) {
   return (
     <Link
       href={`/kol/${kol.slug}`}
-      prefetch={false}
+      onNavigate={() => rememberKolCard(kol)}
       className="pin-card group flex flex-col h-full"
       aria-label={kol.displayName}
     >
       {/* Image well — fixed 4:5, image scales with object-cover */}
       <div className="relative w-full aspect-[4/5] bg-secondary-bg overflow-hidden rounded-md">
-        {kol.avatarUrl ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={resolveMediaUrl(kol.avatarUrl)}
-            alt={kol.displayName}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-secondary-bg to-stone">
-            <span className="font-display font-extrabold text-6xl text-mute">
-              {kol.displayName[0]}
-            </span>
-          </div>
-        )}
+        <MediaImage
+          src={kol.avatarUrl}
+          alt={kol.displayName}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+          fallback={(
+            <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-gradient-to-br from-secondary-bg to-stone">
+              <span className="font-display font-extrabold text-6xl text-mute">
+                {kol.displayName[0]}
+              </span>
+            </div>
+          )}
+        />
 
         {/* Pin overlay pill: anchored bottom-left, the system's signature gesture */}
         <span className="pin-overlay-pill bottom-3 left-3">

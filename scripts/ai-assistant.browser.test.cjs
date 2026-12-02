@@ -208,7 +208,8 @@ test('editing criteria runs a structured search that replaces the list and can b
 
   // Preferred mode sends the same fields soft, with no top-level hard filter.
   await page.getByRole('button', { name: 'Chỉnh sửa tiêu chí' }).click();
-  await page.getByRole('radio', { name: 'Chỉ ưu tiên' }).check();
+  await page.getByText('Chỉ ưu tiên', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Chỉ ưu tiên' })).toBeChecked();
   await page.getByRole('button', { name: 'Tìm KOL', exact: true }).click();
   await expect(page.getByText('Kết quả theo tiêu chí ưu tiên')).toBeVisible();
   assert.deepEqual(searches[1], { token: 'a', preferred: { minFollowers: 100000, platforms: ['TIKTOK'] } });
@@ -269,7 +270,8 @@ test('scores follow the contract: — when unavailable, same-fit count, backend 
   await expect(page.getByText('Cùng mức phù hợp với 1 hồ sơ khác').first()).toBeVisible();
 
   // User sort re-orders by score; unavailable scores go last.
-  await page.getByLabel('Sắp xếp KOL').selectOption('matchScore');
+  await page.getByRole('combobox', { name: 'Sắp xếp KOL' }).click();
+  await page.getByRole('option', { name: 'Điểm phù hợp' }).click();
   await expect(names.first()).toHaveText('Match 42');
   assert.deepEqual(await names.allTextContents(), ['Match 42', 'Match 43', 'Match 41', 'Match 44']);
 });

@@ -8,12 +8,19 @@ __v0_jsx-dev-runtime.ts
 next.user-config.*
 
 # Environment variables
+.env
 .env*.local
 
 # Common ignores
 node_modules
 .next/
 .DS_Store
+
+# Local package store (pnpm)
+.pnpm-store/
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo
 
 # npm lockfile (project uses pnpm)
 package-lock.json

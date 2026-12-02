@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, Printer } from 'lucide-react';
@@ -117,14 +118,14 @@ export default function InvoicePage({
             <ArrowLeft className="w-4 h-4" />
             Quay lại đơn đặt
           </Link>
-          <button
+          <ActionButton
             type="button"
             onClick={() => window.print()}
             className="inline-flex items-center gap-2 btn-pin-primary"
           >
             <Printer className="w-4 h-4" />
             In hóa đơn
-          </button>
+          </ActionButton>
         </div>
       </div>
 

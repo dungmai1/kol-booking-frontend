@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { extractTikTokVideoId, getTikTokEmbedUrl } from '@/lib/portfolio/media';
@@ -89,7 +90,7 @@ export function TikTokPortfolioPlayer({ url, title, compact, previewOnly }: TikT
           <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900" />
         )}
 
-        <button
+        <ActionButton
           type="button"
           onClick={() => setOpen(true)}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/30 transition-colors hover:bg-black/40"
@@ -101,7 +102,7 @@ export function TikTokPortfolioPlayer({ url, title, compact, previewOnly }: TikT
           <span className="px-4 text-center text-sm font-semibold text-white drop-shadow">
             Nhấn để xem video
           </span>
-        </button>
+        </ActionButton>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

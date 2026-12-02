@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import {
   Star, CheckCircle2, Users, TrendingUp, Calendar,
@@ -133,7 +134,7 @@ export default function KOLDashboardPage() {
       <Header />
       <div className="min-h-screen bg-gray-50">
         {/* Hero */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 py-8">
+        <div className="bg-surface-dark py-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
               <div className="flex items-center gap-4">
@@ -149,7 +150,7 @@ export default function KOLDashboardPage() {
                     <h1 className="text-2xl md:text-4xl font-bold text-white">{profile.displayName}</h1>
                     {profile.status === 'APPROVED' && <CheckCircle2 className="w-6 h-6 md:w-8 md:h-8 text-blue-200" />}
                   </div>
-                  <p className="text-blue-100">@{profile.slug}</p>
+                  <p className="text-on-dark/85">@{profile.slug}</p>
                   <div className="flex gap-2 mt-2 flex-wrap">
                     {profile.channels.slice(0, 2).map(ch => (
                       <span key={ch.id} className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
@@ -245,7 +246,7 @@ export default function KOLDashboardPage() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-100">
             <div className="border-b border-gray-200 flex">
               {(['overview', 'bookings', 'reviews', 'settings'] as const).map(tab => (
-                <button
+                <ActionButton
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`flex-1 py-4 px-6 font-semibold text-center transition-colors ${
@@ -253,7 +254,7 @@ export default function KOLDashboardPage() {
                   }`}
                 >
                   {tabLabels[tab]}
-                </button>
+                </ActionButton>
               ))}
             </div>
 
@@ -352,21 +353,21 @@ export default function KOLDashboardPage() {
 
                             {booking.status === 'PENDING' && (
                               <div className="flex gap-2">
-                                <button
+                                <ActionButton
                                   onClick={() => handleAccept(booking.id)}
                                   disabled={actionLoading[booking.id]}
                                   className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-1 text-sm"
                                 >
                                   {actionLoading[booking.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                                   Chấp nhận
-                                </button>
-                                <button
+                                </ActionButton>
+                                <ActionButton
                                   onClick={() => handleReject(booking.id)}
                                   disabled={actionLoading[booking.id]}
                                   className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-1 text-sm"
                                 >
                                   Từ chối
-                                </button>
+                                </ActionButton>
                               </div>
                             )}
                           </div>
@@ -418,7 +419,7 @@ export default function KOLDashboardPage() {
                   </p>
                   <Link
                     href="/kol-dashboard/profile"
-                    className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors"
+                    className="btn-pin-primary !rounded-full"
                   >
                     Chỉnh sửa hồ sơ
                   </Link>
@@ -430,10 +431,10 @@ export default function KOLDashboardPage() {
                   </Link>
                   <div className="pt-6 border-t border-gray-200">
                     <h4 className="text-lg font-semibold text-gray-900 mb-4">Vùng nguy hiểm</h4>
-                    <button className="border-2 border-red-600 text-red-600 hover:bg-red-50 px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                    <ActionButton className="border-2 border-red-600 text-red-600 hover:bg-red-50 px-6 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                       <LogOut className="w-4 h-4" />
                       Vô hiệu hóa tài khoản
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
               )}

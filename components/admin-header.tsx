@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, ShieldCheck } from 'lucide-react';
@@ -32,14 +33,14 @@ export function AdminHeader() {
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <p className="text-xs text-mute truncate hidden md:block max-w-[220px]">{user?.email}</p>
-            <button
+            <ActionButton
               type="button"
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold text-ink hover:bg-surface-card transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Đăng xuất</span>
-            </button>
+            </ActionButton>
           </div>
         </div>
 

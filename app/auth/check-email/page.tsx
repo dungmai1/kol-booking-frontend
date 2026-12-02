@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -121,7 +122,7 @@ function CheckEmailContent() {
 
           <form onSubmit={handleResend} className="space-y-3 mb-5 text-left">
             {!user?.email && (
-              <input
+              <TextField
                 type="email"
                 value={email}
                 onChange={(e) => {
@@ -134,17 +135,17 @@ function CheckEmailContent() {
               />
             )}
             {error && <p className="text-sm font-semibold text-pin-red">{error}</p>}
-            <button
+            <ActionButton
               type="submit"
               disabled={sending || cooldown > 0}
               className="btn-pin-secondary !rounded-full w-full justify-center disabled:opacity-50"
             >
               {sending && <Loader2 className="w-4 h-4 animate-spin" />}
               {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại email xác nhận'}
-            </button>
+            </ActionButton>
           </form>
 
-          <button
+          <ActionButton
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
@@ -152,7 +153,7 @@ function CheckEmailContent() {
           >
             {loggingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
             Đăng xuất và dùng tài khoản khác
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>

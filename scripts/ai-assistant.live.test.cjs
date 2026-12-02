@@ -141,7 +141,8 @@ test('criteria editor runs the real structured search with hard filters and pref
   });
 
   await page.getByRole('button', { name: 'Chỉnh sửa tiêu chí' }).click();
-  await page.getByLabel('Ngành hàng').selectOption({ label: 'Fashion' });
+  await page.getByRole('combobox', { name: 'Ngành hàng' }).click();
+  await page.getByRole('option', { name: 'Fashion', exact: true }).click();
   await page.getByRole('button', { name: 'TikTok', exact: true }).click();
   await page.getByLabel('Ngân sách tối đa (VND)').fill('5000000');
   await page.getByRole('button', { name: 'Tìm KOL', exact: true }).click();
@@ -153,7 +154,8 @@ test('criteria editor runs the real structured search with hard filters and pref
 
   // Preferred mode: same values must land in the soft block only.
   await page.getByRole('button', { name: 'Chỉnh sửa tiêu chí' }).click();
-  await page.getByRole('radio', { name: 'Chỉ ưu tiên' }).check();
+  await page.getByText('Chỉ ưu tiên', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Chỉ ưu tiên' })).toBeChecked();
   await page.getByRole('button', { name: 'Tìm KOL', exact: true }).click();
   await expect(page.getByText('Kết quả theo tiêu chí ưu tiên')).toBeVisible({ timeout: 30000 });
   assert.deepEqual(searches[1], {

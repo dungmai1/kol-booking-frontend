@@ -12,8 +12,8 @@ export interface UseNotificationsResult {
   isLoadingRecent: boolean;
   refreshUnread: () => Promise<void>;
   refreshRecent: () => Promise<void>;
-  markRead: (id: number) => Promise<void>;
-  markAllRead: () => Promise<void>;
+  markRead: (id: number) => Promise<boolean>;
+  markAllRead: () => Promise<boolean>;
 }
 
 /**
@@ -56,12 +56,13 @@ export function useNotifications(): UseNotificationsResult {
       try {
         await notificationsApi.markRead(id);
       } catch {
-        return;
+        return false;
       }
       setRecent((prev) =>
         prev.map((n) => (n.id === id && !n.readAt ? { ...n, readAt: new Date().toISOString() } : n)),
       );
       setUnreadCount((c) => Math.max(0, c - 1));
+      return true;
     },
     [],
   );
@@ -70,11 +71,12 @@ export function useNotifications(): UseNotificationsResult {
     try {
       await notificationsApi.markAllRead();
     } catch {
-      return;
+      return false;
     }
     const now = new Date().toISOString();
     setRecent((prev) => prev.map((n) => (n.readAt ? n : { ...n, readAt: now })));
     setUnreadCount(0);
+    return true;
   }, []);
 
   useEffect(() => {

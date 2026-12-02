@@ -1,9 +1,10 @@
 'use client';
 
+import { FilePickButton, DateField, ActionButton } from '@/components/aster-controls';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExternalLink, FileText, Info, Loader2, Paperclip, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogClose,
@@ -17,13 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { AfAlert, AfTooltip } from '@fangxinyan/aster-ui/core';
 import { bookingsApi } from '@/lib/api/bookings';
 import { brandApi } from '@/lib/api/brand';
 import { ApiError, resolveMediaUrl } from '@/lib/api/client';
@@ -236,7 +231,7 @@ export function BookingFormDialog({
         disabled={checking}
         className={
           triggerClassName ??
-          'w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 shadow-md'
+          'btn-pin-primary w-full !rounded-full !py-3'
         }
       >
         {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
@@ -254,9 +249,7 @@ export function BookingFormDialog({
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
+              <AfAlert tone="danger" title={error} />
             )}
 
             <div className="space-y-2">
@@ -347,9 +340,12 @@ export function BookingFormDialog({
                   </Button>
                 </div>
               ) : (
-                <label
-                  htmlFor="bf-attachment"
+                <FilePickButton
                   className="flex items-center gap-3 rounded-md border-2 border-dashed bg-muted/30 px-3 py-3 cursor-pointer hover:border-foreground transition-colors"
+                  inputId="bf-attachment"
+                    accept={ACCEPTED_DOCUMENT_ACCEPT}
+                    onFileChange={handleAttachmentFile}
+                    disabled={uploadingAttachment || submitting}
                 >
                   {uploadingAttachment ? (
                     <Loader2 className="w-5 h-5 text-muted-foreground animate-spin shrink-0" />
@@ -364,15 +360,7 @@ export function BookingFormDialog({
                       PDF, DOC, DOCX — tối đa 10MB
                     </span>
                   </span>
-                  <input
-                    id="bf-attachment"
-                    type="file"
-                    accept={ACCEPTED_DOCUMENT_ACCEPT}
-                    onChange={handleAttachmentFile}
-                    className="hidden"
-                    disabled={uploadingAttachment || submitting}
-                  />
-                </label>
+                </FilePickButton>
               )}
               {attachmentUploadError && (
                 <p className="text-xs text-destructive">{attachmentUploadError}</p>
@@ -384,22 +372,15 @@ export function BookingFormDialog({
                 <Label htmlFor="bf-budget">
                   Ngân sách (VND) <span className="text-destructive">*</span>
                 </Label>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        aria-label="Thông tin phí dịch vụ"
-                        className="text-muted-foreground hover:text-foreground"
-                      >
-                        <Info className="w-3.5 h-3.5" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-xs">
-                      <p>Phí dịch vụ 10% sẽ được trừ vào số tiền KOL nhận.</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <AfTooltip label="Phí dịch vụ 10% sẽ được trừ vào số tiền KOL nhận.">
+                  <ActionButton
+                    type="button"
+                    aria-label="Thông tin phí dịch vụ"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Info className="size-3.5" aria-hidden="true" />
+                  </ActionButton>
+                </AfTooltip>
               </div>
               <Input
                 id="bf-budget"
@@ -457,12 +438,12 @@ export function BookingFormDialog({
                 <Label htmlFor="bf-start">
                   Ngày bắt đầu <span className="text-destructive">*</span>
                 </Label>
-                <Input
+                <DateField
                   id="bf-start"
-                  type="date"
+                  aria-label="Ngày bắt đầu"
                   value={startDate}
                   min={minDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onValueChange={setStartDate}
                   required
                 />
               </div>
@@ -470,12 +451,12 @@ export function BookingFormDialog({
                 <Label htmlFor="bf-end">
                   Ngày kết thúc <span className="text-destructive">*</span>
                 </Label>
-                <Input
+                <DateField
                   id="bf-end"
-                  type="date"
+                  aria-label="Ngày kết thúc"
                   value={endDate}
                   min={startDate || minDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onValueChange={setEndDate}
                   required
                 />
               </div>
@@ -490,7 +471,7 @@ export function BookingFormDialog({
               <Button
                 type="submit"
                 disabled={submitting || uploadingAttachment || !isFormValid}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white disabled:opacity-50"
+                size="lg"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}

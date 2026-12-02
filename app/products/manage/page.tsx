@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -37,6 +38,7 @@ export default function ManageProductsPage() {
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -57,6 +59,7 @@ export default function ManageProductsPage() {
       const res = await productsApi.listMine(page, PAGE_SIZE);
       setProducts(res.content);
       setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Không thể tải danh sách.');
     } finally {
@@ -191,7 +194,7 @@ export default function ManageProductsPage() {
                     >
                       <Pencil className="w-4 h-4" />
                     </Link>
-                    <button
+                    <ActionButton
                       type="button"
                       onClick={() => toggleStatus(p)}
                       disabled={busyId === p.id}
@@ -205,7 +208,7 @@ export default function ManageProductsPage() {
                       ) : (
                         <Unlock className="w-4 h-4" />
                       )}
-                    </button>
+                    </ActionButton>
                     <Link
                       href={`/products/${p.id}`}
                       className="grid place-items-center w-9 h-9 rounded-xl text-ink bg-surface-card hover:bg-secondary-bg transition-colors"
@@ -217,7 +220,7 @@ export default function ManageProductsPage() {
                 </li>
               ))}
             </ul>
-            <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />
+            <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
           </>
         )}
       </main>

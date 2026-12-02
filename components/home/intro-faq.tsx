@@ -1,8 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import * as AccordionPrimitive from '@radix-ui/react-accordion';
-import { Plus, Minus } from 'lucide-react';
+import { AfAccordion } from '@fangxinyan/aster-ui/core';
 
 /**
  * IntroFaq — phần giới thiệu nền tảng đặt trên trang chủ, trình bày dạng
@@ -58,7 +56,6 @@ const FAQ_ITEMS: FaqItem[] = [
 ];
 
 export function IntroFaq() {
-  const [openValue, setOpenValue] = useState<string>('');
   return (
     <section className="mx-auto max-w-[860px] px-4 sm:px-6 py-16 md:py-20">
       <p className="text-pin-red font-bold text-sm uppercase tracking-[0.2em] mb-3 text-center">
@@ -71,54 +68,26 @@ export function IntroFaq() {
         KOLBooking — Nền tảng kết nối Brand và KOL thông minh.
       </p>
 
-      <Accordion value={openValue} onValueChange={setOpenValue}>
-        {FAQ_ITEMS.map((item, i) => {
-          const value = `item-${i}`;
-          const isOpen = openValue === value;
-          return (
-          <AccordionPrimitive.Item
-            key={item.q}
-            value={value}
-            className="border-b border-hairline-soft"
-          >
-            <AccordionPrimitive.Header className="flex">
-              <AccordionPrimitive.Trigger className="group flex flex-1 items-center justify-between gap-4 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-pin-red/40 rounded-md">
-                <span className="font-display font-bold text-ink text-base md:text-lg">
-                  {item.q}
-                </span>
-                <span
-                  className="grid place-items-center w-8 h-8 shrink-0 rounded-full transition-colors"
-                  style={{
-                    backgroundColor: isOpen ? 'var(--pin-red)' : 'var(--surface-card)',
-                    color: isOpen ? 'var(--on-dark)' : 'var(--ink)',
-                  }}
-                >
-                  {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                </span>
-              </AccordionPrimitive.Trigger>
-            </AccordionPrimitive.Header>
-            <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-              <div className="pb-5 pr-12 space-y-3 text-body text-sm md:text-base leading-relaxed">
-                {item.paragraphs?.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-                {item.bullets && (
-                  <ul className="space-y-1.5">
-                    {item.bullets.map((b) => (
-                      <li key={b} className="flex gap-2">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-pin-red" aria-hidden />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {item.outro && <p>{item.outro}</p>}
-              </div>
-            </AccordionPrimitive.Content>
-          </AccordionPrimitive.Item>
-          );
-        })}
-      </Accordion>
+      <AfAccordion
+        type="single"
+        variant="flush"
+        label="Câu hỏi thường gặp"
+        items={FAQ_ITEMS.map((item) => ({
+          key: item.q,
+          title: <span className="font-display text-base font-bold text-ink md:text-lg">{item.q}</span>,
+          content: (
+            <div className="space-y-3 pb-4 text-sm leading-relaxed text-body md:text-base">
+              {item.paragraphs?.map((p) => <p key={p}>{p}</p>)}
+              {item.bullets && (
+                <ul className="list-disc space-y-1.5 pl-5">
+                  {item.bullets.map((b) => <li key={b}>{b}</li>)}
+                </ul>
+              )}
+              {item.outro && <p>{item.outro}</p>}
+            </div>
+          ),
+        }))}
+      />
 
       <p className="text-center text-ink font-display font-semibold text-base md:text-lg mt-10">
         KOLBooking — Kết nối đúng người, hợp tác hiệu quả, phát triển bền vững.
@@ -135,21 +104,5 @@ export function IntroFaq() {
         </a>
       </p>
     </section>
-  );
-}
-
-function Accordion({
-  value,
-  onValueChange,
-  children,
-}: {
-  value: string;
-  onValueChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <AccordionPrimitive.Root type="single" collapsible value={value} onValueChange={onValueChange}>
-      {children}
-    </AccordionPrimitive.Root>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCheck, Inbox, Loader2 } from 'lucide-react';
@@ -53,7 +54,7 @@ export function NotificationBell() {
 
   return (
     <div className="relative" ref={wrapRef}>
-      <button
+      <ActionButton
         type="button"
         onClick={handleToggle}
         aria-label="Thông báo"
@@ -67,7 +68,7 @@ export function NotificationBell() {
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
-      </button>
+      </ActionButton>
 
       {open && (
         <div
@@ -84,14 +85,14 @@ export function NotificationBell() {
               )}
             </div>
             {unreadCount > 0 && (
-              <button
+              <ActionButton
                 type="button"
                 onClick={markAllRead}
                 className="inline-flex items-center gap-1 text-[12px] font-bold text-mute hover:text-ink transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 Đánh dấu đã đọc
-              </button>
+              </ActionButton>
             )}
           </div>
 
@@ -153,13 +154,13 @@ export function NotificationBell() {
                           {Inner}
                         </Link>
                       ) : (
-                        <button
+                        <ActionButton
                           type="button"
                           onClick={() => handleItemClick(n)}
                           className="block w-full text-left"
                         >
                           {Inner}
-                        </button>
+                        </ActionButton>
                       )}
                     </li>
                   );

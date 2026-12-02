@@ -1,9 +1,13 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+
+import { MarketplaceModal } from '@/components/aster-modal';
+import { DropdownField, ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   ArrowLeft,
   Calendar,
@@ -126,6 +130,7 @@ export default function BookingDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { confirm, askReason } = useAsterDialog();
   const { id: idStr } = use(params);
   const id = Number(idStr);
   const router = useRouter();
@@ -241,8 +246,8 @@ export default function BookingDetailPage({
 
   async function handleCancel() {
     if (!booking) return;
-    if (!window.confirm('Bạn có chắc muốn hủy đơn này?')) return;
-    const reason = window.prompt('Lý do hủy đơn? (tuỳ chọn)');
+    if (!await confirm('Bạn có chắc muốn hủy đơn này?')) return;
+    const reason = await askReason('Lý do hủy đơn? (tuỳ chọn)');
     if (reason === null) return;
     setActionLoading('cancel');
     try {
@@ -250,7 +255,7 @@ export default function BookingDetailPage({
       await fetchBooking();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Hủy đơn thất bại.';
-      window.alert(message);
+      toast.error(message);
     } finally {
       setActionLoading(null);
     }
@@ -258,14 +263,14 @@ export default function BookingDetailPage({
 
   async function handleApprove() {
     if (!booking) return;
-    if (!window.confirm('Xác nhận đã nhận nội dung và thanh toán cho KOL?')) return;
+    if (!await confirm('Xác nhận đã nhận nội dung và thanh toán cho KOL?')) return;
     setActionLoading('approve');
     try {
       await bookingsApi.approveDelivery(booking.id);
       await fetchBooking();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Phê duyệt thất bại.';
-      window.alert(message);
+      toast.error(message);
     } finally {
       setActionLoading(null);
     }
@@ -273,10 +278,10 @@ export default function BookingDetailPage({
 
   async function handleRejectDelivery() {
     if (!booking) return;
-    const reason = window.prompt('Lý do từ chối nội dung? (tuỳ chọn)');
+    const reason = await askReason('Lý do từ chối nội dung? (tuỳ chọn)');
     if (reason === null) return;
     if (
-      !window.confirm(
+      !await confirm(
         'Từ chối nội dung sẽ hoàn toàn bộ ngân sách về ví của bạn. KOL sẽ không được thanh toán. Tiếp tục?',
       )
     ) {
@@ -288,7 +293,7 @@ export default function BookingDetailPage({
       await fetchBooking();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Từ chối nội dung thất bại.';
-      window.alert(message);
+      toast.error(message);
     } finally {
       setActionLoading(null);
     }
@@ -336,7 +341,7 @@ export default function BookingDetailPage({
       await fetchBooking();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Chấp nhận thất bại.';
-      window.alert(message);
+      toast.error(message);
     } finally {
       setActionLoading(null);
     }
@@ -344,7 +349,7 @@ export default function BookingDetailPage({
 
   async function handleReject() {
     if (!booking) return;
-    const reason = window.prompt('Lý do từ chối? (tuỳ chọn)');
+    const reason = await askReason('Lý do từ chối? (tuỳ chọn)');
     if (reason === null) return;
     setActionLoading('reject');
     try {
@@ -352,7 +357,7 @@ export default function BookingDetailPage({
       await fetchBooking();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Từ chối thất bại.';
-      window.alert(message);
+      toast.error(message);
     } finally {
       setActionLoading(null);
     }
@@ -502,13 +507,13 @@ export default function BookingDetailPage({
           <h1 className="font-display font-extrabold text-2xl text-ink mb-3">
             {error || 'Không tìm thấy đơn'}
           </h1>
-          <button
+          <ActionButton
             type="button"
             onClick={() => router.push('/bookings')}
             className="btn-pin-secondary"
           >
             Về danh sách đơn
-          </button>
+          </ActionButton>
         </main>
       </div>
     );
@@ -547,7 +552,7 @@ export default function BookingDetailPage({
             </div>
             <div className="flex items-center gap-2">
               <BookingStatusPill status={booking.status} size="lg" />
-              <button
+              <ActionButton
                 type="button"
                 onClick={fetchBooking}
                 className="grid place-items-center w-9 h-9 rounded-full bg-surface-card text-ink hover:bg-secondary-bg transition-colors"
@@ -555,7 +560,7 @@ export default function BookingDetailPage({
                 title="Tải lại"
               >
                 <RefreshCw className="w-4 h-4" />
-              </button>
+              </ActionButton>
             </div>
           </div>
 
@@ -617,7 +622,7 @@ export default function BookingDetailPage({
 
         {/* Tabs */}
         <div className="flex items-center gap-2 mb-5 border-b border-hairline">
-          <button
+          <ActionButton
             type="button"
             onClick={() => setTab('detail')}
             className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-bold transition-colors ${
@@ -629,8 +634,8 @@ export default function BookingDetailPage({
             {tab === 'detail' && (
               <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-ink rounded-t-full" />
             )}
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={() => setTab('chat')}
             className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-bold transition-colors ${
@@ -642,7 +647,7 @@ export default function BookingDetailPage({
             {tab === 'chat' && (
               <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-ink rounded-t-full" />
             )}
-          </button>
+          </ActionButton>
         </div>
 
         {tab === 'detail' ? (
@@ -755,16 +760,9 @@ export default function BookingDetailPage({
 
       {/* Deliverable submission modal — KOL flow when booking is IN_PROGRESS */}
       {deliverableForm.open && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 backdrop-blur-sm px-4"
-          onClick={closeDeliverableForm}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="submit-deliverable-title"
-        >
+        <MarketplaceModal labelledBy="submit-deliverable-title" onClose={closeDeliverableForm} className="max-w-[520px]">
           <div
             className="pin-card w-full max-w-[520px] max-h-[min(90vh,720px)] overflow-y-auto p-5 md:p-6"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
@@ -790,7 +788,7 @@ export default function BookingDetailPage({
                   </div>
                 )}
               </div>
-              <button
+              <ActionButton
                 type="button"
                 onClick={closeDeliverableForm}
                 disabled={actionLoading === 'submit-deliverable'}
@@ -798,7 +796,7 @@ export default function BookingDetailPage({
                 aria-label="Đóng"
               >
                 <XCircle className="w-5 h-5" />
-              </button>
+              </ActionButton>
             </div>
 
             <form
@@ -813,7 +811,7 @@ export default function BookingDetailPage({
                   Đường dẫn nội dung <span className="text-pin-red">*</span>
                 </label>
                 <div className="flex gap-2">
-                  <input
+                  <TextField
                     type="text"
                     required
                     autoFocus
@@ -847,7 +845,7 @@ export default function BookingDetailPage({
                     className="hidden"
                     onChange={handleDeliverableFileUpload}
                   />
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={() => deliverableFileInputRef.current?.click()}
                     disabled={
@@ -861,7 +859,7 @@ export default function BookingDetailPage({
                     ) : (
                       <Upload className="w-4 h-4" />
                     )}
-                  </button>
+                  </ActionButton>
                 </div>
                 <p className="text-xs text-mute mt-1">
                   Dán link bài đăng/video/story/Drive — hoặc bấm tải lên để chọn ảnh (tối đa 5MB) hoặc video MP4 (tối đa 100MB) từ máy tính.
@@ -881,67 +879,63 @@ export default function BookingDetailPage({
                   Loại nội dung <span className="text-pin-red">*</span>
                 </label>
                 {deliverableSpecs.length > 0 ? (
-                  <select
+                  <DropdownField
                     value={deliverableForm.deliverableId}
-                    onChange={(e) => {
-                      const index = Number(e.target.value) - 1;
+                    onValueChange={(value) => {
+                      const index = Number(value) - 1;
                       const spec = deliverableSpecs[index];
                       if (!spec) return;
                       setDeliverableForm((prev) => ({
                         ...prev,
-                        deliverableId: e.target.value,
+                        deliverableId: value,
                         type: spec.type,
                         platform: spec.platform,
                         error: '',
                       }));
-                    }}
+                    }} aria-label="Gói dịch vụ"
                     disabled={actionLoading === 'submit-deliverable'}
-                    className="pin-input w-full disabled:opacity-50"
+                    className="max-w-full w-full"
                   >
                     {deliverableSpecs.map((spec, index) => (
                       <option key={`${spec.type}-${spec.platform}-${index}`} value={String(index + 1)}>
                         {formatDeliverableSpec(spec)}
                       </option>
                     ))}
-                  </select>
+                  </DropdownField>
                 ) : (
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <select
+                    <DropdownField
                       value={deliverableForm.type}
-                      onChange={(e) =>
-                        setDeliverableForm((prev) => ({
+                      onValueChange={(value) => setDeliverableForm((prev) => ({
                           ...prev,
-                          type: e.target.value as PricingPackageType,
+                          type: value as PricingPackageType,
                           error: '',
-                        }))
-                      }
+                        }))} aria-label="Nền tảng bàn giao"
                       disabled={actionLoading === 'submit-deliverable'}
-                      className="pin-input w-full disabled:opacity-50"
+                      className="max-w-full w-full"
                     >
                       {(Object.keys(packageTypeLabel) as PricingPackageType[]).map((key) => (
                         <option key={key} value={key}>
                           {packageTypeLabel[key]}
                         </option>
                       ))}
-                    </select>
-                    <select
+                    </DropdownField>
+                    <DropdownField
                       value={deliverableForm.platform}
-                      onChange={(e) =>
-                        setDeliverableForm((prev) => ({
+                      onValueChange={(value) => setDeliverableForm((prev) => ({
                           ...prev,
-                          platform: e.target.value as Platform,
+                          platform: value as Platform,
                           error: '',
-                        }))
-                      }
+                        }))} aria-label="Trạng thái hiển thị"
                       disabled={actionLoading === 'submit-deliverable'}
-                      className="pin-input w-full disabled:opacity-50"
+                      className="max-w-full w-full"
                     >
                       {(Object.keys(platformLabel) as Platform[]).map((key) => (
                         <option key={key} value={key}>
                           {platformLabel[key]}
                         </option>
                       ))}
-                    </select>
+                    </DropdownField>
                   </div>
                 )}
                 <p className="text-xs text-mute mt-1">
@@ -955,7 +949,7 @@ export default function BookingDetailPage({
                 <label className="text-xs uppercase tracking-wide text-mute font-bold mb-1.5 block">
                   Ghi chú (tuỳ chọn)
                 </label>
-                <textarea
+                <TextAreaField
                   rows={3}
                   placeholder="Mô tả ngắn về nội dung đã nộp, hoặc lưu ý cho brand..."
                   value={deliverableForm.note}
@@ -978,15 +972,15 @@ export default function BookingDetailPage({
               )}
 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <button
+                <ActionButton
                   type="button"
                   onClick={closeDeliverableForm}
                   disabled={actionLoading === 'submit-deliverable'}
                   className="btn-pin-secondary disabled:opacity-50"
                 >
                   Huỷ
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
                   type="submit"
                   disabled={
                     actionLoading === 'submit-deliverable' ||
@@ -1001,11 +995,11 @@ export default function BookingDetailPage({
                     <Upload className="w-4 h-4" />
                   )}
                   Gửi nội dung
-                </button>
+                </ActionButton>
               </div>
             </form>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </div>
   );
@@ -1054,7 +1048,7 @@ function DetailTab({
   if (isBrand) {
     if (canBrandCancelBooking(booking.status)) {
       brandActions.push(
-        <button
+        <ActionButton
           key="cancel"
           type="button"
           onClick={onCancel}
@@ -1067,7 +1061,7 @@ function DetailTab({
             <XCircle className="w-4 h-4" />
           )}
           Hủy đơn
-        </button>,
+        </ActionButton>,
       );
     }
     if (booking.status === 'ACCEPTED') {
@@ -1084,7 +1078,7 @@ function DetailTab({
     }
     if (booking.status === 'DELIVERED') {
       brandActions.push(
-        <button
+        <ActionButton
           key="approve"
           type="button"
           onClick={onApprove}
@@ -1097,8 +1091,8 @@ function DetailTab({
             <CheckCircle2 className="w-4 h-4" />
           )}
           Chấp nhận & thanh toán KOL
-        </button>,
-        <button
+        </ActionButton>,
+        <ActionButton
           key="request-revision"
           type="button"
           onClick={onRequestRevision}
@@ -1111,8 +1105,8 @@ function DetailTab({
             <PenSquare className="w-4 h-4" />
           )}
           Yêu cầu chỉnh sửa
-        </button>,
-        <button
+        </ActionButton>,
+        <ActionButton
           key="reject-delivery"
           type="button"
           onClick={onRejectDelivery}
@@ -1125,7 +1119,7 @@ function DetailTab({
             <XCircle className="w-4 h-4" />
           )}
           Từ chối nội dung
-        </button>,
+        </ActionButton>,
       );
     }
     if (booking.status === 'COMPLETED') {
@@ -1147,7 +1141,7 @@ function DetailTab({
   if (isKol) {
     if (booking.status === 'PENDING') {
       kolActions.push(
-        <button
+        <ActionButton
           key="accept"
           type="button"
           onClick={onAccept}
@@ -1160,8 +1154,8 @@ function DetailTab({
             <CheckCircle2 className="w-4 h-4" />
           )}
           Chấp nhận
-        </button>,
-        <button
+        </ActionButton>,
+        <ActionButton
           key="reject"
           type="button"
           onClick={onReject}
@@ -1174,7 +1168,7 @@ function DetailTab({
             <XCircle className="w-4 h-4" />
           )}
           Từ chối
-        </button>,
+        </ActionButton>,
       );
     }
     if (booking.status === 'COMPLETED') {
@@ -1192,7 +1186,7 @@ function DetailTab({
     if (booking.status === 'IN_PROGRESS') {
       const isResubmit = Boolean(booking.revisionFeedback?.trim());
       kolActions.push(
-        <button
+        <ActionButton
           key="submit-deliverable"
           type="button"
           onClick={onSubmitDeliverable}
@@ -1207,7 +1201,7 @@ function DetailTab({
             <Upload className="w-4 h-4" />
           )}
           {isResubmit ? 'Nộp lại nội dung' : 'Nộp giao nội dung'}
-        </button>,
+        </ActionButton>,
       );
     }
   }
@@ -1322,13 +1316,13 @@ function DetailTab({
                       existingReview={myReview}
                       onSuccess={onReviewSuccess}
                     >
-                      <button
+                      <ActionButton
                         type="button"
                         className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-surface-card text-ink hover:bg-secondary-bg transition-colors"
                       >
                         <PenSquare className="w-3.5 h-3.5" />
                         Sửa đánh giá
-                      </button>
+                      </ActionButton>
                     </ReviewFormDialog>
                   </div>
                 </div>
@@ -1339,13 +1333,13 @@ function DetailTab({
                   targetName={targetName}
                   onSuccess={onReviewSuccess}
                 >
-                  <button
+                  <ActionButton
                     type="button"
                     className="btn-pin-primary !rounded-full w-full justify-center"
                   >
                     <Star className="w-4 h-4" />
                     Viết đánh giá cho {targetName}
-                  </button>
+                  </ActionButton>
                 </ReviewFormDialog>
               )}
             </div>
@@ -1463,14 +1457,14 @@ function KolApplicationDocumentSection({ url }: { url: string }) {
         Tài liệu KOL đã tải lên khi ứng tuyển chiến dịch này.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <button
+        <ActionButton
           type="button"
           onClick={() => setPreviewOpen(true)}
           className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-hairline bg-surface-soft hover:border-ink text-sm font-semibold text-ink transition-colors"
         >
           <FileText className="w-4 h-4 shrink-0" />
           Xem tài liệu
-        </button>
+        </ActionButton>
         <a
           href={resolveMediaUrl(url)}
           target="_blank"

@@ -1,39 +1,67 @@
+@layer theme, base, aster, components, utilities;
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fangxinyan/aster-ui/core.css' layer(aster);
+@import '@fangxinyan/aster-ui/ui-pro.css' layer(aster);
 
 @custom-variant dark (&:is(.dark *));
 
+/* Aster controls keep their tokens without changing inherited app typography. */
+.kol-aster.af {
+  color: inherit;
+  font: inherit;
+  font-feature-settings: inherit;
+}
+
+.kol-aster .af-btn.kol-action[data-variant='accent'] {
+  box-shadow: none;
+}
+.kol-aster .af-btn.kol-action[data-variant='accent']:hover:not([aria-disabled='true']),
+.kol-aster .af-btn.kol-action[data-variant='accent']:active:not([aria-disabled='true']) {
+  background: var(--brand-red-pressed);
+}
+.kol-aster .af-btn.kol-action[data-variant='accent']:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+
 /* =====================================================================
-   Pinterest design system — adapted from DESIGN.md
-   Cream chrome · Pinterest Red CTA · Inter (Pin Sans substitute)
-   16px / 32px / pill radius vocabulary
+   KOL Hub: Airbnb-inspired palette with Aster UI controls.
+   White and graphite surfaces · Rausch accents · Inter and Manrope
    ===================================================================== */
 
 :root {
+  --font-inter: 'Inter Variable';
+  --font-manrope: 'Manrope Variable';
+
   /* --- Brand & accent --- */
-  --pin-red: #e60023;
-  --pin-red-pressed: #cc001f;
+  --brand-red: #ff5a5f;
+  --brand-red-action: #d71920;
+  --brand-red-pressed: #b7151b;
+  /* Legacy names kept so existing utilities follow the same palette. */
+  --pin-red: var(--brand-red-action);
+  --pin-red-pressed: var(--brand-red-pressed);
 
   /* --- Surface --- */
   --canvas: #ffffff;
-  --surface-soft: #fbfbf9;
-  --surface-card: #f6f6f3;
-  --secondary-bg: #e5e5e0;
-  --secondary-pressed: #c8c8c1;
-  --surface-dark: #262622;
+  --surface-soft: #fafafa;
+  --surface-card: #f7f7f7;
+  --secondary-bg: #ebebeb;
+  --secondary-pressed: #dddddd;
+  --surface-dark: #222222;
 
   /* --- Hairlines --- */
-  --hairline: #dadad3;
-  --hairline-soft: #e5e5e0;
+  --hairline: #dddddd;
+  --hairline-soft: #ebebeb;
 
   /* --- Text --- */
-  --ink: #000000;
-  --ink-soft: #211922;
-  --body-text: #33332e;
-  --charcoal: #262622;
-  --mute: #62625b;
-  --ash: #91918c;
-  --stone: #c8c8c1;
+  --ink: #222222;
+  --ink-soft: #222222;
+  --body-text: #333333;
+  --charcoal: #333333;
+  --mute: #6a6a6a;
+  --ash: #757575;
+  --stone: #b0b0b0;
   --on-dark: #ffffff;
 
   /* --- Semantic --- */
@@ -41,7 +69,7 @@
   --error-deep: #cc001f;
   --success-deep: #103c25;
   --success-pale: #c7f0da;
-  --focus-outer: #435ee5;
+  --focus-outer: var(--brand-red-pressed);
   --focus-inner: #ffffff;
 
   /* --- Editorial accents --- */
@@ -49,7 +77,7 @@
   --accent-purple: #7e238b;
   --accent-purple-deep: #6845ab;
 
-  /* --- shadcn-compatible mapping (existing UI components keep working) --- */
+  /* --- Semantic UI tokens shared by Aster adapters and Tailwind --- */
   --background: var(--surface-soft);
   --foreground: var(--ink);
   --card: var(--canvas);
@@ -78,7 +106,7 @@
   --chart-5: var(--charcoal);
 
   /* Two-radius vocabulary: 16px / 32px / pill */
-  --radius: 1rem; /* 16px = rounded-md (Pinterest default) */
+  --radius: 1rem; /* 16px = standard card radius */
 
   --sidebar: var(--canvas);
   --sidebar-foreground: var(--ink);
@@ -91,16 +119,15 @@
 }
 
 @theme inline {
-  /* Pin Sans substitute (per DESIGN.md): Inter at body, Manrope at display.
-     The --font-inter / --font-manrope CSS variables are wired up in app/layout.tsx
-     via next/font, so the bundle ships only what we use. */
+  /* Inter for body, Manrope for display; both are loaded in app/layout.tsx. */
   --font-sans: var(--font-inter), -apple-system, system-ui, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), -apple-system,
     system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Pinterest palette as Tailwind utility classes (bg-pin-red, text-ink, …) */
+  --color-brand-red: var(--brand-red);
+  /* Legacy Tailwind names, now backed by KOL Hub brand tokens. */
   --color-pin-red: var(--pin-red);
   --color-pin-red-pressed: var(--pin-red-pressed);
   --color-canvas: var(--canvas);
@@ -196,7 +223,51 @@
 }
 
 @layer components {
-  /* --- Pinterest button-primary (always Pinterest Red) --- */
+  /* Let existing layout utilities win over Aster's default button and field skin. */
+  :where(.kol-native-button.af-btn) {
+    display: inline-block;
+    height: auto;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    white-space: normal;
+    overflow: visible;
+    flex-shrink: 1;
+  }
+  :where(.kol-native-button.af-btn:not(:disabled):hover, .kol-native-button.af-btn:disabled) {
+    background: transparent;
+    color: inherit;
+    opacity: 1;
+  }
+  :where(.kol-native-button) > :where(.af-btn__label) { display: contents; }
+  :where(.kol-native-button):focus-visible {
+    outline: 2px solid var(--af-focus);
+    outline-offset: 2px;
+  }
+  :where(.kol-native-field.af-field) {
+    display: contents;
+  }
+  :where(.kol-native-field) :where(.af-field__input, .af-textarea) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0 solid;
+    border-color: var(--hairline);
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    box-shadow: none;
+    resize: vertical;
+  }
+  :where(.kol-native-field) :where(.af-field__input, .af-textarea):focus-visible {
+    outline: 2px solid var(--af-focus);
+    outline-offset: 2px;
+  }
+
+  /* --- Legacy primary button --- */
   .btn-pin-primary {
     @apply inline-flex items-center justify-center gap-2 bg-pin-red text-on-dark font-bold rounded-md px-4 py-2.5 text-sm transition-colors;
   }

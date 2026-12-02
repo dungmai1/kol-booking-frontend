@@ -1,15 +1,18 @@
 'use client';
 
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton } from '@/components/aster-controls';
 import { X, Star, CheckCircle2, Heart, ArrowRight, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { rememberKolCard } from '@/lib/kol-navigation-preview';
 import { kolApi } from '@/lib/api/kol';
 import { brandApi } from '@/lib/api/brand';
 import { useAuth } from '@/contexts/AuthContext';
 import type { KolSummaryResponse, KolPublicResponse } from '@/lib/api/types';
 import { BookingFormDialog } from './booking-form';
 import { formatMinPrice } from '@/lib/utils';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 
 interface KOLDetailModalProps {
   kol: KolSummaryResponse;
@@ -53,20 +56,21 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
   const minPriceLabel = formatMinPrice(rawMinPrice);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+    <MarketplaceModal label={kol.displayName} onClose={onClose} className="max-w-2xl overflow-hidden">
 
       <div className="relative bg-canvas rounded-[2rem] w-full max-w-2xl my-8 overflow-hidden shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
         {/* Pin-card-large hero treatment with overlay attribution */}
         <div className="relative aspect-[16/8] bg-secondary-bg">
-          {kol.avatarUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={resolveMediaUrl(kol.avatarUrl)} alt={kol.displayName} className="absolute inset-0 w-full h-full object-cover" />
-          ) : (
-            <div className="absolute inset-0 grid place-items-center" style={{ background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }}>
-              <span className="font-display font-extrabold text-on-dark text-[80px]">{kol.displayName[0]}</span>
-            </div>
-          )}
+          <MediaImage
+            src={kol.avatarUrl}
+            alt={kol.displayName}
+            className="absolute inset-0 w-full h-full object-cover"
+            fallback={(
+              <div aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }}>
+                <span className="font-display font-extrabold text-on-dark text-[80px]">{kol.displayName[0]}</span>
+              </div>
+            )}
+          />
 
           {profile?.status === 'APPROVED' && (
             <span className="pin-overlay-pill top-4 left-4">
@@ -75,23 +79,23 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
             </span>
           )}
 
-          <button
+          <ActionButton
             onClick={onClose}
             className="absolute top-4 right-4 grid place-items-center w-10 h-10 rounded-full bg-canvas text-ink hover:bg-secondary-bg transition-colors"
             aria-label="Đóng"
           >
             <X className="w-5 h-5" />
-          </button>
+          </ActionButton>
 
           {isAuthenticated && user?.role === 'BRAND' && (
-            <button
+            <ActionButton
               onClick={handleFavorite}
               disabled={favoriteLoading}
               className="absolute top-16 right-4 grid place-items-center w-10 h-10 rounded-full bg-canvas text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
               aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
             >
               <Heart className="w-5 h-5" fill={isFavorite ? 'var(--pin-red)' : 'none'} stroke={isFavorite ? 'var(--pin-red)' : 'currentColor'} />
-            </button>
+            </ActionButton>
           )}
         </div>
 
@@ -168,16 +172,16 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
               />
             )}
             <div className="flex gap-3">
-              <Link href={`/kol/${kol.slug}`} onClick={onClose} className="btn-pin-secondary !rounded-full flex-1 justify-center">
+              <Link href={`/kol/${kol.slug}`} onNavigate={() => { rememberKolCard(kol); onClose(); }} className="btn-pin-secondary !rounded-full flex-1 justify-center">
                 Xem hồ sơ đầy đủ
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <button onClick={onClose} className="btn-pin-tertiary !rounded-full flex-1">Đóng</button>
+              <ActionButton onClick={onClose} className="btn-pin-tertiary !rounded-full flex-1">Đóng</ActionButton>
             </div>
           </div>
         </div>
       </div>
 
-    </div>
+    </MarketplaceModal>
   );
 }

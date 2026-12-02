@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -114,8 +115,8 @@ function LoginForm() {
             )}
 
             <div>
-              <label className="block text-sm font-bold text-ink mb-2">Email</label>
-              <input
+              <label htmlFor="login-email" className="block text-sm font-bold text-ink mb-2">Email</label>
+              <TextField id="login-email" autoComplete="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -126,9 +127,9 @@ function LoginForm() {
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-ink mb-2">Mật khẩu</label>
+              <label htmlFor="login-password" className="block text-sm font-bold text-ink mb-2">Mật khẩu</label>
               <div className="relative">
-                <input
+                <TextField id="login-password" autoComplete="current-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -136,14 +137,14 @@ function LoginForm() {
                   placeholder="••••••••"
                   className="pin-input pr-12"
                 />
-                <button
+                <ActionButton
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 grid place-items-center w-9 h-9 rounded-full text-mute hover:text-ink hover:bg-surface-card transition-colors"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
+                </ActionButton>
               </div>
             </div>
 
@@ -153,14 +154,14 @@ function LoginForm() {
               </Link>
             </div>
 
-            <button
+            <ActionButton
               type="submit"
               disabled={isLoading}
               className="btn-pin-primary w-full !py-3 !rounded-full text-base"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               {isLoading ? 'Đang đăng nhập…' : 'Tiếp tục'}
-            </button>
+            </ActionButton>
           </form>
 
           <div className="mt-6 pt-6 border-t border-hairline-soft text-center">

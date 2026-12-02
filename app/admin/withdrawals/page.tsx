@@ -1,5 +1,9 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -12,14 +16,7 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { AfBreadcrumb } from '@fangxinyan/aster-ui/core';
 import { PaginationBar } from '@/components/pagination-bar';
 import { withdrawalsApi } from '@/lib/api/withdrawals';
 import { ApiError } from '@/lib/api/client';
@@ -77,10 +74,12 @@ function requesterLabel(w: WithdrawResponse): string {
 const PAGE_SIZE = 15;
 
 export default function AdminWithdrawalsPage() {
+  const { confirm } = useAsterDialog();
   const [tab, setTab] = useState<WithdrawStatus>('PENDING');
   const [items, setItems] = useState<WithdrawResponse[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -96,6 +95,7 @@ export default function AdminWithdrawalsPage() {
       const res = await withdrawalsApi.adminList(tab, page, PAGE_SIZE);
       setItems(res.content);
       setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Không tải được danh sách rút tiền.');
       setItems([]);
@@ -113,7 +113,7 @@ export default function AdminWithdrawalsPage() {
   }
 
   async function doPaid(w: WithdrawResponse) {
-    if (!window.confirm(`Xác nhận đã chuyển khoản ${vnd(w.amount)} cho ${w.accountName}?`)) return;
+    if (!await confirm(`Xác nhận đã chuyển khoản ${vnd(w.amount)} cho ${w.accountName}?`)) return;
     setBusyId(w.id);
     setError(null);
     try {
@@ -144,19 +144,10 @@ export default function AdminWithdrawalsPage() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/admin" className="text-mute hover:text-pin-red">Quản trị</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="text-ink font-semibold">Rút tiền ngân hàng</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <AfBreadcrumb aria-label="Đường dẫn" separator="chevron" items={[
+        { label: <Link href="/admin">Quản trị</Link>, asChild: true },
+        { label: 'Rút tiền ngân hàng' },
+      ]} />
 
       <div>
         <h2 className="font-display font-bold text-ink text-[26px] tracking-tight leading-tight">
@@ -184,7 +175,7 @@ export default function AdminWithdrawalsPage() {
 
       <div className="flex flex-wrap items-center gap-1.5">
         {TABS.map((t) => (
-          <button
+          <ActionButton
             key={t.value}
             type="button"
             onClick={() => {
@@ -196,9 +187,9 @@ export default function AdminWithdrawalsPage() {
             }`}
           >
             {t.label}
-          </button>
+          </ActionButton>
         ))}
-        <button
+        <ActionButton
           type="button"
           onClick={() => void fetchList()}
           disabled={loading}
@@ -206,7 +197,7 @@ export default function AdminWithdrawalsPage() {
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Làm mới
-        </button>
+        </ActionButton>
       </div>
 
       {error && (
@@ -259,7 +250,7 @@ export default function AdminWithdrawalsPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   {(w.status === 'PENDING' || w.status === 'APPROVED') && (
                     <>
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => doPaid(w)}
                         disabled={busyId === w.id}
@@ -271,8 +262,8 @@ export default function AdminWithdrawalsPage() {
                           <CircleDollarSign className="w-4 h-4" />
                         )}
                         Đã chuyển khoản
-                      </button>
-                      <button
+                      </ActionButton>
+                      <ActionButton
                         type="button"
                         onClick={() => {
                           setRejectReason('');
@@ -283,31 +274,26 @@ export default function AdminWithdrawalsPage() {
                       >
                         <X className="w-4 h-4" />
                         Từ chối
-                      </button>
+                      </ActionButton>
                     </>
                   )}
                 </div>
               </li>
             ))}
           </ul>
-          <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />
+          <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
         </>
       )}
 
       {rejectFor && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !rejecting && setRejectFor(null)}
-        >
-          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6" onClick={(e) => e.stopPropagation()}>
+        <MarketplaceModal label="Từ chối yêu cầu rút tiền" onClose={() => !rejecting && setRejectFor(null)} className="max-w-[440px]">
+          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6">
             <h3 className="font-display font-bold text-xl text-ink mb-1">Từ chối yêu cầu rút tiền</h3>
             <p className="text-sm text-mute mb-4">
               Số tiền {vnd(rejectFor.amount)} sẽ được hoàn lại vào số dư khả dụng của{' '}
               {rejectFor.requesterRole === 'BRAND' ? 'Brand' : 'KOL'}.
             </p>
-            <textarea
+            <TextAreaField
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={3}
@@ -315,15 +301,15 @@ export default function AdminWithdrawalsPage() {
               className="w-full px-3 py-2.5 rounded-xl border border-hairline bg-surface-soft focus:bg-canvas focus:border-ink focus:outline-none text-sm resize-none mb-4"
             />
             <div className="flex items-center justify-end gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setRejectFor(null)}
                 disabled={rejecting}
                 className="btn-pin-secondary !rounded-full disabled:opacity-50"
               >
                 Huỷ
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={submitReject}
                 disabled={rejecting}
@@ -331,10 +317,10 @@ export default function AdminWithdrawalsPage() {
               >
                 {rejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                 Từ chối
-              </button>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </div>
   );

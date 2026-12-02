@@ -1,6 +1,8 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { Header } from '@/components/header';
+import KolProfileLoading from './loading';
 import { kolApi } from '@/lib/api/kol';
 import { brandApi } from '@/lib/api/brand';
 import { reviewsApi } from '@/lib/api/reviews';
@@ -11,7 +13,6 @@ import {
   CheckCircle2,
   MapPin,
   Heart,
-  Loader2,
   ExternalLink,
 } from 'lucide-react';
 import { useState, use, useEffect, useCallback } from 'react';
@@ -19,7 +20,7 @@ import Link from 'next/link';
 import { BookingFormDialog } from '@/components/booking-form';
 import { PortfolioItemCard } from '@/components/portfolio-item-card';
 import { ReviewListItem } from '@/components/review-list-item';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 
 const PLATFORM_GLYPH: Record<string, string> = {
   TIKTOK: 'TT',
@@ -41,7 +42,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
   const { user, isAuthenticated } = useAuth();
 
   const [kol, setKol] = useState<KolPublicResponse | null>(null);
-  const [reviews, setReviews] = useState<ReviewResponse[]>([]);
+  const [reviews, setReviews] = useState<ReviewResponse[] | 'error' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isOwnerPreview, setIsOwnerPreview] = useState(false);
@@ -49,25 +50,34 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
   const [favoriteLoading, setFavoriteLoading] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
       setIsLoading(true);
       setError('');
+      setReviews(null);
       setIsOwnerPreview(false);
       try {
         const profile = await kolApi.getPublicProfile(slug);
+        if (cancelled) return;
         setKol(profile);
         setIsOwnerPreview(profile.status !== 'APPROVED');
-        if (profile.userId) {
-          const reviewsRes = await reviewsApi.getByUser(profile.userId, 0, 10);
-          setReviews(reviewsRes.content);
-        }
-      } catch {
-        setError('Không tìm thấy KOL này.');
-      } finally {
         setIsLoading(false);
+        if (profile.userId) {
+          try {
+            const result = await reviewsApi.getByUser(profile.userId, 0, 10);
+            if (!cancelled) setReviews(result.content);
+          } catch {
+            if (!cancelled) setReviews('error');
+          }
+        } else setReviews([]);
+      } catch {
+        if (!cancelled) setError('Không tìm thấy KOL này.');
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     }
-    load();
+    void load();
+    return () => { cancelled = true; };
   }, [slug]);
 
   const handleFavorite = useCallback(async () => {
@@ -81,16 +91,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
     finally { setFavoriteLoading(false); }
   }, [isAuthenticated, kol, isFavorite]);
 
-  if (isLoading) {
-    return (
-      <>
-        <Header />
-        <div className="min-h-screen flex items-center justify-center bg-surface-soft">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
-      </>
-    );
-  }
+  if (isLoading) return <KolProfileLoading />;
 
   if (error || !kol) {
     return (
@@ -128,22 +129,23 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Cover/avatar block — large rounded pin */}
             <div className="lg:col-span-5">
-              <div
-                className="relative aspect-[4/5] rounded-[2rem] overflow-hidden bg-secondary-bg"
-                style={kol.coverUrl ? undefined : { background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }}
-              >
-                {kol.coverUrl && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={resolveMediaUrl(kol.coverUrl)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-50" />
-                )}
-                {kol.avatarUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={resolveMediaUrl(kol.avatarUrl)} alt={kol.displayName} className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 grid place-items-center">
-                    <span className="font-display font-extrabold text-on-dark text-[120px]">{kol.displayName[0]}</span>
-                  </div>
-                )}
+              <div className="relative aspect-[4/5] rounded-[2rem] overflow-hidden bg-secondary-bg">
+                <MediaImage
+                  src={kol.coverUrl}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover opacity-50"
+                  fallback={<div className="absolute inset-0" style={{ background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }} />}
+                />
+                <MediaImage
+                  src={kol.avatarUrl}
+                  alt={kol.displayName}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  fallback={(
+                    <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
+                      <span className="font-display font-extrabold text-on-dark text-[120px]">{kol.displayName[0]}</span>
+                    </div>
+                  )}
+                />
                 {kol.status === 'APPROVED' && (
                   <span className="pin-overlay-pill top-4 left-4">
                     <CheckCircle2 className="w-3.5 h-3.5 text-pin-red mr-1.5" />
@@ -151,14 +153,14 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                   </span>
                 )}
                 {isAuthenticated && user?.role === 'BRAND' && (
-                  <button
+                  <ActionButton
                     onClick={handleFavorite}
                     disabled={favoriteLoading}
                     className="absolute top-4 right-4 grid place-items-center w-10 h-10 rounded-full bg-canvas text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
                     aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
                   >
                     <Heart className="w-5 h-5" fill={isFavorite ? 'var(--pin-red)' : 'none'} stroke={isFavorite ? 'var(--pin-red)' : 'currentColor'} />
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             </div>
@@ -287,7 +289,11 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                 <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">
                   Đánh giá <span className="text-mute font-normal text-base">({kol.reviewCount})</span>
                 </h2>
-                {reviews.length > 0 ? (
+                {reviews === null ? (
+                  <p role="status" className="text-mute text-sm">Đang tải đánh giá…</p>
+                ) : reviews === 'error' ? (
+                  <p className="text-mute text-sm">Chưa tải được đánh giá.</p>
+                ) : reviews.length > 0 ? (
                   <ul className="divide-y divide-hairline-soft">
                     {reviews.map((review) => (
                       <ReviewListItem key={review.id} review={review} />

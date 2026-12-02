@@ -1,17 +1,17 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
+import { AfAvatar, AfButton, AfInput } from '@fangxinyan/aster-ui/core';
 import { useRouter } from 'next/navigation';
 import { Bot, Menu, X, Search, LogOut, User, LayoutDashboard, Settings, Megaphone, ClipboardList, ShieldCheck, BarChart2, Wallet, FileText } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationBell } from '@/components/notification-bell';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUserAvatar } from '@/hooks/use-user-avatar';
 
 /**
- * Pinterest primary-nav: red wordmark left, centered pill search bar,
- * right cluster of ghost links + always-red "Đăng ký" CTA.
+ * Shared marketplace navigation: brand mark, pill search, and account actions.
  */
 export function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -47,8 +47,8 @@ export function Header() {
     <>
     <header className="bg-canvas border-b border-hairline sticky top-0 z-50">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 h-16 flex items-center gap-4">
-        {/* Brand wordmark — Pinterest red, the only red on chrome aside from the CTA */}
-        <Link href="/" className="flex items-center gap-2 shrink-0">
+        {/* KOL Hub monogram: white K on the same red as the wordmark. */}
+        <Link href="/" aria-label="KOL Hub" className="flex items-center gap-2 shrink-0">
           <span
             className="grid place-items-center w-8 h-8 rounded-full bg-pin-red text-on-dark font-extrabold text-base"
             aria-hidden
@@ -78,19 +78,17 @@ export function Header() {
 
         {/* Centered pill search bar */}
         <div className="flex-1 max-w-[640px] mx-auto">
-          <div className="relative hidden md:block">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mute pointer-events-none" />
-            <input
-              type="text"
+          <div className="hidden md:block">
+            <AfInput
+              size="lg"
+              className="w-full"
+              icon={<Search className="size-4 text-mute" aria-hidden="true" />}
               placeholder="Tìm kiếm KOL…"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const v = (e.target as HTMLInputElement).value.trim();
-                  router.push(v ? `/discover?q=${encodeURIComponent(v)}` : '/discover');
-                }
-              }}
-              className="pin-search h-12"
               aria-label="Tìm kiếm"
+              onPressEnter={(e) => {
+                const query = e.currentTarget.value.trim();
+                router.push(query ? `/discover?q=${encodeURIComponent(query)}` : '/discover');
+              }}
             />
           </div>
           {/* Mobile: search collapses to a circular icon button.
@@ -133,18 +131,13 @@ export function Header() {
 
               {/* Avatar + menu */}
               <div className="relative" ref={userMenuRef}>
-                <button
+                <ActionButton
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="rounded-full hover:opacity-90 transition-opacity"
                   aria-label="Tài khoản"
                 >
-                  <Avatar className="w-10 h-10">
-                    {avatarSrc && <AvatarImage src={avatarSrc} alt={label || 'Tài khoản'} />}
-                    <AvatarFallback className="bg-ink text-on-dark font-bold text-sm">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
+                  <AfAvatar name={label || 'Tài khoản'} src={avatarSrc || undefined} initials={initials} size={40} color="var(--ink)" />
+                </ActionButton>
                 {userMenuOpen && (
                   <div className="absolute right-0 mt-2 w-60 bg-canvas rounded-[16px] py-2 z-50 border border-hairline shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
                     <div className="px-4 py-3 border-b border-hairline-soft">
@@ -205,9 +198,9 @@ export function Header() {
                           <Settings className="w-4 h-4" /> Tài khoản
                         </Link>
                       )}
-                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold text-left">
+                      <ActionButton onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold text-left">
                         <LogOut className="w-4 h-4" /> Đăng xuất
-                      </button>
+                      </ActionButton>
                     </div>
                   </div>
                 )}
@@ -215,23 +208,25 @@ export function Header() {
             </>
           ) : (
             <>
-              <Link href="/auth/login" className="hidden sm:inline-flex btn-pin-secondary !rounded-full">
-                Đăng nhập
-              </Link>
-              <Link href="/auth/register" className="btn-pin-primary !rounded-full">
-                Đăng ký
-              </Link>
+              <span className="hidden sm:inline-flex">
+                <AfButton asChild size="lg" variant="secondary">
+                  <Link href="/auth/login">Đăng nhập</Link>
+                </AfButton>
+              </span>
+              <AfButton asChild size="lg" variant="accent" className="kol-action">
+                <Link href="/auth/register">Đăng ký</Link>
+              </AfButton>
             </>
           )}
 
           {/* Mobile menu toggle */}
-          <button
+          <ActionButton
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden grid place-items-center w-10 h-10 rounded-full text-ink hover:bg-surface-card transition-colors"
             aria-label="Menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -272,9 +267,9 @@ export function Header() {
                     )}
                   </>
                 )}
-                <button onClick={handleLogout} className="text-left px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card flex items-center gap-2">
+                <ActionButton onClick={handleLogout} className="text-left px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card flex items-center gap-2">
                   <LogOut className="w-4 h-4" /> Đăng xuất
-                </button>
+                </ActionButton>
               </>
             ) : (
               <div className="flex gap-2 mt-2">

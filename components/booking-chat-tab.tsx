@@ -1,7 +1,8 @@
 'use client';
 
+import { ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import { Loader2, MessageSquare, Paperclip, Send, Upload, XCircle } from 'lucide-react';
 import { bookingsApi } from '@/lib/api/bookings';
 import { filesApi } from '@/lib/api/files';
@@ -251,14 +252,14 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
         </p>
         <div className="flex items-center gap-3">
           {hasMore && (
-            <button
+            <ActionButton
               type="button"
               onClick={() => loadMessages(page + 1, true)}
               disabled={loading}
               className="text-xs font-bold text-ink hover:underline disabled:opacity-50"
             >
               Xem tin cũ hơn
-            </button>
+            </ActionButton>
           )}
           <span className="flex items-center gap-1.5 text-xs text-mute select-none">
             <span
@@ -343,7 +344,7 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
         {/* Attachment URL inline input */}
         {showAttachInput && (
           <div className="flex items-center gap-2">
-            <input
+            <TextField
               type="url"
               value={attachmentInput}
               onChange={(e) => {
@@ -358,20 +359,20 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
               autoFocus
               className="pin-input flex-1 text-sm"
             />
-            <button
+            <ActionButton
               type="button"
               onClick={handleAttachConfirm}
               className="text-xs font-bold text-ink px-3 py-2 rounded-lg bg-surface-card hover:bg-secondary-bg transition-colors"
             >
               Xác nhận
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={() => { setShowAttachInput(false); setAttachmentInput(''); setAttachError(''); }}
               className="text-mute hover:text-ink"
             >
               <XCircle className="w-4 h-4" />
-            </button>
+            </ActionButton>
           </div>
         )}
         {attachError && (
@@ -385,18 +386,18 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
               <Paperclip className="w-3 h-3" />
               {attachmentUrl}
             </span>
-            <button
+            <ActionButton
               type="button"
               onClick={() => setAttachmentUrl('')}
               className="text-mute hover:text-ink"
             >
               <XCircle className="w-3.5 h-3.5" />
-            </button>
+            </ActionButton>
           </div>
         )}
 
         <div className="flex items-end gap-2">
-          <textarea
+          <TextAreaField
             ref={textareaRef}
             value={content}
             onChange={(e) => {
@@ -421,7 +422,7 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
             className="hidden"
             onChange={handleAttachmentChange}
           />
-          <button
+          <ActionButton
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
@@ -434,8 +435,8 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
             ) : (
               <Upload className="w-4 h-4" />
             )}
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={() => { setShowAttachInput((v) => !v); setAttachmentInput(''); setAttachError(''); }}
             className={`grid place-items-center w-11 h-11 rounded-full transition-colors ${
@@ -447,8 +448,8 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
             title="Đính kèm URL"
           >
             <Paperclip className="w-4 h-4" />
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="submit"
             disabled={sending || uploading || !content.trim()}
             className="grid place-items-center w-11 h-11 rounded-full bg-ink text-on-dark hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
@@ -459,7 +460,7 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
             ) : (
               <Send className="w-4 h-4" />
             )}
-          </button>
+          </ActionButton>
         </div>
 
         {sendError && (

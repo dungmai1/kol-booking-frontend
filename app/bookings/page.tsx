@@ -1,10 +1,16 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+import { afMessage } from '@fangxinyan/aster-ui/core';
+
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton } from '@/components/aster-controls';
 import { useState, useEffect, useCallback } from 'react';
 import { Header } from '@/components/header';
 import { bookingsApi } from '@/lib/api/bookings';
 import { bookingBrandLabel, bookingKolLabel } from '@/lib/bookings/display';
 import type { BookingResponse, BookingStatus } from '@/lib/api/types';
+import { PaginationBar } from '@/components/pagination-bar';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Calendar,
@@ -13,8 +19,6 @@ import {
   X,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   AlertTriangle,
   FileText,
   ExternalLink,
@@ -80,6 +84,7 @@ function fileNameFromUrl(url: string): string {
 }
 
 export default function BookingsPage() {
+  const { confirm, askReason } = useAsterDialog();
   const { user, isAuthenticated } = useAuth();
   const [bookings, setBookings] = useState<BookingResponse[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
@@ -88,6 +93,7 @@ export default function BookingsPage() {
   const [error, setError] = useState('');
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
   const fetchBookings = useCallback(async (currentPage = 0) => {
@@ -101,6 +107,7 @@ export default function BookingsPage() {
       const res = await fetcher;
       setBookings(res.content);
       setTotalPages(res.totalPages);
+      setTotalElements(res.totalElements);
       setPage(currentPage);
     } catch {
       setError('Không thể tải danh sách đơn đặt. Vui lòng thử lại.');
@@ -116,22 +123,22 @@ export default function BookingsPage() {
   async function handleAccept(id: number) {
     setActionLoading(id);
     try { await bookingsApi.accept(id); await fetchBookings(page); if (selectedBooking?.id === id) setSelectedBooking(null); }
-    catch { alert('Không thể chấp nhận đơn.'); } finally { setActionLoading(null); }
+    catch { afMessage.error('Không thể chấp nhận đơn.'); } finally { setActionLoading(null); }
   }
   async function handleReject(id: number) {
-    const reason = window.prompt('Lý do từ chối (không bắt buộc):');
+    const reason = await askReason('Lý do từ chối (không bắt buộc):');
     if (reason === null) return;
     setActionLoading(id);
     try { await bookingsApi.reject(id, reason || undefined); await fetchBookings(page); if (selectedBooking?.id === id) setSelectedBooking(null); }
-    catch { alert('Không thể từ chối đơn.'); } finally { setActionLoading(null); }
+    catch { afMessage.error('Không thể từ chối đơn.'); } finally { setActionLoading(null); }
   }
   async function handleCancel(id: number) {
-    if (!confirm('Bạn có chắc muốn hủy đơn này?')) return;
-    const reason = window.prompt('Lý do hủy (không bắt buộc):');
+    if (!await confirm('Bạn có chắc muốn hủy đơn này?')) return;
+    const reason = await askReason('Lý do hủy (không bắt buộc):');
     if (reason === null) return;
     setActionLoading(id);
     try { await bookingsApi.cancel(id, reason || undefined); await fetchBookings(page); if (selectedBooking?.id === id) setSelectedBooking(null); }
-    catch { alert('Không thể hủy đơn.'); } finally { setActionLoading(null); }
+    catch { afMessage.error('Không thể hủy đơn.'); } finally { setActionLoading(null); }
   }
 
   if (!isAuthenticated) {
@@ -164,13 +171,13 @@ export default function BookingsPage() {
           {/* Filter chips */}
           <div className="flex gap-2 overflow-x-auto pb-4 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {filterOptions.map((status) => (
-              <button
+              <ActionButton
                 key={status}
                 onClick={() => setFilter(status)}
                 className={`pin-chip shrink-0 ${filter === status ? 'pin-chip-active' : ''}`}
               >
                 {statusLabels[status]}
-              </button>
+              </ActionButton>
             ))}
           </div>
 
@@ -181,7 +188,7 @@ export default function BookingsPage() {
           ) : error ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
               <p className="text-pin-red font-bold mb-4">{error}</p>
-              <button onClick={() => fetchBookings(0)} className="btn-pin-secondary !rounded-full">Thử lại</button>
+              <ActionButton onClick={() => fetchBookings(0)} className="btn-pin-secondary !rounded-full">Thử lại</ActionButton>
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -248,25 +255,25 @@ export default function BookingsPage() {
                       )}
 
                       <div className="flex flex-wrap gap-2 pt-4 border-t border-hairline-soft">
-                        <button onClick={() => setSelectedBooking(booking)} className="btn-pin-secondary !rounded-full !py-2 !px-4 text-xs">
+                        <ActionButton onClick={() => setSelectedBooking(booking)} className="btn-pin-secondary !rounded-full !py-2 !px-4 text-xs">
                           <Eye className="w-3.5 h-3.5" /> Chi tiết
-                        </button>
+                        </ActionButton>
 
                         {user?.role === 'KOL' && booking.status === 'PENDING' && (
                           <>
-                            <button onClick={() => handleAccept(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs">
+                            <ActionButton onClick={() => handleAccept(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs">
                               {actionLoading === booking.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                               Chấp nhận
-                            </button>
-                            <button onClick={() => handleReject(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
+                            </ActionButton>
+                            <ActionButton onClick={() => handleReject(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
                               <X className="w-3.5 h-3.5" /> Từ chối
-                            </button>
+                            </ActionButton>
                           </>
                         )}
                         {user?.role === 'BRAND' && canBrandCancelBooking(booking.status) && (
-                          <button onClick={() => handleCancel(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
+                          <ActionButton onClick={() => handleCancel(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
                             <X className="w-3.5 h-3.5" /> Hủy đơn
-                          </button>
+                          </ActionButton>
                         )}
                         {user?.role === 'BRAND' && booking.status === 'ACCEPTED' && (
                           <Link href={`/bookings/${booking.id}/payment`} className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs">
@@ -274,19 +281,19 @@ export default function BookingsPage() {
                           </Link>
                         )}
                         {user?.role === 'BRAND' && booking.status === 'DELIVERED' && (
-                          <button
+                          <ActionButton
                             onClick={async () => {
-                              if (!confirm('Xác nhận đã nhận kết quả và hoàn thành booking?')) return;
+                              if (!await confirm('Xác nhận đã nhận kết quả và hoàn thành booking?')) return;
                               setActionLoading(booking.id);
                               try { await bookingsApi.approveDelivery(booking.id); await fetchBookings(page); }
-                              catch { alert('Không thể xác nhận.'); }
+                              catch { afMessage.error('Không thể xác nhận.'); }
                               finally { setActionLoading(null); }
                             }}
                             disabled={actionLoading === booking.id}
                             className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> Xác nhận hoàn thành
-                          </button>
+                          </ActionButton>
                         )}
                       </div>
                     </div>
@@ -294,19 +301,13 @@ export default function BookingsPage() {
                 ))}
               </div>
 
-              {totalPages > 1 && (
-                <div className="mt-10 flex items-center justify-center gap-3">
-                  <button onClick={() => fetchBookings(page - 1)} disabled={page === 0}
-                    className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed">
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <span className="text-sm font-bold text-ink">Trang {page + 1} / {totalPages}</span>
-                  <button onClick={() => fetchBookings(page + 1)} disabled={page >= totalPages - 1}
-                    className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed">
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </div>
-              )}
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                total={totalElements}
+                pageSize={10}
+                onPage={fetchBookings}
+              />
             </>
           )}
         </div>
@@ -314,17 +315,16 @@ export default function BookingsPage() {
 
       {/* Modal — Pinterest modal-card pattern */}
       {selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <MarketplaceModal label={selectedBooking.campaignTitle} onClose={() => setSelectedBooking(null)} className="max-w-2xl">
           {/* 50% opacity scrim per DESIGN.md §Elevation */}
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSelectedBooking(null)} />
           <div className="relative bg-canvas rounded-[2rem] p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
-            <button
+            <ActionButton
               onClick={() => setSelectedBooking(null)}
               className="absolute top-5 right-5 grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg"
               aria-label="Đóng"
             >
               <X className="w-5 h-5" />
-            </button>
+            </ActionButton>
             <h2 className="font-display font-bold text-ink text-[22px] tracking-tight pr-12 mb-1">{selectedBooking.campaignTitle}</h2>
             <p className="text-xs text-mute mb-5">#{selectedBooking.id}</p>
 
@@ -389,10 +389,10 @@ export default function BookingsPage() {
 
             <div className="flex gap-3 justify-end pt-4 border-t border-hairline-soft">
               <Link href={`/bookings/${selectedBooking.id}`} className="btn-pin-primary !rounded-full">Xem đầy đủ</Link>
-              <button onClick={() => setSelectedBooking(null)} className="btn-pin-secondary !rounded-full">Đóng</button>
+              <ActionButton onClick={() => setSelectedBooking(null)} className="btn-pin-secondary !rounded-full">Đóng</ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </>
   );

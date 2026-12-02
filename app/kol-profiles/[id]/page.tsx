@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import {
   Star, CheckCircle2, Users, TrendingUp, MapPin, Calendar,
@@ -15,7 +16,7 @@ import type { KolPublicResponse, ReviewResponse } from '@/lib/api/types';
 import { BookingFormDialog } from '@/components/booking-form';
 import { PortfolioItemCard } from '@/components/portfolio-item-card';
 import { ReviewAuthorLink } from '@/components/review-author-link';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 
 const tabLabels: Record<string, string> = {
   overview: 'Tổng quan',
@@ -108,22 +109,25 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
       <Header />
       <div className="min-h-screen bg-gray-50">
         {/* Hero */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 py-12">
+        <div className="bg-surface-dark py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link href="/kol-profiles" className="inline-flex items-center gap-2 text-white hover:text-blue-100 mb-6 transition-colors">
+            <Link href="/kol-profiles" className="inline-flex items-center gap-2 text-white hover:text-brand-red mb-6 transition-colors">
               <ArrowLeft className="w-5 h-5" />
               Quay lại danh sách
             </Link>
 
             <div className="flex flex-col md:flex-row gap-8 items-start">
               <div className="relative">
-                {profile.avatarUrl ? (
-                  <img src={resolveMediaUrl(profile.avatarUrl)} alt={profile.displayName} className="w-40 h-40 rounded-full border-4 border-white object-cover shadow-xl" />
-                ) : (
-                  <div className="w-40 h-40 rounded-full border-4 border-white bg-white/20 flex items-center justify-center text-5xl font-bold text-white">
-                    {profile.displayName[0]}
-                  </div>
-                )}
+                <MediaImage
+                  src={profile.avatarUrl}
+                  alt={profile.displayName}
+                  className="w-40 h-40 rounded-full border-4 border-white object-cover shadow-xl"
+                  fallback={(
+                    <div aria-hidden="true" className="w-40 h-40 rounded-full border-4 border-white bg-white/20 flex items-center justify-center text-5xl font-bold text-white">
+                      {profile.displayName[0]}
+                    </div>
+                  )}
+                />
                 {profile.status === 'APPROVED' && (
                   <div className="absolute bottom-0 right-0 bg-blue-500 text-white rounded-full p-3 border-4 border-white">
                     <CheckCircle2 className="w-8 h-8" />
@@ -136,26 +140,26 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                   <div>
                     <h1 className="text-4xl font-bold mb-1">{profile.displayName}</h1>
                     {(profile.city || profile.country) && (
-                      <p className="text-blue-100 flex items-center gap-1">
+                      <p className="text-on-dark/85 flex items-center gap-1">
                         <MapPin className="w-4 h-4" />
                         {[profile.city, profile.country].filter(Boolean).join(', ')}
                       </p>
                     )}
                   </div>
                   {isAuthenticated && user?.role === 'BRAND' && (
-                    <button
+                    <ActionButton
                       onClick={handleFavorite}
                       disabled={favoriteLoading}
                       className="p-3 hover:bg-white/20 rounded-full transition-colors disabled:opacity-50"
                     >
                       <Heart className={`w-8 h-8 ${isFavorite ? 'fill-red-400 text-red-400' : ''}`} />
-                    </button>
+                    </ActionButton>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
-                    <p className="text-blue-100 text-sm mb-1">Người theo dõi</p>
+                    <p className="text-on-dark/85 text-sm mb-1">Người theo dõi</p>
                     <p className="text-2xl font-bold">
                       {maxFollower >= 1_000_000
                         ? `${(maxFollower / 1_000_000).toFixed(1)}M`
@@ -163,16 +167,16 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                     </p>
                   </div>
                   <div>
-                    <p className="text-blue-100 text-sm mb-1">Đánh giá</p>
+                    <p className="text-on-dark/85 text-sm mb-1">Đánh giá</p>
                     <p className="text-2xl font-bold">{profile.avgRating > 0 ? profile.avgRating.toFixed(1) : 'Mới'}</p>
                   </div>
                   <div>
-                    <p className="text-blue-100 text-sm mb-1">Nhận xét</p>
+                    <p className="text-on-dark/85 text-sm mb-1">Nhận xét</p>
                     <p className="text-2xl font-bold">{profile.reviewCount}</p>
                   </div>
                   {minPrice !== undefined && (
                     <div>
-                      <p className="text-blue-100 text-sm mb-1">Giá từ</p>
+                      <p className="text-on-dark/85 text-sm mb-1">Giá từ</p>
                       <p className="text-lg font-bold">{vnd.format(minPrice)}</p>
                     </div>
                   )}
@@ -197,7 +201,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
               <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <div className="flex border-b border-gray-200">
                   {(['overview', 'reviews', 'portfolio'] as const).map(tab => (
-                    <button
+                    <ActionButton
                       key={tab}
                       onClick={() => setActiveTab(tab)}
                       className={`flex-1 px-6 py-4 font-semibold text-center transition-colors ${
@@ -205,7 +209,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                       }`}
                     >
                       {tabLabels[tab]}
-                    </button>
+                    </ActionButton>
                   ))}
                 </div>
 
@@ -342,10 +346,10 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                     triggerLabel="Đặt ngay"
                   />
                 )}
-                <button className="w-full border-2 border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+                <ActionButton className="w-full border-2 border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
                   <MessageSquare className="w-5 h-5" />
                   Gửi tin nhắn
-                </button>
+                </ActionButton>
               </div>
             </div>
           </div>

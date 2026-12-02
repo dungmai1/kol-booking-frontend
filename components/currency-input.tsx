@@ -7,10 +7,10 @@ import {
   validatePriceDigits,
   type ValidatePriceOptions,
 } from '@/lib/currency-input';
-import { cn } from '@/lib/utils';
+import { TextField } from '@/components/aster-controls';
 
 type CurrencyInputProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  React.ComponentProps<typeof TextField>,
   'value' | 'onChange' | 'type' | 'inputMode'
 > & {
   /** Digit-only value, e.g. "1000000". */
@@ -31,7 +31,7 @@ export function CurrencyInput({
   ...props
 }: CurrencyInputProps) {
   return (
-    <input
+    <TextField
       type="text"
       inputMode="numeric"
       value={formatPriceDigits(value)}
@@ -41,7 +41,7 @@ export function CurrencyInput({
         onBlur?.(e);
       }}
       placeholder={placeholder}
-      className={cn(className)}
+      className={className}
       {...props}
     />
   );

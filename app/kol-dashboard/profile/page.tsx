@@ -1,10 +1,12 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
+import { FilePickButton, ActionButton } from '@/components/aster-controls';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
-  Plus, Trash2, CalendarIcon, Save, Send, AlertCircle, CheckCircle2,
+  Plus, Trash2, Save, Send, AlertCircle, CheckCircle2,
   Loader2, Image as ImageIcon, Video, ExternalLink, Upload,
 } from 'lucide-react';
 
@@ -39,9 +41,7 @@ import {
   profileStatusDisplayLabel,
 } from '@/lib/profile-status';
 
-import {
-  Tabs, TabsList, TabsTrigger, TabsContent,
-} from '@/components/ui/tabs';
+import { AfDatePicker, AfSelect, AfTabs } from '@fangxinyan/aster-ui/core';
 import {
   Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter,
 } from '@/components/ui/card';
@@ -56,14 +56,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-} from '@/components/ui/select';
-import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
   DialogFooter, DialogTrigger,
 } from '@/components/ui/dialog';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   maxAllowedDateOfBirth,
@@ -496,16 +491,9 @@ export default function KolProfileEditPage() {
         </div>
 
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <Tabs defaultValue="basic" className="w-full">
-            <TabsList className="grid grid-cols-4 w-full md:w-auto">
-              <TabsTrigger value="basic">Thông tin cơ bản</TabsTrigger>
-              <TabsTrigger value="channels">Kênh ({profile.channels.length})</TabsTrigger>
-              <TabsTrigger value="packages">Gói giá ({profile.pricingPackages.length})</TabsTrigger>
-              <TabsTrigger value="portfolio">Portfolio ({profile.portfolio.length})</TabsTrigger>
-            </TabsList>
-
-            {/* ─── Tab 1: Basic info ─── */}
-            <TabsContent value="basic" className="mt-6">
+          <AfTabs defaultActiveKey="basic" className="w-full" variant="line" items={[
+            { key: 'basic', label: 'Thông tin cơ bản', content: (
+            <div className="mt-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Thông tin hiển thị</CardTitle>
@@ -525,16 +513,18 @@ export default function KolProfileEditPage() {
                         )}
                       </div>
                       <div className="flex flex-col gap-2">
-                        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold">
-                          {avatarUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                          Tải ảnh lên
-                          <input type="file" accept={ACCEPTED_IMAGE_ACCEPT} className="hidden"
-                            onChange={(e) => {
+                        <FilePickButton
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold"
+                          accept={ACCEPTED_IMAGE_ACCEPT} onFileChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) void uploadImage(file, 'avatar');
                               e.target.value = '';
-                            }} />
-                        </label>
+                            }}
+                          disabled={avatarUploading}
+                        >
+                          {avatarUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          Tải ảnh lên
+                        </FilePickButton>
                         <Input
                           placeholder="hoặc dán URL ảnh"
                           maxLength={500}
@@ -558,16 +548,18 @@ export default function KolProfileEditPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold whitespace-nowrap">
-                          {coverUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                          Tải ảnh lên
-                          <input type="file" accept={ACCEPTED_IMAGE_ACCEPT} className="hidden"
-                            onChange={(e) => {
+                        <FilePickButton
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold whitespace-nowrap"
+                          accept={ACCEPTED_IMAGE_ACCEPT} onFileChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) void uploadImage(file, 'cover');
                               e.target.value = '';
-                            }} />
-                        </label>
+                            }}
+                          disabled={coverUploading}
+                        >
+                          {coverUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          Tải ảnh lên
+                        </FilePickButton>
                         <Input
                           placeholder="hoặc dán URL ảnh"
                           maxLength={500}
@@ -626,50 +618,33 @@ export default function KolProfileEditPage() {
 
                   <div>
                     <Label className="mb-2 block">Giới tính</Label>
-                    <Select
+                    <AfSelect
+                      aria-label="Giới tính"
+                      size="lg"
+                      className="w-full"
+                      placeholder="Chọn giới tính"
                       value={form.gender ?? ''}
                       onValueChange={(v) => setField('gender', v as Gender)}
-                    >
-                      <SelectTrigger><SelectValue placeholder="Chọn giới tính" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="MALE">{genderLabel.MALE}</SelectItem>
-                        <SelectItem value="FEMALE">{genderLabel.FEMALE}</SelectItem>
-                        <SelectItem value="OTHER">{genderLabel.OTHER}</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      options={Object.entries(genderLabel).map(([value, label]) => ({ value, label }))}
+                    />
                   </div>
 
                   <div>
                     <Label className="mb-2 block">Ngày sinh</Label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-start text-left font-normal"
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {dob ? dob.toLocaleDateString('vi-VN') : <span className="text-mute">Chọn ngày</span>}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={dob}
-                          onSelect={(date) => {
-                            setDob(date);
-                            setDobError(validateDateOfBirth(date));
-                          }}
-                          captionLayout="dropdown"
-                          fromYear={1950}
-                          toYear={new Date().getFullYear() - MIN_KOL_AGE_YEARS}
-                          disabled={(date) =>
-                            date > maxAllowedDateOfBirth() ||
-                            date < new Date(new Date().getFullYear() - 100, 0, 1)
-                          }
-                        />
-                      </PopoverContent>
-                    </Popover>
+                    <AfDatePicker
+                      aria-label="Ngày sinh"
+                      className="w-full"
+                      placeholder="Chọn ngày"
+                      value={dob ?? null}
+                      min={new Date(Math.max(1950, new Date().getFullYear() - 100), 0, 1)}
+                      max={maxAllowedDateOfBirth()}
+                      showYearNav
+                      formatDisplay={(date) => date.toLocaleDateString('vi-VN')}
+                      onChange={(date) => {
+                        setDob(date ?? undefined);
+                        setDobError(validateDateOfBirth(date ?? undefined));
+                      }}
+                    />
                     <p className="text-xs text-mute mt-1.5">Từ {MIN_KOL_AGE_YEARS} tuổi trở lên (tuỳ chọn).</p>
                     {dobError && <p className="text-xs text-red-600 mt-1">{dobError}</p>}
                   </div>
@@ -704,7 +679,7 @@ export default function KolProfileEditPage() {
                         {flatCategories.map(c => {
                           const checked = selectedCategoryIds.includes(c.id);
                           return (
-                            <button
+                            <ActionButton
                               key={c.id}
                               type="button"
                               onClick={() => toggleCategory(c.id)}
@@ -716,7 +691,7 @@ export default function KolProfileEditPage() {
                             >
                               <Checkbox checked={checked} className="pointer-events-none" />
                               {c.name}
-                            </button>
+                            </ActionButton>
                           );
                         })}
                       </div>
@@ -725,10 +700,10 @@ export default function KolProfileEditPage() {
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
-
-            {/* ─── Tab 2: Channels ─── */}
-            <TabsContent value="channels" className="mt-6">
+            </div>
+            ) },
+            { key: 'channels', label: 'Kênh (' + profile.channels.length + ')', content: (
+            <div className="mt-6">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <div>
@@ -749,33 +724,33 @@ export default function KolProfileEditPage() {
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-hairline text-left text-mute">
-                            <th className="py-3 pr-4 font-semibold">Nền tảng</th>
-                            <th className="py-3 pr-4 font-semibold">Tên đăng nhập</th>
-                            <th className="py-3 pr-4 font-semibold">Người theo dõi</th>
-                            <th className="py-3 pr-4 font-semibold">Tương tác</th>
-                            <th className="py-3 pr-4 font-semibold">URL</th>
-                            <th className="py-3 pr-4 font-semibold w-12"></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {profile.channels.map(c => (
-                            <tr key={c.id} className="border-b border-hairline-soft last:border-0">
-                              <td className="py-3 pr-4">
+                      <MarketplaceTable
+                        label="Kênh mạng xã hội"
+                        headers={[
+                          { title: "Nền tảng" },
+                          { title: "Tên đăng nhập" },
+                          { title: "Người theo dõi" },
+                          { title: "Tương tác" },
+                          { title: "URL" },
+                          { title: 'Hành động' },
+                        ]}
+                        rows={profile.channels.map((c) => {
+                          return {
+                            id: c.id,
+                            cells: [
+                              <>
                                 <Badge variant="secondary">{platformLabel[c.platform]}</Badge>
-                              </td>
-                              <td className="py-3 pr-4 font-medium">{c.username}</td>
-                              <td className="py-3 pr-4">{c.followerCount.toLocaleString('vi-VN')}</td>
-                              <td className="py-3 pr-4">{c.engagementRate.toFixed(2)}%</td>
-                              <td className="py-3 pr-4">
+                              </>,
+                              <div className="font-medium">{c.username}</div>,
+                              <>{c.followerCount.toLocaleString('vi-VN')}</>,
+                              <>{c.engagementRate.toFixed(2)}%</>,
+                              <>
                                 <a href={c.url} target="_blank" rel="noreferrer"
                                    className="inline-flex items-center gap-1 text-pin-red hover:underline">
                                   Mở <ExternalLink className="w-3 h-3" />
                                 </a>
-                              </td>
-                              <td className="py-3 pr-4">
+                              </>,
+                              <>
                                 <Button
                                   variant="ghost"
                                   size="icon"
@@ -784,19 +759,19 @@ export default function KolProfileEditPage() {
                                 >
                                   <Trash2 className="w-4 h-4 text-red-600" />
                                 </Button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                              </>,
+                            ],
+                          };
+                        })}
+                      />
                     </div>
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
-
-            {/* ─── Tab 3: Packages ─── */}
-            <TabsContent value="packages" className="mt-6">
+            </div>
+            ) },
+            { key: 'packages', label: 'Gói giá (' + profile.pricingPackages.length + ')', content: (
+            <div className="mt-6">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <div>
@@ -847,10 +822,10 @@ export default function KolProfileEditPage() {
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
-
-            {/* ─── Tab 4: Portfolio ─── */}
-            <TabsContent value="portfolio" className="mt-6">
+            </div>
+            ) },
+            { key: 'portfolio', label: 'Portfolio (' + profile.portfolio.length + ')', content: (
+            <div className="mt-6">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <div>
@@ -894,8 +869,9 @@ export default function KolProfileEditPage() {
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
-          </Tabs>
+            </div>
+            ) },
+          ]} />
         </div>
       </main>
 
@@ -980,14 +956,9 @@ function ChannelDialog({ onSubmit }: { onSubmit: (data: CreateChannelRequest) =>
       <form onSubmit={submit} className="space-y-4">
         <div>
           <Label className="mb-2 block">Nền tảng</Label>
-          <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {(Object.keys(platformLabel) as Platform[]).map(k => (
-                <SelectItem key={k} value={k}>{platformLabel[k]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <AfSelect aria-label="Nền tảng" size="lg" className="w-full" value={platform}
+            options={Object.entries(platformLabel).map(([value, label]) => ({ value, label }))}
+            onValueChange={(v) => setPlatform(v as Platform)} />
         </div>
         <div>
           <Label htmlFor="ch-url" className="mb-2 block">URL kênh</Label>
@@ -1065,25 +1036,15 @@ function PackageDialog({ onSubmit }: { onSubmit: (data: CreatePackageRequest) =>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label className="mb-2 block">Loại</Label>
-            <Select value={type} onValueChange={(v) => setType(v as PricingPackageType)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {(Object.keys(packageTypeLabel) as PricingPackageType[]).map(k => (
-                  <SelectItem key={k} value={k}>{packageTypeLabel[k]}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <AfSelect aria-label="Loại dịch vụ" size="lg" className="w-full" value={type}
+              options={Object.entries(packageTypeLabel).map(([value, label]) => ({ value, label }))}
+              onValueChange={(v) => setType(v as PricingPackageType)} />
           </div>
           <div>
             <Label className="mb-2 block">Nền tảng</Label>
-            <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {(Object.keys(platformLabel) as Platform[]).map(k => (
-                  <SelectItem key={k} value={k}>{platformLabel[k]}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <AfSelect aria-label="Nền tảng" size="lg" className="w-full" value={platform}
+              options={Object.entries(platformLabel).map(([value, label]) => ({ value, label }))}
+              onValueChange={(v) => setPlatform(v as Platform)} />
           </div>
         </div>
         <div>
@@ -1179,32 +1140,27 @@ function PortfolioDialog({ onSubmit }: { onSubmit: (data: CreatePortfolioItemReq
         </div>
         <div>
           <Label className="mb-2 block">Loại media</Label>
-          <Select value={mediaType} onValueChange={(v) => setMediaType(v as MediaType)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="IMAGE">Ảnh</SelectItem>
-              <SelectItem value="VIDEO">Video</SelectItem>
-            </SelectContent>
-          </Select>
+          <AfSelect aria-label="Loại nội dung" size="lg" className="w-full" value={mediaType}
+            options={[{ value: 'IMAGE', label: 'Ảnh' }, { value: 'VIDEO', label: 'Video' }]}
+            onValueChange={(v) => setMediaType(v as MediaType)} />
         </div>
         <div>
           <Label htmlFor="po-url" className="mb-2 block">Liên kết media</Label>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input id="po-url" className="min-w-0" value={mediaUrl} maxLength={500} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/… hoặc link ảnh/mp4" />
-            <label className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-surface-card cursor-pointer sm:w-auto">
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-              Tải lên
-              <input
-                type="file"
-                accept={mediaType === 'VIDEO' ? ACCEPTED_VIDEO_ACCEPT : ACCEPTED_IMAGE_ACCEPT}
-                className="hidden"
-                onChange={(e) => {
+            <FilePickButton
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-surface-card cursor-pointer sm:w-auto"
+              accept={mediaType === 'VIDEO' ? ACCEPTED_VIDEO_ACCEPT : ACCEPTED_IMAGE_ACCEPT}
+                onFileChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) void handleUpload(file);
                   e.target.value = '';
                 }}
-              />
-            </label>
+              disabled={uploading}
+            >
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              Tải lên
+            </FilePickButton>
           </div>
           {mediaUrl && (
             <div className="mt-3 overflow-hidden rounded-md border border-hairline bg-surface-card">

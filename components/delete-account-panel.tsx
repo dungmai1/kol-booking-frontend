@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import { useAuth } from '@/contexts/AuthContext';
 import { usersApi } from '@/lib/api/users';
 import { ApiError } from '@/lib/api/client';

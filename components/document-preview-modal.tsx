@@ -1,5 +1,7 @@
 'use client';
 
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton } from '@/components/aster-controls';
 import { X, ExternalLink, FileText, Download } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api/client';
 
@@ -37,15 +39,9 @@ export function DocumentPreviewModal({
   const officeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(resolved)}`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm px-4 py-6"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-    >
+    <MarketplaceModal label={title || 'Tài liệu'} onClose={onClose} className="max-w-[960px]">
       <div
         className="bg-canvas rounded-2xl shadow-xl w-full max-w-[960px] h-[88vh] flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-hairline">
@@ -65,14 +61,14 @@ export function DocumentPreviewModal({
               <ExternalLink className="w-3.5 h-3.5" />
               Mở tab mới
             </a>
-            <button
+            <ActionButton
               type="button"
               onClick={onClose}
               className="grid place-items-center w-8 h-8 rounded-full text-mute hover:text-ink hover:bg-surface-card transition-colors"
               aria-label="Đóng"
             >
               <X className="w-5 h-5" />
-            </button>
+            </ActionButton>
           </div>
         </div>
 
@@ -124,6 +120,6 @@ export function DocumentPreviewModal({
           </p>
         )}
       </div>
-    </div>
+    </MarketplaceModal>
   );
 }

@@ -72,13 +72,16 @@ export const kolApi = {
 
   // ─── Search & Discovery ──────────────────────────────────────────────────────
 
-  search(params: KolSearchParams = {}): Promise<PageResponse<KolSummaryResponse>> {
+  search(
+    params: KolSearchParams = {},
+    signal?: AbortSignal,
+  ): Promise<PageResponse<KolSummaryResponse>> {
     const normalized: KolSearchParams = {
       ...params,
       ...(params.platforms && { platforms: params.platforms.map(normalizePlatform) }),
     };
     const query = api.buildQuery(normalized as Record<string, unknown>);
-    return api.get(`/kols/search${query}`);
+    return api.get(`/kols/search${query}`, { signal });
   },
 
   getFeatured(limit = 10): Promise<KolSummaryResponse[]> {

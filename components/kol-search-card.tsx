@@ -1,6 +1,8 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
+import { rememberKolCard } from '@/lib/kol-navigation-preview';
 import { useState } from 'react';
 import { Heart, Star } from 'lucide-react';
 import type { KolSummaryResponse, Platform } from '@/lib/api/types';
@@ -68,7 +70,7 @@ export function KolSearchCard({
   return (
     <Link
       href={`/kol/${kol.slug}`}
-      prefetch={false}
+      onNavigate={() => rememberKolCard(kol)}
       className="pin-card group flex flex-col h-full"
       aria-label={kol.displayName}
     >
@@ -96,7 +98,7 @@ export function KolSearchCard({
 
         {/* Favorite heart — top-right, BRAND only */}
         {canFavorite && (
-          <button
+          <ActionButton
             type="button"
             onClick={toggleFavorite}
             aria-pressed={isFavorite}
@@ -108,7 +110,7 @@ export function KolSearchCard({
                 isFavorite ? 'fill-pin-red text-pin-red' : 'text-ink'
               }`}
             />
-          </button>
+          </ActionButton>
         )}
 
         {/* Platform badges — bottom-right */}

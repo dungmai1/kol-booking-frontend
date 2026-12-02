@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -101,14 +102,14 @@ export default function MediaKitPage() {
             <ArrowLeft className="w-4 h-4" />
             Quay lại hồ sơ
           </Link>
-          <button
+          <ActionButton
             type="button"
             onClick={() => window.print()}
             className="inline-flex items-center gap-2 btn-pin-primary"
           >
             <Download className="w-4 h-4" />
             Tải PDF
-          </button>
+          </ActionButton>
         </div>
       </div>
 

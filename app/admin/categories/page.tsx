@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ChevronRight,
@@ -13,7 +14,7 @@ import {
   RefreshCw,
   Inbox,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 
 import {
   Dialog,
@@ -237,7 +238,7 @@ export default function AdminCategoriesPage() {
           )}
         </h2>
         <div className="flex items-center gap-2">
-          <button
+          <ActionButton
             type="button"
             onClick={fetchTree}
             disabled={isLoading}
@@ -245,15 +246,15 @@ export default function AdminCategoriesPage() {
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             Làm mới
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={openCreateRoot}
             className="inline-flex items-center gap-2 bg-pin-red text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <Plus className="w-4 h-4" />
             Thêm danh mục gốc
-          </button>
+          </ActionButton>
         </div>
       </div>
 
@@ -263,13 +264,13 @@ export default function AdminCategoriesPage() {
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-          <button
+          <ActionButton
             type="button"
             onClick={fetchTree}
             className="inline-flex items-center gap-2 bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold hover:bg-secondary-bg transition-colors"
           >
             Thử lại
-          </button>
+          </ActionButton>
         </div>
       ) : tree.length === 0 ? (
         <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -278,14 +279,14 @@ export default function AdminCategoriesPage() {
           <p className="text-mute text-sm mb-4">
             Bắt đầu bằng cách tạo danh mục gốc đầu tiên.
           </p>
-          <button
+          <ActionButton
             type="button"
             onClick={openCreateRoot}
             className="inline-flex items-center gap-2 bg-pin-red text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <Plus className="w-4 h-4" />
             Thêm danh mục gốc
-          </button>
+          </ActionButton>
         </div>
       ) : (
         <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
@@ -327,7 +328,7 @@ export default function AdminCategoriesPage() {
               <label htmlFor="cat-name" className="block text-sm font-bold text-ink">
                 Tên danh mục <span className="text-pin-red">*</span>
               </label>
-              <input
+              <TextField
                 id="cat-name"
                 type="text"
                 value={formName}
@@ -350,7 +351,7 @@ export default function AdminCategoriesPage() {
               <label htmlFor="cat-slug" className="block text-sm font-bold text-ink">
                 Slug <span className="text-pin-red">*</span>
               </label>
-              <input
+              <TextField
                 id="cat-slug"
                 type="text"
                 value={formSlug}
@@ -377,15 +378,15 @@ export default function AdminCategoriesPage() {
           </div>
 
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={closeDialog}
               disabled={isSubmitting}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={submitForm}
               disabled={isSubmitting}
@@ -393,7 +394,7 @@ export default function AdminCategoriesPage() {
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {stableDialogKind === 'edit' ? 'Lưu thay đổi' : 'Tạo danh mục'}
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -425,15 +426,15 @@ export default function AdminCategoriesPage() {
           </DialogHeader>
 
           <DialogFooter>
-            <button
+            <ActionButton
               type="button"
               onClick={closeDelete}
               disabled={isDeleting}
               className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
             >
               Hủy
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
               type="button"
               onClick={confirmDelete}
               disabled={isDeleting}
@@ -441,7 +442,7 @@ export default function AdminCategoriesPage() {
             >
               {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
               Xác nhận xóa
-            </button>
+            </ActionButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -474,7 +475,7 @@ function CategoryNode({
         style={{ paddingLeft: `${16 + depth * 24}px` }}
       >
         {hasChildren ? (
-          <button
+          <ActionButton
             type="button"
             onClick={() => onToggle(node.id)}
             className="grid place-items-center w-6 h-6 rounded text-ink hover:bg-secondary-bg cursor-pointer"
@@ -486,7 +487,7 @@ function CategoryNode({
             ) : (
               <ChevronRight className="w-4 h-4" />
             )}
-          </button>
+          </ActionButton>
         ) : (
           <span className="w-6 h-6 shrink-0" aria-hidden />
         )}
@@ -501,7 +502,7 @@ function CategoryNode({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
+          <ActionButton
             type="button"
             onClick={() => onEdit(node)}
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-surface-card text-ink hover:bg-secondary-bg transition-colors"
@@ -509,8 +510,8 @@ function CategoryNode({
           >
             <Pencil className="w-3.5 h-3.5" />
             Sửa
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={() => onDelete(node)}
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 transition-opacity"
@@ -518,7 +519,7 @@ function CategoryNode({
           >
             <Trash2 className="w-3.5 h-3.5" />
             Xóa
-          </button>
+          </ActionButton>
         </div>
       </div>
 

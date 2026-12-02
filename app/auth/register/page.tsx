@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton, TextField } from '@/components/aster-controls';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -166,7 +167,7 @@ export default function RegisterPage() {
             {/* Email */}
             <div>
               <label className="block text-sm font-bold text-ink mb-2">Email</label>
-              <input
+              <TextField
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
@@ -181,7 +182,7 @@ export default function RegisterPage() {
             <div>
               <label className="block text-sm font-bold text-ink mb-2">Mật khẩu</label>
               <div className="relative">
-                <input
+                <TextField
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => {
@@ -199,14 +200,14 @@ export default function RegisterPage() {
                   placeholder="Tối thiểu 8 ký tự"
                   className={`pin-input pr-12${passwordError ? ' border-red-500' : ''}`}
                 />
-                <button
+                <ActionButton
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 grid place-items-center w-9 h-9 rounded-full text-mute hover:text-ink hover:bg-surface-card transition-colors"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
+                </ActionButton>
               </div>
 
               {/* Password strength bar */}
@@ -237,7 +238,7 @@ export default function RegisterPage() {
             {/* Confirm password */}
             <div>
               <label className="block text-sm font-bold text-ink mb-2">Xác nhận mật khẩu</label>
-              <input
+              <TextField
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => { setConfirmPassword(e.target.value); if (confirmPasswordError) setConfirmPasswordError(''); }}
@@ -258,19 +259,20 @@ export default function RegisterPage() {
                     setAgreedTerms(checked === true);
                     if (checked === true) setTermsError('');
                   }}
-                  aria-invalid={!!termsError}
+                  invalid={!!termsError}
+                  aria-label="Tôi đã đọc và chấp nhận điều kiện của nền tảng"
                   className="mt-0.5"
                 />
-                <label htmlFor="agree-terms" className="text-sm text-body leading-relaxed cursor-pointer">
-                  Tôi đã đọc và chấp nhận mọi{' '}
+                <div className="text-sm text-body leading-relaxed">
+                  <label htmlFor="agree-terms" className="cursor-pointer">Tôi đã đọc và chấp nhận mọi</label>{' '}
                   <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
                     <DialogTrigger asChild>
-                      <button
+                      <ActionButton
                         type="button"
                         className="text-pin-red font-semibold underline-offset-2 hover:underline"
                       >
                         điều kiện của nền tảng
-                      </button>
+                      </ActionButton>
                     </DialogTrigger>
                     <DialogContent className="max-w-[640px] max-h-[85vh] overflow-hidden flex flex-col">
                       <DialogHeader>
@@ -282,7 +284,7 @@ export default function RegisterPage() {
                       <div className="overflow-y-auto pr-1 -mr-1 py-2">
                         <TermsContent />
                       </div>
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => {
                           setAgreedTerms(true);
@@ -292,18 +294,18 @@ export default function RegisterPage() {
                         className="btn-pin-primary w-full !py-3 !rounded-full text-base"
                       >
                         Tôi đã đọc và đồng ý
-                      </button>
+                      </ActionButton>
                     </DialogContent>
                   </Dialog>.
-                </label>
+                </div>
               </div>
               {termsError && <p className="text-xs text-red-600 mt-2">{termsError}</p>}
             </div>
 
-            <button type="submit" disabled={isLoading} className="btn-pin-primary w-full !py-3 !rounded-full text-base">
+            <ActionButton type="submit" disabled={isLoading} className="btn-pin-primary w-full !py-3 !rounded-full text-base">
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               {isLoading ? 'Đang tạo tài khoản…' : 'Tiếp tục'}
-            </button>
+            </ActionButton>
           </form>
 
           <div className="mt-6 pt-6 border-t border-hairline-soft text-center">
@@ -332,7 +334,7 @@ function RoleCard({
   desc: string;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       onClick={onClick}
       className={`flex flex-col items-start gap-2 p-4 rounded-md transition-colors text-left ${
@@ -347,6 +349,6 @@ function RoleCard({
       </span>
       <span className="font-bold text-sm">{title}</span>
       <span className={`text-xs ${active ? 'text-stone' : 'text-mute'}`}>{desc}</span>
-    </button>
+    </ActionButton>
   );
 }

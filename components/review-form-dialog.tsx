@@ -1,8 +1,9 @@
 'use client';
 
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import { Star, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { afMessage as toast } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -114,7 +115,7 @@ export function ReviewFormDialog({
               {[1, 2, 3, 4, 5].map((n) => {
                 const active = n <= displayed;
                 return (
-                  <button
+                  <ActionButton
                     key={n}
                     type="button"
                     onClick={() => setRating(n)}
@@ -129,7 +130,7 @@ export function ReviewFormDialog({
                         active ? 'fill-ink text-ink' : 'text-stone'
                       }`}
                     />
-                  </button>
+                  </ActionButton>
                 );
               })}
               <span className="ml-3 text-sm font-bold text-mute">
@@ -145,7 +146,7 @@ export function ReviewFormDialog({
             >
               Nhận xét
             </label>
-            <textarea
+            <TextAreaField
               id="review-comment"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
@@ -179,15 +180,15 @@ export function ReviewFormDialog({
         </div>
 
         <DialogFooter>
-          <button
+          <ActionButton
             type="button"
             onClick={() => setOpen(false)}
             disabled={submitting}
             className="rounded-full px-4 py-2 text-sm font-bold bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-50 transition-colors"
           >
             Hủy
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={handleSubmit}
             disabled={invalid || submitting}
@@ -199,7 +200,7 @@ export function ReviewFormDialog({
               : existingReview
                 ? 'Cập nhật đánh giá'
                 : 'Gửi đánh giá'}
-          </button>
+          </ActionButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

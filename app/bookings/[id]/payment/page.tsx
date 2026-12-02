@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -264,14 +265,14 @@ export default function BookingPaymentPage({
                   </div>
                 )}
 
-                <button
+                <ActionButton
                   type="button"
                   onClick={runCheckout}
                   className="btn-pin-primary w-full mt-5"
                 >
                   <CreditCard className="w-4 h-4" />
                   {phase === 'error' ? 'Thử lại' : `Thanh toán ${vnd.format(booking.budget)} qua VNPay`}
-                </button>
+                </ActionButton>
 
                 <p className="mt-3 text-xs text-mute flex items-center gap-1.5 justify-center">
                   <ShieldCheck className="w-3.5 h-3.5" />

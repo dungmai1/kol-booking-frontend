@@ -1,12 +1,13 @@
 'use client';
 
+import { AfButton } from '@fangxinyan/aster-ui/core';
 import { Header } from '@/components/header';
 import { IntroFaq } from '@/components/home/intro-faq';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 /**
- * Home — adapted from the Pinterest marketing chrome documented in DESIGN.md.
+ * KOL Hub home: strong editorial photography and an Airbnb-inspired palette.
  *
  * Layout rhythm (top → bottom):
  *   1. Hero with display-xl headline + brand-red CTA + pin-board preview
@@ -15,8 +16,7 @@ import Link from 'next/link';
  *   4. Dark hero-cta-strip on `surface-dark`
  *   5. 4-column footer with hairline top rule
  *
- * Section gap is `spacing.section` (64px). Pinterest Red is reserved
- * exclusively for the primary CTA and the brand wordmark.
+ * Major sections use a 64px rhythm; rose is reserved for emphasis.
  */
 export default function HomePage() {
   return (
@@ -43,10 +43,9 @@ export default function HomePage() {
                   Mạng lưới hơn 500 nhà sáng tạo nội dung đã xác minh trên TikTok, Instagram, YouTube và Facebook — tất cả trong một bảng tin.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link href="/discover" className="btn-pin-primary !rounded-full !px-6 !py-3 text-sm">
-                    Bắt đầu khám phá
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <AfButton asChild size="lg" variant="accent" className="kol-action" trailingIcon={<ArrowRight className="size-4" aria-hidden="true" />}>
+                    <Link href="/discover">Bắt đầu khám phá</Link>
+                  </AfButton>
                 </div>
               </div>
 
@@ -134,16 +133,15 @@ export default function HomePage() {
               </p>
             </div>
             <div className="md:col-span-4 flex md:justify-end">
-              <Link href="/auth/register" className="btn-pin-primary !rounded-full !px-6 !py-3 text-sm">
-                Tạo tài khoản miễn phí
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <AfButton asChild size="lg" variant="accent" className="kol-action" trailingIcon={<ArrowRight className="size-4" aria-hidden="true" />}>
+                <Link href="/auth/register">Tạo tài khoản miễn phí</Link>
+              </AfButton>
             </div>
           </div>
         </section>
 
         {/* ================================ FOOTER ================================ */}
-        <PinterestFooter />
+        <HomeFooter />
       </main>
     </>
   );
@@ -152,9 +150,7 @@ export default function HomePage() {
 /* ─────────────────────────── Hero pin-board preview ─────────────────────────── */
 function PinBoardPreview() {
   // Six pin-card-large tiles arranged into a balanced 3-column staggered layout.
-  // Editorial Unsplash photography in Pinterest's warm-cream/peach palette so
-  // the board reads as actual pin imagery — closer to a real demo for clients.
-  // Gradient stays as a fallback while the photo loads.
+  // Warm editorial photography; the gradient stays visible while the photos load.
   const tiles: Array<{ ratio: string; bg: string; img: string; alt: string; pill?: string }> = [
     {
       ratio: 'aspect-[3/4]',
@@ -380,10 +376,9 @@ function FeatureCard({
       <p className="text-body text-[15px] leading-relaxed mb-6 max-w-md">
         {body}
       </p>
-      <Link href={cta.href} className="btn-pin-primary !rounded-full !px-5 !py-3 text-sm">
-        {cta.label}
-        <ArrowRight className="w-4 h-4" />
-      </Link>
+      <AfButton asChild size="lg" variant="accent" className="kol-action" trailingIcon={<ArrowRight className="size-4" aria-hidden="true" />}>
+        <Link href={cta.href}>{cta.label}</Link>
+      </AfButton>
     </div>
   );
 
@@ -405,7 +400,7 @@ function FeatureCard({
 }
 
 /* ─────────────────────────────── Footer ─────────────────────────────── */
-function PinterestFooter() {
+function HomeFooter() {
   return (
     <footer className="bg-canvas border-t border-hairline">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12">

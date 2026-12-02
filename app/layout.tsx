@@ -1,28 +1,13 @@
 import type { Metadata } from 'next'
-import { Inter, Manrope } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { EmailVerificationGate } from '@/components/email-verification-gate'
 import { AccountStatusGate } from '@/components/account-status-gate'
-import { Toaster } from '@/components/ui/sonner'
+import { AsterUIProvider } from '@/components/aster-ui-provider'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/manrope'
 import './globals.css'
-
-// Pin Sans is proprietary; Inter (body) + Manrope (display) is the
-// closest open-source pairing per DESIGN.md §Typography.
-const inter = Inter({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const manrope = Manrope({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['600', '700', '800'],
-  variable: '--font-manrope',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'KOL Hub — Tìm và đặt KOL cho thương hiệu',
@@ -44,20 +29,21 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="vi" suppressHydrationWarning>
       <body
         className="font-sans antialiased"
         style={{ fontFamily: 'var(--font-inter), -apple-system, system-ui, sans-serif' }}
         suppressHydrationWarning
       >
-        <AuthProvider>
-          <NotificationsProvider>
-            <AccountStatusGate>
-              <EmailVerificationGate>{children}</EmailVerificationGate>
-            </AccountStatusGate>
-          </NotificationsProvider>
-        </AuthProvider>
-        <Toaster position="top-right" richColors />
+        <AsterUIProvider>
+          <AuthProvider>
+            <NotificationsProvider>
+              <AccountStatusGate>
+                <EmailVerificationGate>{children}</EmailVerificationGate>
+              </AccountStatusGate>
+            </NotificationsProvider>
+          </AuthProvider>
+        </AsterUIProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

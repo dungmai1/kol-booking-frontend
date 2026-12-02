@@ -1,15 +1,27 @@
 'use client';
 
+import { MarketplaceTable } from '@/components/aster-table';
+import { AfButton, AfInput, AfSelect } from '@fangxinyan/aster-ui/core';
 import { Header } from '@/components/header';
 import { kolApi } from '@/lib/api/kol';
 import { categoriesApi } from '@/lib/api/categories';
 import type { KolSummaryResponse, CategoryResponse } from '@/lib/api/types';
-import { Search, Loader2, ChevronLeft, ChevronRight, Eye, Star } from 'lucide-react';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Search, Loader2, Eye, Star } from 'lucide-react';
+import { PaginationBar } from '@/components/pagination-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KOLDetailModal } from '@/components/kol-detail-modal';
 import { KOLCard } from '@/components/kol-card';
 import { formatMinPrice } from '@/lib/utils';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
+
+const sortLabels = {
+  followers: 'Nhiều người theo dõi',
+  rating: 'Đánh giá cao',
+  featured: 'Nổi bật',
+  price_asc: 'Giá thấp',
+};
+type Sort = keyof typeof sortLabels;
+const sortOptions = Object.entries(sortLabels).map(([value, label]) => ({ value, label }));
 
 export default function KOLProfilesPage() {
   const [kols, setKols] = useState<KolSummaryResponse[]>([]);
@@ -19,7 +31,7 @@ export default function KOLProfilesPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
-  const [sortBy, setSortBy] = useState<'featured' | 'rating' | 'followers' | 'price_asc'>('followers');
+  const [sortBy, setSortBy] = useState<Sort>('followers');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedKOL, setSelectedKOL] = useState<KolSummaryResponse | null>(null);
 
@@ -77,52 +89,39 @@ export default function KOLProfilesPage() {
         {/* Sticky filter strip */}
         <div className="sticky top-16 z-40 bg-surface-soft/95 backdrop-blur border-b border-hairline">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-3 flex flex-wrap gap-3 items-center">
-            <div className="relative flex-1 min-w-[240px]">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Tìm theo tên KOL..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pin-search h-11 !pl-10 !py-2 text-sm"
-              />
-            </div>
-
-            <select
-              value={selectedCategoryId}
-              onChange={(e) => setSelectedCategoryId(e.target.value ? Number(e.target.value) : '')}
-              className="bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-focus-outer cursor-pointer"
-            >
-              <option value="">Tất cả danh mục</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.name}</option>
-              ))}
-            </select>
-
-            <select
+            <AfInput
+              size="lg"
+              className="min-w-[min(240px,100%)] flex-1"
+              icon={<Search className="size-4 text-mute" aria-hidden="true" />}
+              aria-label="Tìm theo tên KOL"
+              placeholder="Tìm theo tên KOL..."
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+            />
+            <AfSelect
+              size="lg"
+              aria-label="Danh mục"
+              value={selectedCategoryId === '' ? 'all' : String(selectedCategoryId)}
+              onValueChange={(value) => setSelectedCategoryId(value === 'all' ? '' : Number(value))}
+              options={[
+                { value: 'all', label: 'Tất cả danh mục' },
+                ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
+              ]}
+            />
+            <AfSelect
+              size="lg"
+              aria-label="Sắp xếp"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-focus-outer cursor-pointer"
-            >
-              <option value="followers">Nhiều người theo dõi</option>
-              <option value="rating">Đánh giá cao</option>
-              <option value="featured">Nổi bật</option>
-              <option value="price_asc">Giá thấp</option>
-            </select>
-
-            <div className="inline-flex bg-surface-card rounded-full p-1">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${viewMode === 'grid' ? 'bg-ink text-on-dark' : 'text-ink hover:bg-secondary-bg'}`}
-              >
+              onValueChange={(value) => setSortBy(value as Sort)}
+              options={sortOptions}
+            />
+            <div role="group" aria-label="Kiểu hiển thị" className="inline-flex gap-1 rounded-full bg-surface-card p-1">
+              <AfButton size="lg" variant={viewMode === 'grid' ? 'primary' : 'ghost'} aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')}>
                 Lưới
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${viewMode === 'table' ? 'bg-ink text-on-dark' : 'text-ink hover:bg-secondary-bg'}`}
-              >
+              </AfButton>
+              <AfButton size="lg" variant={viewMode === 'table' ? 'primary' : 'ghost'} aria-pressed={viewMode === 'table'} onClick={() => setViewMode('table')}>
                 Bảng
-              </button>
+              </AfButton>
             </div>
 
             <span className="text-sm font-bold text-mute ml-auto">
@@ -139,7 +138,7 @@ export default function KOLProfilesPage() {
           ) : error ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
               <p className="text-pin-red font-bold mb-4">{error}</p>
-              <button onClick={() => fetchKols(0)} className="btn-pin-secondary !rounded-full">Thử lại</button>
+              <AfButton size="lg" onClick={() => fetchKols(0)}>Thử lại</AfButton>
             </div>
           ) : kols.length === 0 ? (
             <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -154,73 +153,70 @@ export default function KOLProfilesPage() {
             </div>
           ) : (
             <div className="bg-canvas rounded-md border border-hairline overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-surface-card">
-                    <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Hồ sơ</th>
-                    <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Người theo dõi</th>
-                    <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Đánh giá</th>
-                    <th className="px-6 py-3 text-left text-[11px] font-bold text-mute uppercase tracking-wider">Từ</th>
-                    <th className="px-6 py-3 text-right text-[11px] font-bold text-mute uppercase tracking-wider"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {kols.map((kol) => (
-                    <tr key={kol.id} className="border-t border-hairline-soft hover:bg-surface-soft transition-colors">
-                      <td className="px-6 py-4">
+              <MarketplaceTable
+                label="Danh sách hồ sơ KOL"
+                headers={[
+                  { title: "Hồ sơ" },
+                  { title: "Người theo dõi" },
+                  { title: "Đánh giá" },
+                  { title: "Từ" },
+                  { title: 'Hành động', align: 'right' },
+                ]}
+                rows={kols.map((kol) => {
+                  return {
+                    id: kol.id,
+                    cells: [
+                      <>
                         <div className="flex items-center gap-3">
-                          {kol.avatarUrl ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={resolveMediaUrl(kol.avatarUrl)} alt={kol.displayName} className="w-10 h-10 rounded-full object-cover" />
-                          ) : (
-                            <div className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm">
-                              {kol.displayName[0]}
-                            </div>
-                          )}
+                          <MediaImage
+                            src={kol.avatarUrl}
+                            alt={kol.displayName}
+                            className="w-10 h-10 rounded-full object-cover"
+                            fallback={(
+                              <div aria-hidden="true" className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm">
+                                {kol.displayName[0]}
+                              </div>
+                            )}
+                          />
                           <p className="font-bold text-ink text-sm">{kol.displayName}</p>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm font-bold text-ink">
+                      </>,
+                      <div className="text-sm font-bold text-ink">
                         {kol.maxFollowerCount >= 1_000_000
                           ? `${(kol.maxFollowerCount / 1_000_000).toFixed(1)}M`
                           : `${(kol.maxFollowerCount / 1_000).toFixed(0)}K`}
-                      </td>
-                      <td className="px-6 py-4">
+                      </div>,
+                      <>
                         <div className="inline-flex items-center gap-1">
                           <Star className="w-3.5 h-3.5 fill-ink text-ink" />
                           <span className="text-sm font-bold text-ink">{kol.avgRating > 0 ? kol.avgRating.toFixed(1) : '—'}</span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm font-bold text-ink">{formatMinPrice(kol.minPrice)}</td>
-                      <td className="px-6 py-4 text-right">
-                        <button
+                      </>,
+                      <div className="text-sm font-bold text-ink">{formatMinPrice(kol.minPrice)}</div>,
+                      <div className="text-right">
+                        <AfButton
+                          size="lg"
+                          variant="subtle"
+                          aria-label="Xem hồ sơ"
+                          tip="Xem hồ sơ"
+                          icon={<Eye className="size-4" aria-hidden="true" />}
                           onClick={() => setSelectedKOL(kol)}
-                          className="grid place-items-center w-9 h-9 rounded-full bg-surface-card text-ink hover:bg-secondary-bg transition-colors ml-auto"
-                          title="Xem hồ sơ"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        />
+                      </div>,
+                    ],
+                  };
+                })}
+              />
             </div>
           )}
 
-          {!isLoading && totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-3">
-              <button onClick={() => fetchKols(page - 1)} disabled={page === 0}
-                className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed">
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <span className="text-sm font-bold text-ink">Trang {page + 1} / {totalPages}</span>
-              <button onClick={() => fetchKols(page + 1)} disabled={page >= totalPages - 1}
-                className="grid place-items-center w-10 h-10 rounded-full bg-surface-card text-ink hover:bg-secondary-bg disabled:opacity-40 disabled:cursor-not-allowed">
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          )}
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={totalElements}
+            pageSize={24}
+            onPage={fetchKols}
+          />
         </div>
 
         {selectedKOL && (

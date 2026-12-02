@@ -1,5 +1,6 @@
 'use client';
 
+import { FilePickButton, DateField, DropdownField, ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import { Loader2, ImagePlus, X, Paperclip, FileText, ExternalLink } from 'lucide-react';
 import { categoriesApi } from '@/lib/api/categories';
@@ -219,17 +220,20 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
           <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-hairline">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={resolveMediaUrl(imageUrl)} alt="Xem trước" className="w-full h-full object-cover" />
-            <button
+            <ActionButton
               type="button"
               onClick={() => setImageUrl('')}
               className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black/80"
               aria-label="Xoá ảnh"
             >
               <X className="w-4 h-4" />
-            </button>
+            </ActionButton>
           </div>
         ) : (
-          <label className="flex flex-col items-center justify-center gap-2 w-full aspect-[16/9] rounded-2xl border-2 border-dashed border-hairline bg-surface-soft cursor-pointer hover:border-ink transition-colors">
+          <FilePickButton
+            className="flex flex-col items-center justify-center gap-2 w-full aspect-[16/9] rounded-2xl border-2 border-dashed border-hairline bg-surface-soft cursor-pointer hover:border-ink transition-colors"
+            accept={ACCEPTED_IMAGE_ACCEPT} onFileChange={handleFile} disabled={uploading}
+          >
             {uploading ? (
               <Loader2 className="w-7 h-7 text-mute animate-spin" />
             ) : (
@@ -238,8 +242,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
                 <span className="text-sm text-mute">Nhấn để tải ảnh lên</span>
               </>
             )}
-            <input type="file" accept={ACCEPTED_IMAGE_ACCEPT} onChange={handleFile} className="hidden" disabled={uploading} />
-          </label>
+          </FilePickButton>
         )}
         {uploadError && <p className="text-sm text-pin-red mt-1.5">{uploadError}</p>}
       </div>
@@ -262,7 +265,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
-            <button
+            <ActionButton
               type="button"
               onClick={() => {
                 setAttachmentUrl('');
@@ -272,10 +275,15 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
               aria-label="Xoá tệp đính kèm"
             >
               <X className="w-4 h-4" />
-            </button>
+            </ActionButton>
           </div>
         ) : (
-          <label className="flex items-center gap-3 w-full px-3 py-3 rounded-xl border-2 border-dashed border-hairline bg-surface-soft cursor-pointer hover:border-ink transition-colors">
+          <FilePickButton
+            className="flex items-center gap-3 w-full px-3 py-3 rounded-xl border-2 border-dashed border-hairline bg-surface-soft cursor-pointer hover:border-ink transition-colors"
+            accept={ACCEPTED_DOCUMENT_ACCEPT}
+              onFileChange={handleAttachmentFile}
+              disabled={uploadingAttachment}
+          >
             {uploadingAttachment ? (
               <Loader2 className="w-5 h-5 text-mute animate-spin shrink-0" />
             ) : (
@@ -285,14 +293,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
               <span className="text-sm text-ink font-medium block">Tải hợp đồng hoặc điều khoản</span>
               <span className="text-xs text-mute">PDF, DOC, DOCX — tối đa 10MB (tuỳ chọn)</span>
             </div>
-            <input
-              type="file"
-              accept={ACCEPTED_DOCUMENT_ACCEPT}
-              onChange={handleAttachmentFile}
-              className="hidden"
-              disabled={uploadingAttachment}
-            />
-          </label>
+          </FilePickButton>
         )}
         {attachmentUploadError && <p className="text-sm text-pin-red mt-1.5">{attachmentUploadError}</p>}
       </div>
@@ -300,7 +301,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
       {/* Title */}
       <div>
         <label className={labelClass}>Tiêu đề <span className="text-pin-red">*</span></label>
-        <input
+        <TextField
           type="text"
           value={title}
           onChange={(e) => { setTitle(e.target.value); if (titleError) setTitleError(''); }}
@@ -321,7 +322,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
       {/* Description */}
       <div>
         <label className={labelClass}>Mô tả chi tiết</label>
-        <textarea
+        <TextAreaField
           value={description}
           onChange={(e) => { setDescription(e.target.value); if (descriptionError) setDescriptionError(''); }}
           onBlur={() => setDescriptionError(validateDescription(description))}
@@ -348,7 +349,6 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
             onValueChange={(digits) => { setBudget(digits); if (budgetError) setBudgetError(''); }}
             onValidate={setBudgetError}
             validateOptions={{ fieldLabel: 'Ngân sách' }}
-            className={budgetError ? inputErrorClass : inputClass}
             hasError={!!budgetError}
           />
           <p className="text-[11px] text-mute mt-1">Chọn mức gợi ý hoặc nhập số tùy ý.</p>
@@ -358,7 +358,7 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
         {/* Slots */}
         <div>
           <label className={labelClass}>Số suất tuyển</label>
-          <input
+          <TextField
             type="number"
             min={1}
             max={1000}
@@ -373,33 +373,33 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
         {/* Category */}
         <div>
           <label className={labelClass}>Danh mục</label>
-          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+          <DropdownField value={categoryId} onValueChange={(value) => setCategoryId(value)} aria-label="Danh mục chiến dịch" className="max-w-full w-full">
             <option value="">Chọn danh mục</option>
             {flatCategories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </DropdownField>
         </div>
 
         {/* Platform */}
         <div>
           <label className={labelClass}>Nền tảng yêu cầu</label>
-          <select value={platform} onChange={(e) => setPlatform(e.target.value)} className={inputClass}>
+          <DropdownField value={platform} onValueChange={(value) => setPlatform(value)} aria-label="Nền tảng yêu cầu" className="max-w-full w-full">
             <option value="">Mọi nền tảng</option>
             {PLATFORM_OPTIONS.map((p) => (
               <option key={p} value={p}>
                 {PLATFORM_LABEL[p]}
               </option>
             ))}
-          </select>
+          </DropdownField>
         </div>
 
         {/* Min followers */}
         <div>
           <label className={labelClass}>Người theo dõi tối thiểu</label>
-          <input
+          <TextField
             type="number"
             min={0}
             value={minFollowers}
@@ -414,13 +414,15 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
         {/* Deadline */}
         <div>
           <label className={labelClass}>Hạn ứng tuyển</label>
-          <input
-            type="date"
+          <DateField
+            aria-label="Hạn ứng tuyển"
             value={deadline}
             min={todayISO()}
-            onChange={(e) => { setDeadline(e.target.value); if (deadlineError) setDeadlineError(''); }}
-            onBlur={() => setDeadlineError(validateDeadline(deadline))}
-            className={deadlineError ? inputErrorClass : inputClass}
+            invalid={!!deadlineError}
+            onValueChange={(value) => {
+              setDeadline(value);
+              setDeadlineError(validateDeadline(value));
+            }}
           />
           {deadlineError && <p className="text-xs text-red-600 mt-1">{deadlineError}</p>}
         </div>
@@ -434,19 +436,19 @@ export function ProductForm({ initial, submitLabel, submitting, error, disabled 
 
       <div className="flex items-center justify-end gap-2 pt-2">
         {onCancel && (
-          <button
+          <ActionButton
             type="button"
             onClick={onCancel}
             disabled={submitting}
             className="btn-pin-secondary !rounded-full disabled:opacity-50"
           >
             Huỷ
-          </button>
+          </ActionButton>
         )}
-        <button type="submit" disabled={disabled || submitting || uploading || uploadingAttachment} className="btn-pin-primary !rounded-full disabled:opacity-50">
+        <ActionButton type="submit" disabled={disabled || submitting || uploading || uploadingAttachment} className="btn-pin-primary !rounded-full disabled:opacity-50">
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
           {submitLabel}
-        </button>
+        </ActionButton>
       </div>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import {
   notificationTypeLabel,
 } from '@/lib/notifications-meta';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import type { NotificationResponse, PageResponse } from '@/lib/api/types';
 
 const PAGE_SIZE = 15;
@@ -26,7 +28,7 @@ export default function NotificationsPage() {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [page, setPage] = useState(0);
   const [data, setData] = useState<PageResponse<NotificationResponse> | null>(null);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { unreadCount, markRead, markAllRead } = useNotificationsContext();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,12 +41,8 @@ export default function NotificationsPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [list, count] = await Promise.all([
-        notificationsApi.getAll(page, PAGE_SIZE, filter === 'unread'),
-        notificationsApi.getUnreadCount(),
-      ]);
+      const list = await notificationsApi.getAll(page, PAGE_SIZE, filter === 'unread');
       setData(list);
-      setUnreadCount(count.count);
     } catch {
       setError('Không tải được thông báo. Vui lòng thử lại.');
       setData(null);
@@ -66,7 +64,7 @@ export default function NotificationsPage() {
   async function handleMarkRead(n: NotificationResponse) {
     if (n.readAt) return;
     try {
-      await notificationsApi.markRead(n.id);
+      if (!(await markRead(n.id))) return;
       const now = new Date().toISOString();
       setData((prev) =>
         prev
@@ -78,7 +76,6 @@ export default function NotificationsPage() {
             }
           : prev,
       );
-      setUnreadCount((c) => Math.max(0, c - 1));
     } catch {
       // ignore
     }
@@ -86,7 +83,7 @@ export default function NotificationsPage() {
 
   async function handleMarkAllRead() {
     try {
-      await notificationsApi.markAllRead();
+      if (!(await markAllRead())) return;
       const now = new Date().toISOString();
       setData((prev) =>
         prev
@@ -96,7 +93,6 @@ export default function NotificationsPage() {
             }
           : prev,
       );
-      setUnreadCount(0);
       if (filter === 'unread') load();
     } catch {
       // ignore
@@ -143,14 +139,14 @@ export default function NotificationsPage() {
           </div>
 
           {unreadCount > 0 && (
-            <button
+            <ActionButton
               type="button"
               onClick={handleMarkAllRead}
               className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-full bg-ink text-on-dark hover:bg-charcoal font-bold text-sm transition-colors"
             >
               <CheckCheck className="w-4 h-4" />
               Đánh dấu tất cả đã đọc
-            </button>
+            </ActionButton>
           )}
         </header>
 
@@ -159,7 +155,7 @@ export default function NotificationsPage() {
           {(['all', 'unread'] as FilterMode[]).map((f) => {
             const active = f === filter;
             return (
-              <button
+              <ActionButton
                 key={f}
                 type="button"
                 onClick={() => changeFilter(f)}
@@ -179,7 +175,7 @@ export default function NotificationsPage() {
                     {unreadCount}
                   </span>
                 )}
-              </button>
+              </ActionButton>
             );
           })}
         </div>
@@ -193,13 +189,13 @@ export default function NotificationsPage() {
           ) : error ? (
             <div className="px-6 py-16 text-center">
               <p className="text-sm font-semibold text-pin-red">{error}</p>
-              <button
+              <ActionButton
                 type="button"
                 onClick={load}
                 className="mt-4 inline-flex items-center justify-center px-4 h-9 rounded-full bg-surface-card text-ink hover:bg-secondary-bg text-sm font-bold"
               >
                 Thử lại
-              </button>
+              </ActionButton>
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
@@ -265,13 +261,13 @@ export default function NotificationsPage() {
                         {Row}
                       </Link>
                     ) : (
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => handleMarkRead(n)}
                         className="block w-full text-left"
                       >
                         {Row}
-                      </button>
+                      </ActionButton>
                     )}
                   </li>
                 );
@@ -284,6 +280,8 @@ export default function NotificationsPage() {
           <PaginationBar
             page={page}
             totalPages={data.totalPages}
+            total={data.totalElements}
+            pageSize={PAGE_SIZE}
             onPage={(p) => setPage(p)}
           />
         )}

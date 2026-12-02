@@ -1,0 +1,15 @@
+*
+!app/
+!components/
+!contexts/
+!hooks/
+!lib/
+!styles/
+!public/
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!next-env.d.ts
+!next.config.mjs
+!postcss.config.mjs

@@ -1,5 +1,7 @@
 'use client';
 
+import { AfCheckbox } from '@fangxinyan/aster-ui/core';
+import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { Header } from '@/components/header';
@@ -195,7 +197,7 @@ export default function KolsSearchPage() {
           <div className="mb-6">
             <div className="relative max-w-2xl">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mute pointer-events-none" />
-              <input
+              <TextField
                 type="text"
                 placeholder="Tìm KOL theo tên, slug…"
                 value={filters.q}
@@ -241,7 +243,7 @@ export default function KolsSearchPage() {
                 </h1>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={() => setSidebarOpen(true)}
                     className="lg:hidden inline-flex items-center gap-2 bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold hover:bg-secondary-bg transition-colors"
@@ -254,23 +256,23 @@ export default function KolsSearchPage() {
                         {activeFilterCount}
                       </span>
                     )}
-                  </button>
+                  </ActionButton>
 
                   <label className="sr-only" htmlFor="sort-select">
                     Sắp xếp
                   </label>
-                  <select
+                  <DropdownField
                     id="sort-select"
                     value={filters.sort}
-                    onChange={(e) => patch('sort', e.target.value as SortValue)}
-                    className="bg-surface-card text-ink rounded-full px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-focus-outer cursor-pointer"
+                    onValueChange={(value) => patch('sort', value as SortValue)}
+                    className="max-w-full"
                   >
                     {SORT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </DropdownField>
                 </div>
               </div>
 
@@ -280,13 +282,13 @@ export default function KolsSearchPage() {
               ) : error ? (
                 <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
                   <p className="text-pin-red text-base font-bold mb-4">{error}</p>
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={fetchKols}
                     className="btn-pin-secondary !rounded-full"
                   >
                     Thử lại
-                  </button>
+                  </ActionButton>
                 </div>
               ) : kols.length === 0 ? (
                 <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
@@ -296,13 +298,13 @@ export default function KolsSearchPage() {
                   <p className="text-mute mb-6">
                     Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm
                   </p>
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={resetFilters}
                     className="btn-pin-primary !rounded-full"
                   >
                     Đặt lại bộ lọc
-                  </button>
+                  </ActionButton>
                 </div>
               ) : (
                 <>
@@ -318,6 +320,8 @@ export default function KolsSearchPage() {
                   <PaginationBar
                     page={page}
                     totalPages={totalPages}
+                    total={totalElements}
+                    pageSize={PAGE_SIZE}
                     onPage={(p) => {
                       setPage(p);
                       if (typeof window !== 'undefined') {
@@ -343,14 +347,14 @@ export default function KolsSearchPage() {
             >
               <div className="sticky top-0 z-10 bg-canvas border-b border-hairline px-4 py-3 flex items-center justify-between">
                 <h2 className="font-display font-bold text-ink text-lg">Bộ lọc</h2>
-                <button
+                <ActionButton
                   type="button"
                   onClick={() => setSidebarOpen(false)}
                   className="grid place-items-center w-9 h-9 rounded-full hover:bg-surface-card transition-colors"
                   aria-label="Đóng bộ lọc"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </ActionButton>
               </div>
               <div className="p-4">
                 <FilterPanel
@@ -364,13 +368,13 @@ export default function KolsSearchPage() {
                 />
               </div>
               <div className="sticky bottom-0 bg-canvas border-t border-hairline p-4">
-                <button
+                <ActionButton
                   type="button"
                   onClick={() => setSidebarOpen(false)}
                   className="w-full btn-pin-primary !rounded-full"
                 >
                   Áp dụng ({totalElements} KOL)
-                </button>
+                </ActionButton>
               </div>
             </div>
           </div>
@@ -408,13 +412,13 @@ function FilterPanel({
           Bộ lọc
         </h2>
         {activeFilterCount > 0 && (
-          <button
+          <ActionButton
             type="button"
             onClick={onReset}
             className="text-xs font-bold text-pin-red hover:underline"
           >
             Xóa tất cả ({activeFilterCount})
-          </button>
+          </ActionButton>
         )}
       </div>
 
@@ -548,36 +552,7 @@ function CheckboxRow({
   checked: boolean;
   onChange: () => void;
 }) {
-  return (
-    <label className="flex items-center gap-3 cursor-pointer select-none group">
-      <span
-        className={`grid place-items-center w-5 h-5 rounded border-2 transition-colors ${
-          checked
-            ? 'bg-ink border-ink text-on-dark'
-            : 'border-hairline group-hover:border-mute bg-canvas'
-        }`}
-      >
-        {checked && (
-          <svg
-            viewBox="0 0 16 16"
-            className="w-3 h-3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </span>
-      <input
-        type="checkbox"
-        className="sr-only"
-        checked={checked}
-        onChange={onChange}
-      />
-      <span className="text-sm text-ink">{label}</span>
-    </label>
-  );
+  return <AfCheckbox variant="plain" checked={checked} onCheckedChange={onChange} label={label} />;
 }
 
 function RangeRow({
@@ -613,7 +588,7 @@ function RangeRow({
 
   return (
     <div className="flex items-center gap-2">
-      <input
+      <TextField
         type={currency ? 'text' : 'number'}
         inputMode="numeric"
         min={currency ? undefined : 0}
@@ -623,7 +598,7 @@ function RangeRow({
         className="pin-input w-full h-10 text-sm"
       />
       <span className="text-mute text-sm shrink-0">–</span>
-      <input
+      <TextField
         type={currency ? 'text' : 'number'}
         inputMode="numeric"
         min={currency ? undefined : 0}
@@ -646,14 +621,14 @@ function ChipButton({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       onClick={onClick}
       className={`pin-chip text-xs ${active ? 'pin-chip-active' : ''}`}
       aria-pressed={active}
     >
       {children}
-    </button>
+    </ActionButton>
   );
 }
 

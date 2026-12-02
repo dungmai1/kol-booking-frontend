@@ -1,5 +1,9 @@
 'use client';
 
+import { useAsterDialog } from '@/hooks/use-aster-dialog';
+
+import { MarketplaceModal } from '@/components/aster-modal';
+import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -51,6 +55,7 @@ const STATUS_TABS: { value: ApplicationStatus | 'ALL'; label: string }[] = [
 ];
 
 export default function ProductApplicantsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { confirm } = useAsterDialog();
   const { id: idStr } = use(params);
   const productId = Number(idStr);
   const router = useRouter();
@@ -64,6 +69,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
   const [items, setItems] = useState<ProductApplicationResponse[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -103,6 +109,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
         const top = await productsApi.topApplicants(productId, topBy, 5);
         setItems(top);
         setTotalPages(0);
+        setTotalElements(0);
       } else {
         const res = await productsApi.listApplicants(productId, {
           status: statusFilter === 'ALL' ? undefined : statusFilter,
@@ -111,6 +118,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
         });
         setItems(res.content);
         setTotalPages(res.totalPages);
+        setTotalElements(res.totalElements);
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
@@ -135,7 +143,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
   }
 
   async function doAccept(a: ProductApplicationResponse) {
-    if (!window.confirm('Duyệt ứng viên này? Một booking sẽ được tạo tự động.')) return;
+    if (!await confirm('Duyệt ứng viên này? Một booking sẽ được tạo tự động.')) return;
     setBusyId(a.id);
     setError('');
     try {
@@ -213,7 +221,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
 
         {/* Mode toggle */}
         <div className="flex items-center gap-2 mb-4">
-          <button
+          <ActionButton
             type="button"
             onClick={() => {
               setMode('all');
@@ -225,8 +233,8 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
           >
             <ListChecks className="w-4 h-4" />
             Tất cả ứng viên
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             onClick={() => setMode('top')}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-colors ${
@@ -235,14 +243,14 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
           >
             <Trophy className="w-4 h-4" />
             Top 5 nổi bật
-          </button>
+          </ActionButton>
         </div>
 
         {/* Secondary filter row */}
         {mode === 'all' ? (
           <div className="flex flex-wrap items-center gap-1.5 mb-6">
             {STATUS_TABS.map((t) => (
-              <button
+              <ActionButton
                 key={t.value}
                 type="button"
                 onClick={() => {
@@ -254,14 +262,14 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 }`}
               >
                 {t.label}
-              </button>
+              </ActionButton>
             ))}
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2 mb-6">
             <span className="text-xs font-semibold text-mute">Xếp hạng theo:</span>
             {TOP_BY_OPTIONS.map((o) => (
-              <button
+              <ActionButton
                 key={o.value}
                 type="button"
                 onClick={() => setTopBy(o.value)}
@@ -270,7 +278,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 }`}
               >
                 {o.label}
-              </button>
+              </ActionButton>
             ))}
           </div>
         )}
@@ -319,20 +327,23 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 />
               ))}
             </ul>
-            {mode === 'all' && <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />}
+            {mode === 'all' && (
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                total={totalElements}
+                pageSize={PAGE_SIZE}
+                onPage={setPage}
+              />
+            )}
           </>
         )}
       </main>
 
       {/* Counter-offer modal */}
       {counterFor && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !countering && setCounterFor(null)}
-        >
-          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6" onClick={(e) => e.stopPropagation()}>
+        <MarketplaceModal label="Thương lượng giá" onClose={() => !countering && setCounterFor(null)} className="max-w-[440px]">
+          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6">
             <h2 className="font-display font-bold text-xl text-ink mb-1">Thương lượng giá</h2>
             <p className="text-sm text-mute mb-1">
               KOL <span className="font-semibold text-ink">{counterFor.kolDisplayName}</span> đề xuất:{' '}
@@ -348,7 +359,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
             />
             {counterError && <p className="text-xs text-pin-red mb-3">{counterError}</p>}
             {!counterError && <div className="mb-1" />}
-            <textarea
+            <TextAreaField
               value={counterNote}
               onChange={(e) => setCounterNote(e.target.value)}
               rows={2}
@@ -358,15 +369,15 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
             />
             <p className="text-xs text-mute text-right mb-3">{counterNote.length}/2000</p>
             <div className="flex items-center justify-end gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setCounterFor(null)}
                 disabled={countering}
                 className="btn-pin-secondary !rounded-full disabled:opacity-50"
               >
                 Huỷ
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={submitCounterOffer}
                 disabled={countering}
@@ -374,26 +385,21 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
               >
                 {countering ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowLeftRight className="w-4 h-4" />}
                 Gửi giá thương lượng
-              </button>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
 
       {/* Reject modal */}
       {rejectFor && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !rejecting && setRejectFor(null)}
-        >
-          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6" onClick={(e) => e.stopPropagation()}>
+        <MarketplaceModal label="Từ chối ứng tuyển" onClose={() => !rejecting && setRejectFor(null)} className="max-w-[440px]">
+          <div className="bg-canvas rounded-2xl shadow-xl w-full max-w-[440px] p-6">
             <h2 className="font-display font-bold text-xl text-ink mb-1">Từ chối ứng tuyển</h2>
             <p className="text-sm text-mute mb-4">
               {rejectFor.kolDisplayName ?? 'Ứng viên'} sẽ nhận được thông báo. Lý do là tuỳ chọn.
             </p>
-            <textarea
+            <TextAreaField
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={3}
@@ -402,15 +408,15 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
               className="w-full px-3 py-2.5 rounded-xl border border-hairline bg-surface-soft focus:bg-canvas focus:border-ink focus:outline-none text-sm resize-none mb-4"
             />
             <div className="flex items-center justify-end gap-2">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setRejectFor(null)}
                 disabled={rejecting}
                 className="btn-pin-secondary !rounded-full disabled:opacity-50"
               >
                 Huỷ
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 onClick={submitReject}
                 disabled={rejecting}
@@ -418,23 +424,17 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
               >
                 {rejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                 Từ chối
-              </button>
+              </ActionButton>
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
 
       {/* Negotiation chat modal */}
       {chatFor && user && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-4 py-8"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setChatFor(null)}
-        >
+        <MarketplaceModal label="Chat thương lượng" onClose={() => setChatFor(null)} className="max-w-[560px]">
           <div
             className="bg-canvas rounded-2xl shadow-xl w-full max-w-[560px] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
@@ -446,14 +446,14 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                   với KOL <span className="font-semibold text-ink">{chatFor.kolDisplayName ?? 'KOL'}</span>
                 </p>
               </div>
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setChatFor(null)}
                 className="text-mute hover:text-ink transition-colors p-1 rounded-lg hover:bg-surface-card"
                 aria-label="Đóng"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </ActionButton>
             </div>
             {/* Chat panel */}
             <div className="p-4">
@@ -465,7 +465,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
               />
             </div>
           </div>
-        </div>
+        </MarketplaceModal>
       )}
     </div>
   );
@@ -545,14 +545,14 @@ function ApplicantCard({
             return (
               <>
                 {attachmentUrl && (
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={() => setPreviewUrl(attachmentUrl)}
                     className="inline-flex items-center gap-2 mb-2 px-3 py-2 rounded-xl border border-hairline bg-surface-soft hover:border-ink text-sm font-semibold text-ink transition-colors"
                   >
                     <FileText className="w-4 h-4 shrink-0" />
                     Xem tài liệu ứng tuyển
-                  </button>
+                  </ActionButton>
                 )}
                 {note && (
                   <p className="text-sm text-body bg-surface-soft rounded-xl px-3 py-2 mb-2 whitespace-pre-wrap">
@@ -593,7 +593,7 @@ function ApplicantCard({
       {(canCounterOffer || canAccept || canReject || canChat) && (
         <div className="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-hairline-soft flex-wrap">
           {canChat && (
-            <button
+            <ActionButton
               type="button"
               onClick={onChat}
               disabled={busy}
@@ -601,10 +601,10 @@ function ApplicantCard({
             >
               <MessageSquare className="w-4 h-4" />
               Nhắn tin
-            </button>
+            </ActionButton>
           )}
           {canCounterOffer && (
-            <button
+            <ActionButton
               type="button"
               onClick={onCounterOffer}
               disabled={busy}
@@ -612,10 +612,10 @@ function ApplicantCard({
             >
               <ArrowLeftRight className="w-4 h-4" />
               Thương lượng
-            </button>
+            </ActionButton>
           )}
           {canReject && (
-            <button
+            <ActionButton
               type="button"
               onClick={onReject}
               disabled={busy}
@@ -623,10 +623,10 @@ function ApplicantCard({
             >
               <X className="w-4 h-4" />
               Từ chối
-            </button>
+            </ActionButton>
           )}
           {canAccept && (
-            <button
+            <ActionButton
               type="button"
               onClick={onAccept}
               disabled={busy}
@@ -634,7 +634,7 @@ function ApplicantCard({
             >
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
               Duyệt & tạo booking
-            </button>
+            </ActionButton>
           )}
         </div>
       )}

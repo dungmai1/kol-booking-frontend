@@ -1,5 +1,6 @@
 'use client';
 
+import { DropdownField, TextField } from '@/components/aster-controls';
 import { useEffect, useMemo, useState } from 'react';
 import {
   composeVietnamAddress,
@@ -51,12 +52,12 @@ export function LocationSelect({ value, onChange, required = false, disabled = f
     <div className="space-y-3">
       <div>
         <label className="block text-xs font-semibold text-mute mb-1">Tỉnh / Thành phố</label>
-        <select
+        <DropdownField
           value={province}
-          onChange={(e) => onProvinceChange(e.target.value)}
+          aria-label="Tỉnh / Thành phố"
+          onValueChange={onProvinceChange}
           disabled={disabled}
-          required={required}
-          className="pin-input"
+          className="w-full max-w-full"
         >
           <option value="">-- Chọn tỉnh / thành phố --</option>
           {PROVINCES.map((p) => (
@@ -64,17 +65,17 @@ export function LocationSelect({ value, onChange, required = false, disabled = f
               {p.province_name}
             </option>
           ))}
-        </select>
+        </DropdownField>
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-mute mb-1">Phường / Xã</label>
-        <select
+        <DropdownField
           value={ward}
-          onChange={(e) => onWardChange(e.target.value)}
+          aria-label="Phường / Xã"
+          onValueChange={onWardChange}
           disabled={disabled || !province}
-          required={required}
-          className="pin-input"
+          className="w-full max-w-full"
         >
           <option value="">{province ? '-- Chọn phường / xã --' : '-- Chọn tỉnh / thành trước --'}</option>
           {wards.map((w) => (
@@ -82,15 +83,16 @@ export function LocationSelect({ value, onChange, required = false, disabled = f
               {w.ward_name}
             </option>
           ))}
-        </select>
+        </DropdownField>
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-mute mb-1">Số nhà, tên đường</label>
-        <input
+        <TextField
           type="text"
           value={street}
           onChange={(e) => onStreetChange(e.target.value)}
+          aria-label="Số nhà, tên đường"
           placeholder="VD: 123 Nguyễn Huệ"
           maxLength={200}
           disabled={disabled}

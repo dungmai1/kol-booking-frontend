@@ -1,5 +1,6 @@
 'use client';
 
+import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Search, SlidersHorizontal, Loader2, PackageOpen, Plus, ClipboardList } from 'lucide-react';
@@ -138,7 +139,7 @@ export default function ProductsBrowsePage() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <div className="md:col-span-4 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
-                <input
+                <TextField
                   type="text"
                   value={draft.q}
                   onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value }))}
@@ -147,10 +148,10 @@ export default function ProductsBrowsePage() {
                 />
               </div>
 
-              <select
+              <DropdownField
                 value={draft.categoryId}
-                onChange={(e) => setDraft((d) => ({ ...d, categoryId: e.target.value }))}
-                className="md:col-span-3 h-11 px-3 rounded-xl border border-hairline bg-surface-soft focus:border-ink focus:outline-none text-sm text-ink"
+                onValueChange={(value) => setDraft((d) => ({ ...d, categoryId: value }))} aria-label="Danh mục chiến dịch"
+                className="max-w-full md:col-span-3"
               >
                 <option value="">Tất cả danh mục</option>
                 {flatCategories.map((c) => (
@@ -158,12 +159,12 @@ export default function ProductsBrowsePage() {
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </DropdownField>
 
-              <select
+              <DropdownField
                 value={draft.platform}
-                onChange={(e) => setDraft((d) => ({ ...d, platform: e.target.value }))}
-                className="md:col-span-2 h-11 px-3 rounded-xl border border-hairline bg-surface-soft focus:border-ink focus:outline-none text-sm text-ink"
+                onValueChange={(value) => setDraft((d) => ({ ...d, platform: value }))} aria-label="Nền tảng"
+                className="max-w-full md:col-span-2"
               >
                 <option value="">Mọi nền tảng</option>
                 {PLATFORM_OPTIONS.map((p) => (
@@ -171,7 +172,7 @@ export default function ProductsBrowsePage() {
                     {PLATFORM_LABEL[p]}
                   </option>
                 ))}
-              </select>
+              </DropdownField>
 
               <CurrencyInput
                 value={draft.minBudget}
@@ -186,21 +187,21 @@ export default function ProductsBrowsePage() {
                 className="md:col-span-1 h-11 px-3 rounded-xl border border-hairline bg-surface-soft focus:border-ink focus:outline-none text-sm"
               />
 
-              <button type="submit" className="btn-pin-primary !rounded-xl md:col-span-1 justify-center">
+              <ActionButton type="submit" className="btn-pin-primary !rounded-xl md:col-span-1 justify-center">
                 <SlidersHorizontal className="w-4 h-4" />
                 Lọc
-              </button>
+              </ActionButton>
             </div>
             {hasActiveFilters && (
               <div className="mt-3 flex items-center gap-3">
                 <span className="text-xs text-mute">{totalElements} kết quả</span>
-                <button
+                <ActionButton
                   type="button"
                   onClick={resetFilters}
                   className="text-xs font-bold text-ink hover:text-pin-red"
                 >
                   Xoá bộ lọc
-                </button>
+                </ActionButton>
               </div>
             )}
           </form>
@@ -221,9 +222,9 @@ export default function ProductsBrowsePage() {
           ) : error ? (
             <div className="py-20 text-center">
               <p className="text-pin-red font-semibold mb-4">{error}</p>
-              <button onClick={() => fetchProducts()} className="btn-pin-secondary !rounded-full">
+              <ActionButton onClick={() => fetchProducts()} className="btn-pin-secondary !rounded-full">
                 Thử lại
-              </button>
+              </ActionButton>
             </div>
           ) : products.length === 0 ? (
             <div className="py-20 text-center">
@@ -237,9 +238,9 @@ export default function ProductsBrowsePage() {
                   : 'Hiện chưa có thương hiệu nào đăng tin tuyển KOL.'}
               </p>
               {hasActiveFilters && (
-                <button onClick={resetFilters} className="btn-pin-secondary !rounded-full">
+                <ActionButton onClick={resetFilters} className="btn-pin-secondary !rounded-full">
                   Xoá bộ lọc
-                </button>
+                </ActionButton>
               )}
             </div>
           ) : (
@@ -249,7 +250,7 @@ export default function ProductsBrowsePage() {
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
-              <PaginationBar page={page} totalPages={totalPages} onPage={setPage} />
+              <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
             </>
           )}
         </div>
