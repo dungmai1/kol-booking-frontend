@@ -415,8 +415,7 @@ function HomeFooter() {
           <div>
             <h4 className="text-sm font-bold text-ink mb-4">Liên kết nhanh</h4>
             <ul className="space-y-2 text-sm text-mute">
-              <li><Link href="/discover" className="hover:text-ink">Khám phá</Link></li>
-              <li><Link href="/discover?view=table" className="hover:text-ink">Hồ sơ KOL</Link></li>
+              <li><Link href="/discover" className="hover:text-ink">Hồ sơ KOL</Link></li>
               <li><Link href="/reviews" className="hover:text-ink">Đánh giá</Link></li>
             </ul>
           </div>

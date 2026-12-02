@@ -63,9 +63,6 @@ export function Header() {
         {/* Ghost link cluster (visible on desktop) */}
         <nav className="hidden lg:flex items-center gap-1 shrink-0">
           <Link href="/discover" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
-            Khám phá
-          </Link>
-          <Link href="/discover?view=table" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
             Hồ sơ KOL
           </Link>
           <Link href="/products" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
@@ -235,9 +232,6 @@ export function Header() {
         <div className="lg:hidden border-t border-hairline bg-canvas">
           <nav className="flex flex-col p-3">
             <Link href="/discover" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
-              Khám phá
-            </Link>
-            <Link href="/discover?view=table" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
               Hồ sơ KOL
             </Link>
             <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
