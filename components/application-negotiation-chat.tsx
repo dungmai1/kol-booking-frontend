@@ -2,11 +2,12 @@
 
 import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, MessageSquare, Send } from 'lucide-react';
+import { MessageSquare, Send } from 'lucide-react';
 import { applicationsApi } from '@/lib/api/applications';
 import { ApiError } from '@/lib/api/client';
 import type { ApplicationMessageResponse } from '@/lib/api/types';
 import { useSse } from '@/hooks/use-sse';
+import { AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
 
 function formatTime(iso: string): string {
   try {
@@ -167,7 +168,7 @@ export function ApplicationNegotiationChat({
   const otherRole = currentUserRole === 'KOL' ? 'BRAND' : 'KOL';
 
   return (
-    <div className="flex flex-col h-[min(60vh,520px)] bg-canvas rounded-xl border border-hairline overflow-hidden">
+    <div className="flex flex-col h-[min(60vh,520px)] bg-canvas rounded-xl kol-surface overflow-hidden">
       {/* Header */}
       <div className="px-4 py-2.5 border-b border-hairline-soft flex items-center justify-between gap-2 bg-surface-soft">
         <p className="text-xs text-mute font-medium">
@@ -195,7 +196,7 @@ export function ApplicationNegotiationChat({
       <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
         {loading && messages.length === 0 ? (
           <div className="grid place-items-center py-10">
-            <Loader2 className="w-5 h-5 animate-spin text-ink" />
+            <AfSpinner size={20} className="text-ink" />
           </div>
         ) : messages.length === 0 ? (
           error ? (
@@ -216,15 +217,9 @@ export function ApplicationNegotiationChat({
                 <div key={msg.id} className={`flex flex-col gap-0.5 ${mine ? 'items-end' : 'items-start'}`}>
                   {/* Role badge — only show for the other party */}
                   {!mine && (
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isKolMsg
-                          ? 'bg-blue-100 text-blue-700'
-                          : 'bg-amber-100 text-amber-700'
-                      }`}
-                    >
+                    <AfTag tone={isKolMsg ? 'info' : 'warning'} shape="pill" size="xs" className="font-semibold">
                       {msg.senderRole === 'KOL' ? 'KOL' : 'Brand'}
-                    </span>
+                    </AfTag>
                   )}
                   <div
                     className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm ${
@@ -276,10 +271,10 @@ export function ApplicationNegotiationChat({
             <ActionButton
               type="submit"
               disabled={sending || !content.trim()}
-              className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity flex-shrink-0"
+              className="grid place-items-center w-10 h-10 rounded-full bg-pin-red text-on-dark hover:bg-pin-red-pressed disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
               aria-label="Gửi"
             >
-              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {sending ? <AfSpinner size={16} /> : <Send className="w-4 h-4" />}
             </ActionButton>
           </div>
           {sendError && <p className="text-xs text-pin-red">{sendError}</p>}

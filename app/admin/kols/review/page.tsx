@@ -3,19 +3,9 @@
 import { MarketplaceTable } from '@/components/aster-table';
 import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Check,
-  X,
-  ExternalLink,
-  Eye,
-  Inbox,
-  Loader2,
-  RefreshCw,
-  AlertCircle,
-  User,
-} from 'lucide-react';
+import { Check, X, ExternalLink, Eye, Inbox, RefreshCw, AlertCircle, User } from 'lucide-react';
 import Link from 'next/link';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -254,7 +244,7 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
             {/* No channels/packages warning */}
             {(!kol.channels || kol.channels.length === 0) &&
               (!kol.pricingPackages || kol.pricingPackages.length === 0) && (
-                <div className="mb-5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                <div className="kol-alert kol-alert-warning mb-5 px-3 py-2 text-xs">
                   KOL chưa thêm kênh mạng xã hội hoặc bảng giá.
                 </div>
               )}
@@ -275,10 +265,10 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
                 type="button"
                 onClick={() => onApprove(kol)}
                 disabled={isLoading}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold bg-emerald-500 text-on-dark hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <AfSpinner size={16} />
                 ) : (
                   <Check className="w-4 h-4" />
                 )}
@@ -288,7 +278,7 @@ function KolDetailSheet({ kol, onClose, onApprove, onReject, pendingId }: KolDet
                 type="button"
                 onClick={() => onReject(kol)}
                 disabled={isLoading}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                variant="accent" className="flex-1"
               >
                 <X className="w-4 h-4" />
                 Từ chối
@@ -442,19 +432,19 @@ export default function AdminKolReviewPage() {
       {isLoading ? (
         <TableSkeleton />
       ) : error ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
           <ActionButton
             type="button"
             onClick={fetchList}
-            className="btn-pin-secondary !rounded-full"
+            variant="secondary"
           >
             Thử lại
           </ActionButton>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <Inbox className="w-12 h-12 text-mute mx-auto mb-4" />
           <p className="text-ink text-lg font-bold mb-1">Không có KOL chờ duyệt</p>
           <p className="text-mute text-sm">
@@ -462,7 +452,7 @@ export default function AdminKolReviewPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+        <div className="bg-canvas rounded-md kol-surface overflow-hidden">
           <div className="overflow-x-auto">
             <MarketplaceTable
               label="Danh sách duyệt KOL"
@@ -536,10 +526,10 @@ export default function AdminKolReviewPage() {
                           type="button"
                           onClick={() => handleApprove(kol)}
                           disabled={isRowPending}
-                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-on-dark hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {isRowPending ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <AfSpinner size={14} />
                           ) : (
                             <Check className="w-3.5 h-3.5" />
                           )}
@@ -549,7 +539,7 @@ export default function AdminKolReviewPage() {
                           type="button"
                           onClick={() => openReject(kol)}
                           disabled={isRowPending}
-                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          variant="accent" className="text-xs"
                         >
                           <X className="w-3.5 h-3.5" />
                           Từ chối
@@ -640,7 +630,7 @@ export default function AdminKolReviewPage() {
               rows={4}
               maxLength={500}
               placeholder="Vui lòng mô tả rõ lý do để KOL có thể chỉnh sửa và gửi lại…"
-              className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-mute focus:outline-none focus:ring-2 focus:ring-focus-outer"
+              className="pin-input w-full"
               autoFocus
               disabled={pendingId === rejectTarget?.id}
             />
@@ -665,10 +655,10 @@ export default function AdminKolReviewPage() {
               type="button"
               onClick={submitReject}
               disabled={pendingId === rejectTarget?.id}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 transition-colors"
+              variant="accent"
             >
               {pendingId === rejectTarget?.id && (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <AfSpinner size={16} />
               )}
               Xác nhận từ chối
             </ActionButton>
@@ -681,21 +671,21 @@ export default function AdminKolReviewPage() {
 
 function TableSkeleton() {
   return (
-    <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+    <div className="bg-canvas rounded-md kol-surface overflow-hidden">
       <div className="bg-surface-card h-11" />
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
           className="flex items-center gap-3 px-4 py-3 border-t border-hairline-soft"
         >
-          <div className="w-10 h-10 rounded-full bg-surface-card animate-pulse" />
+          <div className="w-10 h-10 rounded-full bg-surface-card kol-shimmer" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-3.5 bg-surface-card rounded animate-pulse w-1/3" />
-            <div className="h-3 bg-surface-card rounded animate-pulse w-1/4" />
+            <div className="h-3.5 bg-surface-card rounded kol-shimmer w-1/3" />
+            <div className="h-3 bg-surface-card rounded kol-shimmer w-1/4" />
           </div>
-          <div className="w-20 h-7 rounded-full bg-surface-card animate-pulse" />
-          <div className="w-20 h-7 rounded-full bg-surface-card animate-pulse" />
-          <div className="w-20 h-7 rounded-full bg-surface-card animate-pulse" />
+          <div className="w-20 h-7 rounded-full bg-surface-card kol-shimmer" />
+          <div className="w-20 h-7 rounded-full bg-surface-card kol-shimmer" />
+          <div className="w-20 h-7 rounded-full bg-surface-card kol-shimmer" />
         </div>
       ))}
     </div>

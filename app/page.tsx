@@ -63,7 +63,7 @@ export default function HomePage() {
             Mọi danh mục đều có những gương mặt nổi bật
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div className="kol-stagger grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {CATEGORIES.map((cat) => (
               <CategoryTile key={cat.label} {...cat} />
             ))}

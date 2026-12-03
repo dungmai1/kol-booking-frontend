@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Trash2 } from 'lucide-react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { Trash2 } from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 import { useAuth } from '@/contexts/AuthContext';
 import { usersApi } from '@/lib/api/users';
 import { ApiError } from '@/lib/api/client';
@@ -146,7 +146,7 @@ export function DeleteAccountPanel() {
               Huỷ
             </Button>
             <Button type="button" variant="destructive" disabled={!canSubmit || busy} onClick={() => void handleDelete()}>
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+              {busy ? <AfSpinner size={16} /> : <Trash2 className="w-4 h-4" />}
               Xác nhận xoá
             </Button>
           </DialogFooter>

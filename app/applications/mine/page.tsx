@@ -7,18 +7,7 @@ import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Loader2,
-  Inbox,
-  ExternalLink,
-  Undo2,
-  ArrowRight,
-  CalendarClock,
-  Check,
-  X,
-  MessageSquare,
-  FileText,
-} from 'lucide-react';
+import { Inbox, ExternalLink, Undo2, ArrowRight, CalendarClock, Check, X, MessageSquare, FileText } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ApplicationStatusPill } from '@/components/product-status-pill';
 import { PaginationBar } from '@/components/pagination-bar';
@@ -31,6 +20,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
 import type { ProductApplicationResponse, ApplicationStatus } from '@/lib/api/types';
 import { vnd, formatDate } from '@/lib/products/meta';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 const TERMINAL_STATUSES: ApplicationStatus[] = ['WITHDRAWN', 'REJECTED', 'BOOKING_CANCELLED'];
 
@@ -149,9 +140,7 @@ export default function MyApplicationsPage() {
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -165,34 +154,34 @@ export default function MyApplicationsPage() {
             <h1 className="font-display font-extrabold text-2xl md:text-3xl text-ink">Ứng tuyển của tôi</h1>
             <p className="text-mute mt-1">Theo dõi trạng thái các chiến dịch bạn đã ứng tuyển.</p>
           </div>
-          <Link href="/products" className="btn-pin-secondary !rounded-full">
+          <Link href="/products" className="btn-pin-secondary">
             Tìm chiến dịch
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+          <div className="kol-alert kol-alert-danger mb-5 px-4 py-3 text-sm">{error}</div>
         )}
 
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 rounded-2xl bg-canvas border border-hairline animate-pulse" />
+              <div key={i} className="h-28 rounded-2xl bg-surface-card kol-shimmer" />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-20 text-center bg-canvas rounded-2xl border border-hairline">
+          <div className="py-20 text-center bg-canvas rounded-2xl kol-surface">
             <Inbox className="w-12 h-12 text-mute mx-auto mb-4" />
             <h2 className="font-display font-bold text-xl text-ink mb-2">Chưa ứng tuyển chiến dịch nào</h2>
             <p className="text-mute text-sm mb-6">Khám phá các tin tuyển KOL và gửi hồ sơ ngay.</p>
-            <Link href="/products" className="btn-pin-primary !rounded-full">
+            <Link href="/products" className="btn-pin-primary">
               Khám phá chiến dịch
             </Link>
           </div>
         ) : (
           <>
-            <ul className="space-y-3">
+            <ul className="kol-stagger space-y-3">
               {items.map((a) => {
                 const canWithdraw = a.status === 'PENDING' || a.status === 'SHORTLISTED' || a.status === 'COUNTER_OFFERED';
                 const hasCounterOffer = a.status === 'COUNTER_OFFERED' && a.brandCounterPrice != null && a.brandCounterPrice > 0;
@@ -222,7 +211,7 @@ export default function MyApplicationsPage() {
                           disabled={busy}
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-ink bg-surface-card hover:bg-secondary-bg transition-colors disabled:opacity-50 flex-shrink-0"
                         >
-                          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Undo2 className="w-4 h-4" />}
+                          {busy ? <AfSpinner size={16} /> : <Undo2 className="w-4 h-4" />}
                           Rút
                         </ActionButton>
                       )}
@@ -230,7 +219,7 @@ export default function MyApplicationsPage() {
 
                     {/* Counter-offer banner */}
                     {hasCounterOffer && (
-                      <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 mb-3">
+                      <div className="kol-alert kol-alert-warning px-4 py-3 mb-3">
                         <p className="text-sm font-bold text-amber-800 mb-0.5">Brand đã gửi giá thương lượng</p>
                         <p className="text-sm text-amber-700 mb-2">
                           Giá đề xuất của bạn: <span className="font-semibold">{a.proposedPrice != null ? vnd.format(a.proposedPrice) : '—'}</span>
@@ -248,16 +237,16 @@ export default function MyApplicationsPage() {
                             type="button"
                             onClick={() => doAcceptCounter(a)}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-on-dark bg-ink hover:bg-charcoal transition-colors disabled:opacity-50"
+                            variant="primary"
                           >
-                            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                            {busy ? <AfSpinner size={16} /> : <Check className="w-4 h-4" />}
                             Chấp nhận
                           </ActionButton>
                           <ActionButton
                             type="button"
                             onClick={() => { setRejectCounterFor(a); setRejectCounterReply(''); }}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-pin-red bg-pin-red/10 hover:bg-pin-red/20 transition-colors disabled:opacity-50"
+                            variant="destructive"
                           >
                             <X className="w-4 h-4" />
                             Từ chối
@@ -267,7 +256,7 @@ export default function MyApplicationsPage() {
                     )}
 
                     {a.status === 'PENDING' && a.kolNegotiationReply && (
-                      <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 mb-2">
+                      <div className="kol-alert kol-alert-info px-3 py-2 mb-2">
                         <p className="text-xs font-semibold text-blue-700 mb-0.5">Phản hồi của bạn gửi brand:</p>
                         <p className="text-sm text-blue-800 whitespace-pre-wrap">{a.kolNegotiationReply}</p>
                       </div>
@@ -362,7 +351,7 @@ export default function MyApplicationsPage() {
                 type="button"
                 onClick={() => setRejectCounterFor(null)}
                 disabled={rejectCounterSubmitting}
-                className="btn-pin-secondary !rounded-full disabled:opacity-50"
+                variant="secondary"
               >
                 Huỷ
               </ActionButton>
@@ -370,9 +359,9 @@ export default function MyApplicationsPage() {
                 type="button"
                 onClick={submitRejectCounter}
                 disabled={rejectCounterSubmitting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pin-red text-on-dark text-sm font-bold hover:opacity-90 disabled:opacity-50"
+                variant="accent"
               >
-                {rejectCounterSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                {rejectCounterSubmitting ? <AfSpinner size={16} /> : <X className="w-4 h-4" />}
                 Từ chối & gửi phản hồi
               </ActionButton>
             </div>

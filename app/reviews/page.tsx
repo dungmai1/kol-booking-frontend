@@ -7,8 +7,9 @@ import { ReviewCard } from '@/components/review-card';
 import { reviewsApi } from '@/lib/api/reviews';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ReviewResponse } from '@/lib/api/types';
-import { Star, Loader2 } from 'lucide-react';
+import { Star } from 'lucide-react';
 import Link from 'next/link';
+import { PageLoader } from '@/components/page-state';
 
 export default function ReviewsPage() {
   const { user, isAuthenticated } = useAuth();
@@ -48,19 +49,17 @@ export default function ReviewsPage() {
 
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-16">
           {isLoading ? (
-            <div className="flex items-center justify-center py-32">
-              <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-            </div>
+            <PageLoader />
           ) : !isAuthenticated ? (
-            <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+            <div className="bg-canvas rounded-md kol-surface p-12 text-center">
               <p className="text-ink font-bold mb-3">Bạn cần đăng nhập để xem nhận xét</p>
-              <Link href="/auth/login" className="btn-pin-primary !rounded-full">Đăng nhập</Link>
+              <Link href="/auth/login" className="btn-pin-primary">Đăng nhập</Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               {/* Sidebar */}
               <aside className="lg:col-span-1 space-y-4">
-                <div className="bg-canvas rounded-md border border-hairline p-6">
+                <div className="bg-canvas rounded-md kol-surface p-6">
                   <h3 className="text-xs font-bold text-mute uppercase tracking-wider mb-3">Tổng quan</h3>
                   <div className="flex items-baseline gap-2 mb-2">
                     <span className="font-display font-extrabold text-ink text-[44px] tracking-tight leading-none">{avgRating ?? '—'}</span>
@@ -76,7 +75,7 @@ export default function ReviewsPage() {
                   <p className="text-sm text-mute">Dựa trên {reviews.length} nhận xét</p>
                 </div>
 
-                <div className="bg-canvas rounded-md border border-hairline p-6">
+                <div className="bg-canvas rounded-md kol-surface p-6">
                   <h3 className="text-xs font-bold text-mute uppercase tracking-wider mb-3">Phân bố</h3>
                   <div className="space-y-1.5">
                     {[5, 4, 3, 2, 1].map(rating => {
@@ -126,7 +125,7 @@ export default function ReviewsPage() {
                     {displayed.map(review => <ReviewCard key={review.id} review={review} />)}
                   </div>
                 ) : (
-                  <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+                  <div className="bg-canvas rounded-md kol-surface p-12 text-center">
                     <p className="text-ink font-bold mb-2">Chưa có nhận xét nào</p>
                     <p className="text-mute">Hãy là người đầu tiên để lại nhận xét.</p>
                   </div>

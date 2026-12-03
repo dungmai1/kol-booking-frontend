@@ -1,9 +1,9 @@
 'use client';
 
-import { AfButton, AfDrawer } from '@fangxinyan/aster-ui/core';
+import { AfButton, AfDrawer, AfSpinner } from '@fangxinyan/aster-ui/core';
 import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useRef, useState } from 'react';
-import { Loader2, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AlertTriangle, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { ActionButton, DropdownField, TextField } from '@/components/aster-controls';
 import { Header } from '@/components/header';
 import { KOLCard } from '@/components/kol-card';
@@ -16,11 +16,12 @@ import { platformLabel } from '@/lib/bookings/deliverables';
 import { categoryDisplayLabel } from '@/lib/categories/display';
 import { useCategories } from '@/lib/query/queries';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/page-state';
 
 // Only needed after a user action: kept out of the route's first-load JS.
 const KolResultsTable = dynamic(() => import('@/components/kol-results-table').then((m) => m.KolResultsTable), {
   ssr: false,
-  loading: () => <div className="h-64 rounded-md bg-surface-card motion-safe:animate-pulse" />,
+  loading: () => <div className="h-64 rounded-md bg-surface-card kol-shimmer" />,
 });
 const KOLDetailModal = dynamic(() => import('@/components/kol-detail-modal').then((m) => m.KOLDetailModal), {
   ssr: false,
@@ -125,7 +126,7 @@ function DiscoverPageContent() {
           {/* Quick filter strip — horizontally scrollable on mobile */}
           <div className="flex items-center gap-2 overflow-x-auto pb-3 -mx-3 px-3 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <ChipButton
-              className="shrink-0 !text-sm"
+              className="shrink-0"
               active={filters.categoryIds.length === 0}
               onClick={() => search.setFilters({ categoryIds: [] })}
             >
@@ -134,7 +135,7 @@ function DiscoverPageContent() {
             {(categories.data ?? []).slice(0, 12).map((cat) => (
               <ChipButton
                 key={cat.id}
-                className="shrink-0 !text-sm"
+                className="shrink-0"
                 active={filters.categoryIds.includes(cat.id)}
                 onClick={() => search.setFilters({ categoryIds: singleCategory === cat.id ? [] : [cat.id] })}
               >
@@ -147,7 +148,7 @@ function DiscoverPageContent() {
             {PLATFORMS.map((p) => (
               <ChipButton
                 key={p}
-                className="shrink-0 !text-sm"
+                className="shrink-0"
                 active={filters.platforms.includes(p)}
                 onClick={() => search.setFilters({ platforms: singlePlatform === p ? [] : [p] })}
               >
@@ -171,7 +172,7 @@ function DiscoverPageContent() {
                 )}
               </h1>
               {isRefreshing && (
-                <Loader2 className="w-4 h-4 shrink-0 text-mute motion-safe:animate-spin" aria-hidden="true" />
+                <AfSpinner size={16} className="shrink-0 text-mute" />
               )}
             </div>
 
@@ -225,20 +226,27 @@ function DiscoverPageContent() {
           {!data && !results.error ? (
             <DiscoverSkeleton />
           ) : !data ? (
-            <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
-              <p className="text-pin-red text-base font-bold mb-4">Không thể tải danh sách KOL. Vui lòng thử lại.</p>
-              <ActionButton type="button" onClick={() => void results.refetch()} className="btn-pin-secondary !rounded-full">
-                Thử lại
-              </ActionButton>
-            </div>
+            <EmptyState
+              icon={<AlertTriangle className="size-6" aria-hidden="true" />}
+              title="Không thể tải danh sách KOL"
+              description="Vui lòng thử lại."
+              action={(
+                <ActionButton type="button" onClick={() => void results.refetch()} variant="secondary">
+                  Thử lại
+                </ActionButton>
+              )}
+            />
           ) : kols.length === 0 && !isStaleView ? (
-            <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
-              <p className="text-ink text-lg font-bold mb-2">Không tìm thấy KOL phù hợp</p>
-              <p className="text-mute mb-6">Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm</p>
-              <ActionButton type="button" onClick={search.reset} className="btn-pin-primary !rounded-full">
-                Đặt lại tất cả
-              </ActionButton>
-            </div>
+            <EmptyState
+              icon={<SearchX className="size-6" aria-hidden="true" />}
+              title="Không tìm thấy KOL phù hợp"
+              description="Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm"
+              action={(
+                <ActionButton type="button" onClick={search.reset} variant="accent">
+                  Đặt lại tất cả
+                </ActionButton>
+              )}
+            />
           ) : (
             <div
               aria-busy={results.isFetching}
@@ -248,7 +256,7 @@ function DiscoverPageContent() {
               )}
             >
               {view === 'grid' ? (
-                <div className="pin-masonry">
+                <div className="pin-masonry kol-stagger">
                   {kols.map((kol, index) => (
                     <KOLCard key={kol.id} kol={kol} canFavorite={canFavorite} eager={index < EAGER_CARDS} />
                   ))}
@@ -273,10 +281,16 @@ function DiscoverPageContent() {
           open={filtersOpen}
           onOpenChange={setFiltersOpen}
           title="Bộ lọc"
+          description="Thay đổi được áp dụng ngay khi bạn chọn."
           size="md"
           closeLabel="Đóng"
-          className="w-full sm:max-w-sm bg-canvas"
-          bodyClassName="px-4 pb-24"
+          className="kol-filter-drawer w-full sm:max-w-md bg-canvas"
+          bodyClassName="px-5 pt-2 pb-6"
+          footer={(
+            <ActionButton type="button" onClick={() => setFiltersOpen(false)} variant="accent" className="w-full">
+              {data ? `Xem ${totalElements} KOL` : 'Áp dụng'}
+            </ActionButton>
+          )}
         >
           <KolFilterPanel
             filters={filters}
@@ -285,11 +299,6 @@ function DiscoverPageContent() {
             onChange={search.setFilters}
             onClear={search.clearFilters}
           />
-          <div className="sticky bottom-0 -mx-4 mt-6 bg-canvas border-t border-hairline p-4">
-            <ActionButton type="button" onClick={() => setFiltersOpen(false)} className="w-full btn-pin-primary !rounded-full">
-              {data ? `Xem ${totalElements} KOL` : 'Áp dụng'}
-            </ActionButton>
-          </div>
         </AfDrawer>
 
         {selectedKol && <KOLDetailModal kol={selectedKol} onClose={() => setSelectedKol(null)} />}
@@ -312,10 +321,10 @@ function DiscoverSkeleton() {
     <div className="pin-masonry" aria-hidden="true">
       {Array.from({ length: 12 }).map((_, i) => (
         <div key={i} className="flex flex-col">
-          <div className="aspect-[4/5] rounded-md bg-surface-card motion-safe:animate-pulse" />
+          <div className="aspect-[4/5] rounded-md bg-surface-card kol-shimmer" />
           <div className="px-1 pt-2 pb-3 space-y-1.5">
-            <div className="h-3.5 w-3/4 rounded bg-surface-card motion-safe:animate-pulse" />
-            <div className="h-3 w-1/2 rounded bg-surface-card motion-safe:animate-pulse" />
+            <div className="h-3.5 w-3/4 rounded bg-surface-card kol-shimmer" />
+            <div className="h-3 w-1/2 rounded bg-surface-card kol-shimmer" />
           </div>
         </div>
       ))}

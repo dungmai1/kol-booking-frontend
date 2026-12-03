@@ -47,6 +47,22 @@ export function profileStatusBadgeVariant(
   return profileStatusVariant[normalizeProfileStatus(status)];
 }
 
+const profileStatusTone: Record<
+  keyof typeof profileStatusVariant,
+  'neutral' | 'success' | 'warning' | 'danger'
+> = {
+  DRAFT: 'neutral',
+  PENDING_REVIEW: 'warning',
+  SUBMITTED: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+};
+
+/** Aster tag tone for a profile status. */
+export function profileStatusTagTone(status: string): 'neutral' | 'success' | 'warning' | 'danger' {
+  return profileStatusTone[normalizeProfileStatus(status)];
+}
+
 export function profileStatusDisplayLabel(status: string): string {
   return profileStatusLabel[normalizeProfileStatus(status)];
 }

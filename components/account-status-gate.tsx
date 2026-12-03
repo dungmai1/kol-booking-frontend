@@ -51,7 +51,7 @@ export function AccountStatusGate({ children }: { children: React.ReactNode }) {
               ? 'Tài khoản của bạn đã bị admin cấm và không thể sử dụng dịch vụ. Liên hệ hỗ trợ nếu bạn cho rằng đây là nhầm lẫn.'
               : 'Tài khoản này đã bị xoá hoặc vô hiệu hóa. Vui lòng đăng nhập bằng tài khoản khác.'}
           </p>
-          <Link href="/auth/login" className="btn-pin-primary !rounded-full !py-3 w-full justify-center">
+          <Link href="/auth/login" className="btn-pin-primary !py-3 w-full justify-center">
             Về trang đăng nhập
           </Link>
         </div>

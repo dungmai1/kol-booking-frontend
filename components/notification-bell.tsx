@@ -3,7 +3,7 @@
 import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Bell, CheckCheck, Inbox, Loader2 } from 'lucide-react';
+import { Bell, CheckCheck, Inbox } from 'lucide-react';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import {
   notificationIcon,
@@ -11,6 +11,7 @@ import {
   formatRelative,
 } from '@/lib/notifications-meta';
 import type { NotificationResponse } from '@/lib/api/types';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
@@ -99,7 +100,7 @@ export function NotificationBell() {
           <div className="max-h-[440px] overflow-y-auto">
             {isLoadingRecent ? (
               <div className="flex items-center justify-center py-12 text-mute">
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <AfSpinner size={20} />
               </div>
             ) : recent.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 px-6 text-center">

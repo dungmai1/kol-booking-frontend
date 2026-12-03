@@ -4,9 +4,11 @@ import { TextField, ActionButton } from '@/components/aster-controls';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, XCircle } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -66,7 +68,7 @@ function ResetPasswordContent() {
               <p className="text-mute text-sm leading-relaxed mb-6">
                 Không tìm thấy mã đặt lại mật khẩu. Hãy yêu cầu gửi lại email từ trang quên mật khẩu.
               </p>
-              <Link href="/auth/forgot-password" className="btn-pin-primary !rounded-full !py-3 w-full justify-center">
+              <Link href="/auth/forgot-password" className="btn-pin-primary !py-3 w-full justify-center">
                 Gửi lại email đặt lại
               </Link>
             </div>
@@ -150,9 +152,9 @@ function ResetPasswordContent() {
                 <ActionButton
                   type="submit"
                   disabled={isLoading}
-                  className="btn-pin-primary w-full !py-3 !rounded-full text-base"
+                  variant="accent" className="w-full"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLoading && <AfSpinner size={16} />}
                   {isLoading ? 'Đang lưu…' : 'Lưu mật khẩu mới'}
                 </ActionButton>
               </form>
@@ -178,9 +180,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-soft flex items-center justify-center p-4">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       }
     >
       <ResetPasswordContent />

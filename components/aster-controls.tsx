@@ -4,8 +4,32 @@ import { AfButton, AfDatePicker, AfInput, AfSelect, AfTextarea } from '@fangxiny
 import { Children, isValidElement, useRef, type ChangeEventHandler, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Aster press/focus behavior while retaining the calling screen's layout classes. */
-export function ActionButton({ className, type = 'submit', ...props }: ComponentProps<'button'>) {
+type ActionVariant = 'accent' | 'primary' | 'secondary' | 'ghost' | 'subtle' | 'outline' | 'link' | 'danger' | 'destructive';
+
+type ActionButtonProps = ComponentProps<'button'> & {
+  /** Render the full Aster button skin; omit to keep the caller's own layout classes. */
+  variant?: ActionVariant;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  loading?: boolean;
+  block?: boolean;
+};
+
+/**
+ * Aster button. With `variant` it renders the themed Aster skin (accent = brand red);
+ * without it the Aster press/focus behaviour wraps the caller's bespoke layout.
+ */
+export function ActionButton({ className, type = 'submit', variant, size = 'lg', loading, block, ...props }: ActionButtonProps) {
+  if (variant) {
+    return <AfButton
+      {...props}
+      type={type}
+      variant={variant}
+      size={size}
+      loading={loading}
+      block={block}
+      className={cn('kol-action', className)}
+    />;
+  }
   return <AfButton {...props} type={type} variant="ghost" iconOnly={false} className={cn('kol-native-button', className)} />;
 }
 

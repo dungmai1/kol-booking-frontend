@@ -7,7 +7,9 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { authApi } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 /**
  * Login — adapts the Pinterest `modal-card` (DESIGN.md §Components):
@@ -157,9 +159,9 @@ function LoginForm() {
             <ActionButton
               type="submit"
               disabled={isLoading}
-              className="btn-pin-primary w-full !py-3 !rounded-full text-base"
+              variant="accent" className="w-full"
             >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isLoading && <AfSpinner size={16} />}
               {isLoading ? 'Đang đăng nhập…' : 'Tiếp tục'}
             </ActionButton>
           </form>
@@ -180,9 +182,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-soft grid place-items-center">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       }
     >
       <LoginForm />

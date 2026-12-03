@@ -267,36 +267,94 @@
     outline-offset: 2px;
   }
 
-  /* --- Legacy primary button --- */
-  .btn-pin-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-pin-red text-on-dark font-bold rounded-md px-4 py-2.5 text-sm transition-colors;
-  }
-  .btn-pin-primary:hover { background: var(--pin-red-pressed); }
-  .btn-pin-primary:active { background: var(--pin-red-pressed); }
-  .btn-pin-primary:disabled {
-    background: var(--surface-card);
-    color: var(--ash);
-    cursor: not-allowed;
-  }
-
-  /* --- button-secondary (gray-cream) --- */
-  .btn-pin-secondary {
-    @apply inline-flex items-center justify-center gap-2 bg-secondary-bg text-ink font-bold rounded-md px-4 py-2.5 text-sm transition-colors;
-  }
-  .btn-pin-secondary:hover { background: var(--secondary-pressed); }
-
-  /* --- button-tertiary (ghost link) --- */
+  /* --- Link buttons: same skin as Aster AfButton accent / secondary / ghost --- */
+  .btn-pin-primary,
+  .btn-pin-secondary,
   .btn-pin-tertiary {
-    @apply inline-flex items-center justify-center gap-2 text-ink font-bold rounded-md px-4 py-2.5 text-sm transition-colors;
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-sm px-4 py-2.5 select-none;
+    min-height: 40px;
+    border-radius: var(--af-r-btn, 9999px);
+    transition:
+      background-color var(--af-dur-fast, 0.14s) ease,
+      box-shadow var(--af-dur-fast, 0.14s) ease,
+      color var(--af-dur-fast, 0.14s) ease,
+      transform 0.16s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
   }
+  .btn-pin-primary {
+    background: var(--brand-red-action);
+    color: var(--on-dark);
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 0.18),
+      0 0 0 1px color-mix(in srgb, var(--brand-red-action) 74%, var(--ink)),
+      0 1px 2px rgb(0 0 0 / 0.16);
+  }
+  .btn-pin-primary:hover { background: var(--brand-red-pressed); }
+  .btn-pin-secondary {
+    background: var(--canvas);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgb(0 0 0 / 0.04);
+  }
+  .btn-pin-secondary:hover { box-shadow: 0 0 0 1px var(--stone), 0 1px 2px rgb(0 0 0 / 0.06); }
+  .btn-pin-tertiary { color: var(--ink); }
   .btn-pin-tertiary:hover { background: var(--surface-card); }
-
-  /* --- pin-card grid tile (uniform size, full-bleed image, no internal padding) --- */
-  .pin-card {
-    @apply relative overflow-hidden bg-surface-card rounded-md;
+  :is(.btn-pin-primary, .btn-pin-secondary, .btn-pin-tertiary):active:not(:disabled) { transform: scale(0.98); }
+  :is(.btn-pin-primary, .btn-pin-secondary, .btn-pin-tertiary):focus-visible {
+    outline: 2px solid var(--focus-outer);
+    outline-offset: 2px;
   }
-  .pin-card-lg {
-    @apply rounded-[2rem];
+  :is(.btn-pin-primary, .btn-pin-secondary, .btn-pin-tertiary):disabled,
+  :is(.btn-pin-primary, .btn-pin-secondary, .btn-pin-tertiary)[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* --- pin-card: Aster card surface (hairline ring instead of borders) --- */
+  .pin-card {
+    @apply relative overflow-hidden bg-canvas rounded-2xl;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  /* --- Shared Aster surface: hairline ring + soft elevation on hover --- */
+  .kol-surface {
+    box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgb(0 0 0 / 0.03);
+    transition: box-shadow 0.2s ease;
+  }
+  .kol-surface.border,
+  .kol-surface[class*="border-"] { border-color: transparent; }
+
+  /* --- Inline alert / banner (Aster tone surfaces) --- */
+  .kol-alert {
+    --kol-tone: var(--ink);
+    border-radius: 16px;
+    color: color-mix(in srgb, var(--kol-tone) 88%, var(--ink));
+    background: color-mix(in srgb, var(--kol-tone) 7%, var(--canvas));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kol-tone) 22%, transparent);
+    animation: kol-drop-in 0.22s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+  .kol-alert-danger { --kol-tone: var(--brand-red-action); }
+  .kol-alert-warning { --kol-tone: #b45309; }
+  .kol-alert-info { --kol-tone: #1d4ed8; }
+  .kol-alert-success { --kol-tone: #15803d; }
+
+  /* --- Large status tag (hero headers) on top of AfTag md --- */
+  .af-tag.kol-tag-lg { height: 32px; padding: 0 12px; gap: 6px; font-size: 13px; }
+
+  /* --- Aster-like shimmer skeleton (replaces animate-pulse) --- */
+  .kol-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--canvas) 55%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: kol-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes kol-shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
   }
 
   /* --- pin overlay pill (signature gesture: "Cherry red", "Preppy look") --- */
@@ -306,13 +364,84 @@
 
   /* --- filter-chip + filter-chip-active --- */
   .pin-chip {
-    @apply inline-flex items-center bg-surface-card text-ink font-bold rounded-full px-4 py-2 text-sm transition-colors whitespace-nowrap;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold select-none;
+    min-height: 36px;
+    color: var(--ink);
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease,
+      transform 0.16s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
   }
-  .pin-chip:hover { background: var(--secondary-bg); }
+  .pin-chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .pin-chip:active { transform: scale(0.97); }
+  .pin-chip:focus-visible { outline: 2px solid var(--focus-outer); outline-offset: 2px; }
   .pin-chip-active {
-    @apply bg-ink text-on-dark;
+    color: var(--on-dark);
+    background: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
   }
   .pin-chip-active:hover { background: var(--charcoal); }
+
+  /* --- Selectable chip (filters): hairline pill, ink when selected --- */
+  .kol-chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold select-none;
+    height: 36px;
+    color: var(--ink);
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition:
+      background-color 0.14s ease,
+      box-shadow 0.14s ease,
+      color 0.14s ease,
+      transform 0.16s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .kol-chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .kol-chip:active { transform: scale(0.97); }
+  .kol-chip[data-active] {
+    color: var(--on-dark);
+    background: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .kol-chip[data-active]:hover { background: var(--charcoal); }
+  .kol-chip:focus-visible { outline: 2px solid var(--focus-outer); outline-offset: 2px; }
+
+  /* --- Form field skin for bridged native inputs (matches AfInput size lg) --- */
+  .kol-field {
+    @apply w-full px-4 text-sm text-ink outline-none placeholder:text-ash;
+    min-height: 44px;
+    border-radius: 9999px;
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+  input.kol-field { height: 44px; }
+  /* Full-width Aster date picker in forms: same height/shape as other fields. */
+  .af-in-date.w-full { max-width: none; }
+  .af-in-date.w-full .af-in-date__trigger { height: 44px; padding: 0 16px; font-size: 14px; }
+  textarea.kol-field { @apply py-3 leading-relaxed; border-radius: 20px; }
+  .kol-field:hover { box-shadow: inset 0 0 0 1px var(--stone); }
+  .kol-field:focus {
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px color-mix(in srgb, var(--brand-red) 14%, transparent);
+  }
+  .kol-field.kol-field-error,
+  .kol-field.kol-field-error:hover { box-shadow: inset 0 0 0 1.5px var(--brand-red-action); }
+  .kol-field.kol-field-error:focus {
+    box-shadow: inset 0 0 0 1.5px var(--brand-red-action), 0 0 0 4px color-mix(in srgb, var(--brand-red) 18%, transparent);
+  }
+
+  /* --- Numeric range input (filters) --- */
+  .kol-range-input {
+    @apply w-full rounded-xl px-3.5 text-sm text-ink outline-none placeholder:text-ash;
+    height: 44px;
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    font-variant-numeric: tabular-nums;
+    transition: box-shadow 0.14s ease;
+  }
+  .kol-range-input:hover { box-shadow: inset 0 0 0 1px var(--stone); }
+  .kol-range-input:focus {
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px color-mix(in srgb, var(--brand-red) 14%, transparent);
+  }
 
   /* --- search-bar (pill, surface-card by default; flips to canvas when focused) --- */
   .pin-search {
@@ -323,16 +452,29 @@
     border-color: var(--ash);
   }
 
-  /* --- text-input with the signature double-ring focus --- */
+  /* --- text-input: same skin as .kol-field (AfInput lg) --- */
   .pin-input {
-    @apply w-full bg-canvas text-ink placeholder:text-ash rounded-md px-4 py-3 text-base outline-none transition-shadow;
-    border: 1px solid var(--ash);
+    @apply w-full px-4 text-sm text-ink outline-none placeholder:text-ash;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: box-shadow 0.14s ease, background-color 0.14s ease;
   }
+  input.pin-input, select.pin-input { height: 44px; }
+  textarea.pin-input { @apply py-3 leading-relaxed; border-radius: 20px; }
+  .pin-input:hover { box-shadow: inset 0 0 0 1px var(--stone); }
   .pin-input:focus {
-    border: 2px solid var(--ink);
-    box-shadow:
-      0 0 0 2px var(--focus-inner),
-      0 0 0 6px var(--focus-outer);
+    box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px color-mix(in srgb, var(--brand-red) 14%, transparent);
+  }
+  .pin-input:disabled { opacity: 0.55; cursor: not-allowed; background: var(--surface-card); }
+  .pin-input.border-red-500,
+  .pin-input.border-pin-red,
+  .pin-input.border-red-500:hover { box-shadow: inset 0 0 0 1.5px var(--brand-red-action); }
+  .pin-input.border-red-500:focus,
+  .pin-input.border-pin-red:focus {
+    box-shadow: inset 0 0 0 1.5px var(--brand-red-action), 0 0 0 4px color-mix(in srgb, var(--brand-red) 18%, transparent);
   }
 
   /* --- Uniform grid for pin tiles (fixed columns + gutters, equal-size cards) --- */
@@ -346,4 +488,146 @@
   @media (min-width: 1024px) { .pin-masonry { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (min-width: 1440px) { .pin-masonry { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (min-width: 1920px) { .pin-masonry { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+  /* --- Aster empty state, marketplace framing --- */
+  .kol-empty.af-empty-state {
+    gap: 8px;
+    padding: 56px 24px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--hairline-soft);
+  }
+  .kol-empty .af-empty-state__art {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 8px;
+    border-radius: 9999px;
+    color: var(--brand-red-action);
+    background: color-mix(in srgb, var(--brand-red) 10%, transparent);
+  }
+  .kol-empty .af-empty-state__title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .kol-empty .af-empty-state__desc { max-width: 420px; color: var(--mute); font-size: 14px; }
+  .kol-empty .af-empty-state__actions { margin-top: 12px; }
+
+  /* --- Interactive card lift (KOL / product tiles) --- */
+  .kol-lift {
+    transition:
+      transform 0.24s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow 0.24s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  @media (hover: hover) {
+    .kol-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.22);
+    }
+  }
+
+  /* --- Popover / dropdown entrance (Aster overlay motion law) --- */
+  .kol-pop {
+    transform-origin: top right;
+    animation: kol-pop-in 0.18s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+  .kol-drop {
+    animation: kol-drop-in 0.22s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+}
+
+/* =====================================================================
+   Motion: page transitions, staggered reveals, navigation progress.
+   All motion collapses under prefers-reduced-motion.
+   ===================================================================== */
+
+@keyframes kol-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kol-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kol-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.975); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kol-drop-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kol-progress-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
+}
+
+/* Opacity only: a transform here would re-anchor position:fixed descendants. */
+.kol-page {
+  animation: kol-page-in 0.28s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Staggered reveal for direct children (grids of cards, stat rows). */
+.kol-stagger > * {
+  animation: kol-rise-in 0.42s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.kol-stagger > :nth-child(2) { animation-delay: 30ms; }
+.kol-stagger > :nth-child(3) { animation-delay: 60ms; }
+.kol-stagger > :nth-child(4) { animation-delay: 90ms; }
+.kol-stagger > :nth-child(5) { animation-delay: 120ms; }
+.kol-stagger > :nth-child(6) { animation-delay: 150ms; }
+.kol-stagger > :nth-child(7) { animation-delay: 180ms; }
+.kol-stagger > :nth-child(n + 8) { animation-delay: 210ms; }
+
+.kol-route-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.kol-route-progress[data-state='loading'] { opacity: 1; transition-delay: 120ms; }
+.kol-route-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--brand-red-action), var(--brand-red));
+  animation: kol-progress-indeterminate 1.1s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-red) 22%, transparent);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kol-page,
+  .kol-stagger > *,
+  .kol-pop,
+  .kol-drop,
+  .kol-alert,
+  .kol-shimmer {
+    animation: none !important;
+  }
+  .kol-lift,
+  .kol-lift:hover,
+  :is(.btn-pin-primary, .btn-pin-secondary, .btn-pin-tertiary) {
+    transform: none !important;
+    transition: none;
+  }
+  .kol-route-progress::before { animation-duration: 3s; }
+}
+
+/* Admin hero: date-range trigger on the dark band. */
+.kol-admin-range :where(button, .af-field, [role='combobox']) {
+  border-radius: 9999px;
 }

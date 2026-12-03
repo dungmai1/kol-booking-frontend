@@ -3,19 +3,12 @@
 import { ActionButton } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Download,
-  ExternalLink,
-  Loader2,
-  MapPin,
-  Star,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, MapPin, Star, Users } from 'lucide-react';
 import { Header } from '@/components/header';
 import { kolApi } from '@/lib/api/kol';
 import { resolveMediaUrl } from '@/lib/api/client';
 import type { KolProfileResponse } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 const vnd = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -62,9 +55,7 @@ export default function MediaKitPage() {
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -105,7 +96,7 @@ export default function MediaKitPage() {
           <ActionButton
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 btn-pin-primary"
+            variant="accent"
           >
             <Download className="w-4 h-4" />
             Tải PDF
@@ -244,7 +235,7 @@ export default function MediaKitPage() {
         {profile.portfolio.length > 0 && (
           <section className="pin-card mb-6 print:shadow-none print:border print:border-gray-200">
             <h2 className="font-display font-extrabold text-lg text-ink mb-4">Portfolio</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="kol-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {profile.portfolio.map((item) => (
                 <div key={item.id} className="rounded-xl overflow-hidden border border-hairline-soft">
                   {item.mediaUrl && item.mediaType === 'IMAGE' && (

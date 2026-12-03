@@ -1,11 +1,9 @@
 'use client';
 
+import { AfSegmented } from '@fangxinyan/aster-ui/core';
 import { ActionButton } from '@/components/aster-controls';
 import { Header } from '@/components/header';
-import {
-  Star, CheckCircle2, Users, TrendingUp, MapPin, Calendar,
-  MessageSquare, Heart, ArrowLeft, Link as LinkIcon, Loader2,
-} from 'lucide-react';
+import { Star, CheckCircle2, Users, TrendingUp, MapPin, Calendar, MessageSquare, Heart, ArrowLeft, Link as LinkIcon } from 'lucide-react';
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { kolApi } from '@/lib/api/kol';
@@ -17,6 +15,7 @@ import { BookingFormDialog } from '@/components/booking-form';
 import { PortfolioItemCard } from '@/components/portfolio-item-card';
 import { ReviewAuthorLink } from '@/components/review-author-link';
 import { MediaImage } from '@/components/media-image';
+import { PageLoader } from '@/components/page-state';
 
 const tabLabels: Record<string, string> = {
   overview: 'Tổng quan',
@@ -67,9 +66,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
     return (
       <>
         <Header />
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       </>
     );
   }
@@ -78,11 +75,11 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
     return (
       <>
         <Header />
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="min-h-screen flex items-center justify-center bg-surface-card">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Không tìm thấy KOL</h1>
-            <p className="text-gray-600 mb-6">Hồ sơ bạn đang tìm không tồn tại.</p>
-            <Link href="/discover?view=table" className="text-blue-600 hover:text-blue-700 font-medium">
+            <h1 className="text-2xl font-bold text-ink mb-2">Không tìm thấy KOL</h1>
+            <p className="text-mute mb-6">Hồ sơ bạn đang tìm không tồn tại.</p>
+            <Link href="/discover?view=table" className="text-pin-red hover:text-pin-red-pressed font-medium">
               Quay lại danh sách KOL
             </Link>
           </div>
@@ -107,11 +104,11 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-surface-card">
         {/* Hero */}
         <div className="bg-surface-dark py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link href="/discover?view=table" className="inline-flex items-center gap-2 text-white hover:text-brand-red mb-6 transition-colors">
+            <Link href="/discover?view=table" className="inline-flex items-center gap-2 text-on-dark hover:text-brand-red mb-6 transition-colors">
               <ArrowLeft className="w-5 h-5" />
               Quay lại danh sách
             </Link>
@@ -121,21 +118,21 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                 <MediaImage
                   src={profile.avatarUrl}
                   alt={profile.displayName}
-                  className="w-40 h-40 rounded-full border-4 border-white object-cover shadow-xl"
+                  className="w-40 h-40 rounded-full border-4 border-canvas object-cover shadow-xl"
                   fallback={(
-                    <div aria-hidden="true" className="w-40 h-40 rounded-full border-4 border-white bg-white/20 flex items-center justify-center text-5xl font-bold text-white">
+                    <div aria-hidden="true" className="w-40 h-40 rounded-full border-4 border-canvas bg-white/20 flex items-center justify-center text-5xl font-bold text-on-dark">
                       {profile.displayName[0]}
                     </div>
                   )}
                 />
                 {profile.status === 'APPROVED' && (
-                  <div className="absolute bottom-0 right-0 bg-blue-500 text-white rounded-full p-3 border-4 border-white">
+                  <div className="absolute bottom-0 right-0 bg-pin-red text-on-dark rounded-full p-3 border-4 border-canvas">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                 )}
               </div>
 
-              <div className="flex-1 text-white">
+              <div className="flex-1 text-on-dark">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h1 className="text-4xl font-bold mb-1">{profile.displayName}</h1>
@@ -192,25 +189,23 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
             {/* Main */}
             <div className="lg:col-span-2 space-y-6">
               {profile.bio && (
-                <div className="bg-white rounded-lg border border-gray-200 p-6">
-                  <h2 className="text-xl font-bold text-gray-900 mb-3">Giới thiệu</h2>
-                  <p className="text-gray-700 leading-relaxed">{profile.bio}</p>
+                <div className="bg-canvas rounded-lg kol-surface p-6">
+                  <h2 className="text-xl font-bold text-ink mb-3">Giới thiệu</h2>
+                  <p className="text-body leading-relaxed">{profile.bio}</p>
                 </div>
               )}
 
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div className="flex border-b border-gray-200">
-                  {(['overview', 'reviews', 'portfolio'] as const).map(tab => (
-                    <ActionButton
-                      key={tab}
-                      onClick={() => setActiveTab(tab)}
-                      className={`flex-1 px-6 py-4 font-semibold text-center transition-colors ${
-                        activeTab === tab ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      {tabLabels[tab]}
-                    </ActionButton>
-                  ))}
+              <div className="bg-canvas rounded-lg kol-surface overflow-hidden">
+                <div className="border-b border-hairline px-4 pt-2">
+                  <AfSegmented
+                    variant="underline"
+                    size="lg"
+                    block
+                    aria-label="Nội dung hồ sơ"
+                    value={activeTab}
+                    onChange={(tab) => setActiveTab(tab as typeof activeTab)}
+                    options={(['overview', 'reviews', 'portfolio'] as const).map((tab) => ({ value: tab, label: tabLabels[tab] }))}
+                  />
                 </div>
 
                 <div className="p-6">
@@ -218,16 +213,16 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                     <div className="space-y-6">
                       {profile.channels.length > 0 && (
                         <div>
-                          <h3 className="text-lg font-bold text-gray-900 mb-4">Kênh mạng xã hội</h3>
+                          <h3 className="text-lg font-bold text-ink mb-4">Kênh mạng xã hội</h3>
                           <div className="space-y-3">
                             {profile.channels.map(ch => (
-                              <div key={ch.id} className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                              <div key={ch.id} className="flex items-center justify-between bg-surface-card rounded-lg p-3">
                                 <div>
-                                  <span className="font-medium text-gray-900">{ch.platform}</span>
-                                  <span className="text-gray-500 ml-2">@{ch.username}</span>
+                                  <span className="font-medium text-ink">{ch.platform}</span>
+                                  <span className="text-mute ml-2">@{ch.username}</span>
                                 </div>
-                                <div className="text-right text-sm text-gray-600">
-                                  <span className="font-semibold text-gray-900">
+                                <div className="text-right text-sm text-mute">
+                                  <span className="font-semibold text-ink">
                                     {ch.followerCount >= 1_000_000
                                       ? `${(ch.followerCount / 1_000_000).toFixed(1)}M`
                                       : `${(ch.followerCount / 1_000).toFixed(0)}K`}
@@ -242,13 +237,13 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
 
                       {profile.pricingPackages.length > 0 && (
                         <div>
-                          <h3 className="text-lg font-bold text-gray-900 mb-4">Bảng giá</h3>
+                          <h3 className="text-lg font-bold text-ink mb-4">Bảng giá</h3>
                           <div className="grid grid-cols-2 gap-3">
                             {profile.pricingPackages.map(pkg => (
-                              <div key={pkg.id} className="border-2 border-blue-100 rounded-lg p-4">
-                                <p className="text-xs text-gray-500 mb-1">{pkg.type} — {pkg.platform}</p>
-                                <p className="text-xl font-bold text-blue-600">{vnd.format(pkg.price)}</p>
-                                {pkg.description && <p className="text-sm text-gray-600 mt-1">{pkg.description}</p>}
+                              <div key={pkg.id} className="border-2 border-pin-red/15 rounded-lg p-4">
+                                <p className="text-xs text-mute mb-1">{pkg.type} — {pkg.platform}</p>
+                                <p className="text-xl font-bold text-pin-red">{vnd.format(pkg.price)}</p>
+                                {pkg.description && <p className="text-sm text-mute mt-1">{pkg.description}</p>}
                               </div>
                             ))}
                           </div>
@@ -258,26 +253,26 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                   )}
 
                   {activeTab === 'reviews' && (
-                    <div className="space-y-4">
+                    <div className="kol-stagger space-y-4">
                       {reviews.length > 0 ? reviews.map(review => (
-                        <div key={review.id} className="border border-gray-200 rounded-lg p-4">
+                        <div key={review.id} className="border border-hairline rounded-lg p-4">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <ReviewAuthorLink review={review} className="font-semibold text-gray-900 hover:text-pin-red transition-colors" />
-                              <p className="text-xs text-gray-500">
+                              <ReviewAuthorLink review={review} className="font-semibold text-ink hover:text-pin-red transition-colors" />
+                              <p className="text-xs text-mute">
                                 {new Date(review.createdAt).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' })}
                               </p>
                             </div>
                             <div className="flex items-center gap-0.5">
                               {Array.from({ length: 5 }).map((_, i) => (
-                                <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                                <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-stone'}`} />
                               ))}
                             </div>
                           </div>
-                          <p className="text-gray-700">{review.comment}</p>
+                          <p className="text-body">{review.comment}</p>
                         </div>
                       )) : (
-                        <p className="text-gray-600 text-center py-8">Chưa có nhận xét nào</p>
+                        <p className="text-mute text-center py-8">Chưa có nhận xét nào</p>
                       )}
                     </div>
                   )}
@@ -292,8 +287,8 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                         </div>
                       ) : (
                         <div className="text-center py-8">
-                          <LinkIcon className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                          <p className="text-gray-600">Chưa có portfolio</p>
+                          <LinkIcon className="w-12 h-12 text-stone mx-auto mb-4" />
+                          <p className="text-mute">Chưa có portfolio</p>
                         </div>
                       )}
                     </div>
@@ -305,39 +300,39 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
             {/* Sidebar */}
             <div className="lg:col-span-1 space-y-6">
               {/* Rating summary */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-20">
-                <h3 className="font-bold text-gray-900 mb-4">Tổng quan đánh giá</h3>
+              <div className="bg-canvas rounded-lg kol-surface p-6 sticky top-20">
+                <h3 className="font-bold text-ink mb-4">Tổng quan đánh giá</h3>
                 <div className="flex items-center gap-4 mb-4">
-                  <p className="text-4xl font-bold text-gray-900">
+                  <p className="text-4xl font-bold text-ink">
                     {profile.avgRating > 0 ? profile.avgRating.toFixed(1) : '—'}
                   </p>
                   <div>
                     <div className="flex gap-0.5">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className={`w-5 h-5 ${i < Math.floor(profile.avgRating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                        <Star key={i} className={`w-5 h-5 ${i < Math.floor(profile.avgRating) ? 'fill-yellow-400 text-yellow-400' : 'text-stone'}`} />
                       ))}
                     </div>
-                    <p className="text-sm text-gray-600 mt-1">{profile.reviewCount} nhận xét</p>
+                    <p className="text-sm text-mute mt-1">{profile.reviewCount} nhận xét</p>
                   </div>
                 </div>
                 <div className="space-y-2">
                   {ratingBreakdown.map(({ rating, count }) => (
                     <div key={rating} className="flex items-center gap-2">
-                      <span className="text-sm text-gray-600 w-6">{rating}★</span>
-                      <div className="flex-1 bg-gray-200 rounded-full h-2 overflow-hidden">
+                      <span className="text-sm text-mute w-6">{rating}★</span>
+                      <div className="flex-1 bg-secondary-pressed rounded-full h-2 overflow-hidden">
                         <div
                           className="bg-yellow-400 h-full rounded-full"
                           style={{ width: `${profile.reviewCount > 0 ? (count / profile.reviewCount) * 100 : 0}%` }}
                         />
                       </div>
-                      <span className="text-sm text-gray-500 w-5 text-right">{count}</span>
+                      <span className="text-sm text-mute w-5 text-right">{count}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-3">
+              <div className="bg-canvas rounded-lg kol-surface p-6 space-y-3">
                 {isAuthenticated && user?.role === 'BRAND' && (
                   <BookingFormDialog
                     kolProfileId={profile.id}
@@ -346,7 +341,7 @@ export default function KOLProfileDetailPage({ params }: { params: Promise<{ id:
                     triggerLabel="Đặt ngay"
                   />
                 )}
-                <ActionButton className="w-full border-2 border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+                <ActionButton className="w-full border-2 border-hairline text-body hover:bg-surface-card font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
                   <MessageSquare className="w-5 h-5" />
                   Gửi tin nhắn
                 </ActionButton>

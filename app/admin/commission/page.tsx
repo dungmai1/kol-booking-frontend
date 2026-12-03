@@ -19,7 +19,7 @@ import { adminApi } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
 import type { AdminCommissionSummary, AdminCommissionTransaction, AdminRevenueStats } from '@/lib/api/types';
 import { PaginationBar } from '@/components/pagination-bar';
-import { AfBreadcrumb } from '@fangxinyan/aster-ui/core';
+import { AfBreadcrumb, AfTag } from '@fangxinyan/aster-ui/core';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MarketplaceTable } from '@/components/aster-table';
@@ -177,13 +177,13 @@ export default function AdminCommissionPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 inline-flex items-center gap-2">
+        <div className="kol-alert kol-alert-danger px-4 py-3 text-sm inline-flex items-center gap-2">
           <AlertCircle className="w-4 h-4" /> {error}
         </div>
       )}
 
       {/* Summary cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
@@ -239,7 +239,7 @@ export default function AdminCommissionPage() {
         </CardHeader>
         <CardContent>
           {ledgerError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 mb-4 flex items-center gap-2">
+            <div className="kol-alert kol-alert-danger px-4 py-3 text-sm mb-4 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" /> {ledgerError}
             </div>
           )}
@@ -327,9 +327,9 @@ export default function AdminCommissionPage() {
                         <span className="block text-[11px] text-mute">{pct}%</span>
                       </div>,
                       <>
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-surface-soft text-ink border border-hairline">
+                        <AfTag tone="neutral" shape="pill" size="sm" className="font-semibold">
                           {statusLabel}
-                        </span>
+                        </AfTag>
                       </>,
                     ],
                   };

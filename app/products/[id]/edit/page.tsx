@@ -3,13 +3,14 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, XCircle } from 'lucide-react';
+import { ArrowLeft, XCircle } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ProductForm } from '@/components/product-form';
 import { productsApi } from '@/lib/api/products';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
 import type { ProductCreateRequest, ProductResponse } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idStr } = use(params);
@@ -68,9 +69,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -82,7 +81,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         <main className="max-w-[640px] mx-auto px-4 py-20 text-center">
           <XCircle className="w-12 h-12 text-pin-red mx-auto mb-4" />
           <h1 className="font-display font-extrabold text-2xl text-ink mb-3">Không tìm thấy sản phẩm</h1>
-          <Link href="/products/manage" className="btn-pin-primary !rounded-full">Tin của tôi</Link>
+          <Link href="/products/manage" className="btn-pin-primary">Tin của tôi</Link>
         </main>
       </div>
     );
@@ -99,7 +98,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         <h1 className="font-display font-extrabold text-2xl md:text-3xl text-ink mb-1">Chỉnh sửa tin đăng</h1>
         <p className="text-mute mb-6">Cập nhật thông tin chiến dịch. Chỉ những trường bạn thay đổi mới được lưu.</p>
 
-        <div className="bg-canvas rounded-2xl border border-hairline p-6">
+        <div>
           <ProductForm
             initial={product}
             submitLabel="Lưu thay đổi"

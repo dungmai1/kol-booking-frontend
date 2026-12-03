@@ -4,10 +4,12 @@ import { ActionButton, TextField } from '@/components/aster-controls';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Mail, Loader2, CheckCircle2, LogOut } from 'lucide-react';
+import { Mail, CheckCircle2, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { authApi } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -138,9 +140,9 @@ function CheckEmailContent() {
             <ActionButton
               type="submit"
               disabled={sending || cooldown > 0}
-              className="btn-pin-secondary !rounded-full w-full justify-center disabled:opacity-50"
+              variant="secondary" className="w-full"
             >
-              {sending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {sending && <AfSpinner size={16} />}
               {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại email xác nhận'}
             </ActionButton>
           </form>
@@ -151,7 +153,7 @@ function CheckEmailContent() {
             disabled={loggingOut}
             className="inline-flex items-center justify-center gap-2 text-sm font-bold text-ink hover:text-pin-red disabled:opacity-50"
           >
-            {loggingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+            {loggingOut ? <AfSpinner size={16} /> : <LogOut className="w-4 h-4" />}
             Đăng xuất và dùng tài khoản khác
           </ActionButton>
         </div>
@@ -164,9 +166,7 @@ export default function CheckEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-soft flex items-center justify-center p-4">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       }
     >
       <CheckEmailContent />

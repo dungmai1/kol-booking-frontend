@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
-import { Eye, EyeOff, Loader2, Building2, Star } from 'lucide-react';
+import { Eye, EyeOff, Building2, Star } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { TermsContent } from '@/components/legal/terms-content';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
 
 type Role = 'BRAND' | 'KOL';
 
@@ -218,7 +219,7 @@ export default function RegisterPage() {
                       <div
                         key={seg}
                         className={`h-1.5 flex-1 rounded-full transition-colors ${
-                          seg <= meta.segments ? meta.color : 'bg-gray-200'
+                          seg <= meta.segments ? meta.color : 'bg-secondary-pressed'
                         }`}
                       />
                     ))}
@@ -291,7 +292,7 @@ export default function RegisterPage() {
                           setTermsError('');
                           setTermsOpen(false);
                         }}
-                        className="btn-pin-primary w-full !py-3 !rounded-full text-base"
+                        variant="accent" className="w-full"
                       >
                         Tôi đã đọc và đồng ý
                       </ActionButton>
@@ -302,8 +303,8 @@ export default function RegisterPage() {
               {termsError && <p className="text-xs text-red-600 mt-2">{termsError}</p>}
             </div>
 
-            <ActionButton type="submit" disabled={isLoading} className="btn-pin-primary w-full !py-3 !rounded-full text-base">
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            <ActionButton type="submit" disabled={isLoading} variant="accent" className="w-full">
+              {isLoading && <AfSpinner size={16} />}
               {isLoading ? 'Đang tạo tài khoản…' : 'Tiếp tục'}
             </ActionButton>
           </form>

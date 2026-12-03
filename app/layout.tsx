@@ -5,6 +5,7 @@ import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import { EmailVerificationGate } from '@/components/email-verification-gate'
 import { AccountStatusGate } from '@/components/account-status-gate'
 import { AsterUIProvider } from '@/components/aster-ui-provider'
+import { RouteProgress } from '@/components/route-progress'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import './globals.css'
@@ -36,6 +37,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AsterUIProvider>
+          <RouteProgress />
           <AuthProvider>
             <NotificationsProvider>
               <AccountStatusGate>

@@ -3,8 +3,9 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, XCircle, Loader2, ArrowRight, ReceiptText } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, ReceiptText } from 'lucide-react';
 import { Header } from '@/components/header';
+import { PageLoader } from '@/components/page-state';
 
 /**
  * Landing page the VNPay `Return` callback redirects the browser to after the
@@ -56,12 +57,12 @@ function PaymentResultBody() {
 
         <div className="flex flex-col gap-3">
           {bookingId ? (
-            <Link href={`/bookings/${bookingId}`} className="btn-pin-primary !rounded-full justify-center">
+            <Link href={`/bookings/${bookingId}`} className="btn-pin-primary justify-center">
               <ReceiptText className="w-4 h-4" />
               Xem chi tiết đơn #{bookingId}
             </Link>
           ) : (
-            <Link href="/bookings" className="btn-pin-primary !rounded-full justify-center">
+            <Link href="/bookings" className="btn-pin-primary justify-center">
               Về danh sách đơn
               <ArrowRight className="w-4 h-4" />
             </Link>
@@ -86,9 +87,7 @@ export default function PaymentResultPage() {
       <Header />
       <Suspense
         fallback={
-          <div className="grid place-items-center py-32">
-            <Loader2 className="w-8 h-8 animate-spin text-ink" />
-          </div>
+          <PageLoader />
         }
       >
         <PaymentResultBody />

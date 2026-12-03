@@ -13,7 +13,7 @@ export function KolResultsTable({ kols, onPreview }: {
   onPreview: (kol: KolSummaryResponse) => void;
 }) {
   return (
-    <div className="bg-canvas rounded-md border border-hairline overflow-x-auto">
+    <div className="bg-canvas rounded-md kol-surface overflow-x-auto">
       <MarketplaceTable
         label="Danh sách hồ sơ KOL"
         headers={[

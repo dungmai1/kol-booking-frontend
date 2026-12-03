@@ -80,7 +80,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
           <div className="text-center max-w-sm">
             <h1 className="font-display font-bold text-ink text-[28px] tracking-tight mb-2">Không tìm thấy KOL</h1>
             <p className="text-mute mb-6">{error}</p>
-            <Link href="/discover" className="btn-pin-primary !rounded-full">← Quay lại tìm kiếm</Link>
+            <Link href="/discover" className="btn-pin-primary">← Quay lại tìm kiếm</Link>
           </div>
         </div>
       </>
@@ -95,7 +95,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
       <main className="min-h-screen bg-surface-soft">
         {isOwnerPreview && (
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-6">
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div className="kol-alert kol-alert-warning px-4 py-3 text-sm">
               Hồ sơ của bạn chưa được công khai hoặc chưa được phê duyệt.{' '}
               <Link href="/kol-dashboard/profile" className="font-bold underline hover:text-pin-red">
                 Hoàn thiện hồ sơ tại đây
@@ -164,12 +164,12 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
               {kol.channels.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
                   {kol.channels.slice(0, 3).map((ch) => (
-                    <div key={ch.id} className="bg-canvas rounded-md border border-hairline p-4">
+                    <div key={ch.id} className="bg-canvas rounded-md kol-surface p-4">
                       <p className="text-xs text-mute font-bold uppercase tracking-wider mb-1">{PLATFORM_GLYPH[ch.platform] ?? ch.platform.slice(0, 2)} · {ch.platform}</p>
                       <p className="font-display font-bold text-ink text-[22px] tracking-tight">{formatFollowers(ch.followerCount)}</p>
                     </div>
                   ))}
-                  <div className="bg-canvas rounded-md border border-hairline p-4">
+                  <div className="bg-canvas rounded-md kol-surface p-4">
                     <p className="text-xs text-mute font-bold uppercase tracking-wider mb-1">Đánh giá</p>
                     <div className="flex items-baseline gap-1">
                       <p className="font-display font-bold text-ink text-[22px] tracking-tight">{kol.avgRating > 0 ? kol.avgRating.toFixed(1) : '—'}</p>
@@ -180,7 +180,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
               )}
 
               {/* Booking summary card (mobile-friendly inline) */}
-              <div className="mt-6 bg-canvas rounded-md border border-hairline p-5 lg:hidden">
+              <div className="mt-6 bg-canvas rounded-md kol-surface p-5 lg:hidden">
                 {minPrice !== null && (
                   <p className="text-xs text-mute font-bold uppercase tracking-wider mb-2">Bắt đầu từ</p>
                 )}
@@ -194,7 +194,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                       kolName={kol.displayName}
                       defaultBudget={minPrice ?? undefined}
                       triggerLabel="Đặt ngay"
-                      triggerClassName="btn-pin-primary !rounded-full w-full !py-3"
+                      triggerClassName="btn-pin-primary w-full !py-3"
                     />
                   ) : (
                     <p className="text-center text-xs font-bold text-pin-red bg-surface-card rounded-md p-3">
@@ -202,7 +202,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                     </p>
                   )
                 ) : isAuthenticated && user?.role === 'KOL' && user?.userId === kol.userId ? (
-                  <Link href="/kol-dashboard/profile" className="btn-pin-secondary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/kol-dashboard/profile" className="btn-pin-secondary w-full !py-3 justify-center">
                     Chỉnh sửa bảng giá
                   </Link>
                 ) : isAuthenticated && user?.role === 'KOL' ? (
@@ -210,7 +210,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                     Chỉ tài khoản Brand mới có thể đặt lịch
                   </p>
                 ) : !isAuthenticated ? (
-                  <Link href="/auth/login" className="btn-pin-primary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/auth/login" className="btn-pin-primary w-full !py-3 justify-center">
                     Đăng nhập để đặt
                   </Link>
                 ) : null}
@@ -224,7 +224,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
             <div className="lg:col-span-2 space-y-6">
               {/* Channels */}
               {kol.channels.length > 0 && (
-                <div className="bg-canvas rounded-md border border-hairline p-8">
+                <div className="bg-canvas rounded-md kol-surface p-8">
                   <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">Kênh mạng xã hội</h2>
                   <ul className="divide-y divide-hairline-soft">
                     {kol.channels.map((ch) => (
@@ -253,9 +253,9 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
 
               {/* Portfolio — masonry-style mini grid */}
               {kol.portfolio.length > 0 && (
-                <div className="bg-canvas rounded-md border border-hairline p-8">
+                <div className="bg-canvas rounded-md kol-surface p-8">
                   <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">Portfolio</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {kol.portfolio.map((item) => (
                       <PortfolioItemCard key={item.id} item={item} variant="grid" />
                     ))}
@@ -264,7 +264,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
               )}
 
               {/* Reviews */}
-              <div className="bg-canvas rounded-md border border-hairline p-8">
+              <div className="bg-canvas rounded-md kol-surface p-8">
                 <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">
                   Đánh giá <span className="text-mute font-normal text-base">({kol.reviewCount})</span>
                 </h2>
@@ -286,7 +286,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
 
             {/* Right rail — sticky booking card */}
             <aside className="hidden lg:block">
-              <div className="sticky top-20 bg-canvas rounded-md border border-hairline p-6">
+              <div className="sticky top-20 bg-canvas rounded-md kol-surface p-6">
                 <h3 className="font-display font-bold text-ink text-[18px] mb-4">Bảng giá</h3>
 
                 {kol.pricingPackages.length > 0 ? (
@@ -312,7 +312,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                       kolName={kol.displayName}
                       defaultBudget={minPrice ?? undefined}
                       triggerLabel="Đặt ngay"
-                      triggerClassName="btn-pin-primary !rounded-full w-full !py-3"
+                      triggerClassName="btn-pin-primary w-full !py-3"
                     />
                   ) : (
                     <p className="text-center text-xs font-bold text-pin-red bg-surface-card rounded-md p-3">
@@ -320,7 +320,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                     </p>
                   )
                 ) : isAuthenticated && user?.role === 'KOL' && user?.userId === kol.userId ? (
-                  <Link href="/kol-dashboard/profile" className="btn-pin-secondary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/kol-dashboard/profile" className="btn-pin-secondary w-full !py-3 justify-center">
                     Chỉnh sửa bảng giá
                   </Link>
                 ) : isAuthenticated && user?.role === 'KOL' ? (
@@ -328,7 +328,7 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                     Chỉ tài khoản Brand mới có thể đặt lịch
                   </p>
                 ) : !isAuthenticated ? (
-                  <Link href="/auth/login" className="btn-pin-primary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/auth/login" className="btn-pin-primary w-full !py-3 justify-center">
                     Đăng nhập để đặt
                   </Link>
                 ) : null}

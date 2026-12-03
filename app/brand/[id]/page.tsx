@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
 import { ReviewListItem } from '@/components/review-list-item';
 import { BrandPublicHero } from '@/components/brand-public-hero';
 import { Header } from '@/components/header';
@@ -12,6 +11,7 @@ import { productsApi } from '@/lib/api/products';
 import { reviewsApi } from '@/lib/api/reviews';
 import type { BrandPublicResponse, ProductResponse, ReviewResponse } from '@/lib/api/types';
 import { useAuth } from '@/contexts/AuthContext';
+import { PageLoader } from '@/components/page-state';
 
 export default function BrandProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idStr } = use(params);
@@ -71,9 +71,7 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
     return (
       <>
         <Header />
-        <div className="min-h-screen flex items-center justify-center bg-surface-soft">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       </>
     );
   }
@@ -88,7 +86,7 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
               Không tìm thấy thương hiệu
             </h1>
             <p className="text-mute mb-6">{error}</p>
-            <Link href="/products" className="btn-pin-primary !rounded-full">
+            <Link href="/products" className="btn-pin-primary">
               ← Xem chiến dịch
             </Link>
           </div>
@@ -105,7 +103,7 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
       <main className="min-h-screen bg-surface-soft">
         {isOwnerPreview && isOwner && (
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pt-6">
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div className="kol-alert kol-alert-warning px-4 py-3 text-sm">
               Hồ sơ của bạn chưa được công khai hoặc chưa được phê duyệt.{' '}
               <Link href="/profile" className="font-bold underline hover:text-pin-red">
                 Hoàn thiện hồ sơ tại đây
@@ -136,12 +134,12 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
         <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <div className="bg-canvas rounded-md border border-hairline p-8">
+              <div className="bg-canvas rounded-md kol-surface p-8">
                 <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">
                   Chiến dịch đang mở
                 </h2>
                 {products.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {products.map((product) => (
                       <ProductCard key={product.id} product={product} />
                     ))}
@@ -151,7 +149,7 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
                 )}
               </div>
 
-              <div className="bg-canvas rounded-md border border-hairline p-8">
+              <div className="bg-canvas rounded-md kol-surface p-8">
                 <h2 className="font-display font-bold text-ink text-[22px] tracking-tight mb-5">
                   Đánh giá <span className="text-mute font-normal text-base">({brand.reviewCount})</span>
                 </h2>
@@ -168,23 +166,23 @@ export default function BrandProfilePage({ params }: { params: Promise<{ id: str
             </div>
 
             <aside className="hidden lg:block">
-              <div className="sticky top-20 bg-canvas rounded-md border border-hairline p-6">
+              <div className="sticky top-20 bg-canvas rounded-md kol-surface p-6">
                 <h3 className="font-display font-bold text-ink text-[18px] mb-4">Hợp tác với thương hiệu</h3>
                 {user?.role === 'KOL' ? (
                   <>
                     <p className="text-sm text-body leading-relaxed mb-4">
                       Xem các chiến dịch đang mở và ứng tuyển trực tiếp từ trang chi tiết chiến dịch.
                     </p>
-                    <Link href="/products" className="btn-pin-primary !rounded-full w-full !py-3 justify-center">
+                    <Link href="/products" className="btn-pin-primary w-full !py-3 justify-center">
                       Khám phá chiến dịch
                     </Link>
                   </>
                 ) : isOwner ? (
-                  <Link href="/profile" className="btn-pin-secondary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/profile" className="btn-pin-secondary w-full !py-3 justify-center">
                     Chỉnh sửa hồ sơ
                   </Link>
                 ) : !user ? (
-                  <Link href="/auth/login" className="btn-pin-primary !rounded-full w-full !py-3 justify-center">
+                  <Link href="/auth/login" className="btn-pin-primary w-full !py-3 justify-center">
                     Đăng nhập
                   </Link>
                 ) : (

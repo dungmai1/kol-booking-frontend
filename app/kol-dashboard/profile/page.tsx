@@ -4,11 +4,8 @@ import { MarketplaceTable } from '@/components/aster-table';
 import { FilePickButton, ActionButton } from '@/components/aster-controls';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
-import {
-  Plus, Trash2, Save, Send, AlertCircle, CheckCircle2,
-  Loader2, Image as ImageIcon, Video, ExternalLink, Upload,
-} from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
+import { Plus, Trash2, Save, Send, AlertCircle, CheckCircle2, Image as ImageIcon, Video, ExternalLink, Upload } from 'lucide-react';
 
 import { Header } from '@/components/header';
 import { PortfolioItemCard, PortfolioMediaPreview } from '@/components/portfolio-item-card';
@@ -37,7 +34,7 @@ import type {
 import {
   canSubmitProfile,
   isPendingReview,
-  profileStatusBadgeVariant,
+  profileStatusTagTone,
   profileStatusDisplayLabel,
 } from '@/lib/profile-status';
 
@@ -449,14 +446,14 @@ export default function KolProfileEditPage() {
             <h1 className="font-display font-bold text-ink text-[28px] lg:text-[36px] tracking-[-0.6px]">
               Hồ sơ KOL của tôi
             </h1>
-            <Badge variant={profileStatusBadgeVariant(profile.status)} className="text-sm">
+            <Badge tone={profileStatusTagTone(profile.status)} className="text-sm">
               {profileStatusDisplayLabel(profile.status)}
             </Badge>
           </div>
           <p className="text-mute mt-2">Quản lý thông tin hiển thị, kênh mạng xã hội, gói giá và portfolio.</p>
 
           {profile.status === 'REJECTED' && profile.rejectReason && (
-            <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-4 flex gap-3">
+            <div className="kol-alert kol-alert-danger mt-4 p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-bold text-red-700">Hồ sơ bị từ chối</p>
@@ -466,7 +463,7 @@ export default function KolProfileEditPage() {
           )}
 
           {!isComplete && canSubmitProfile(profile.status) && (
-            <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 flex gap-3">
+            <div className="kol-alert kol-alert-warning mt-4 p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-bold text-amber-700">Hồ sơ chưa hoàn chỉnh</p>
@@ -514,7 +511,7 @@ export default function KolProfileEditPage() {
                       </div>
                       <div className="flex flex-col gap-2">
                         <FilePickButton
-                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold"
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md kol-surface bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold"
                           accept={ACCEPTED_IMAGE_ACCEPT} onFileChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) void uploadImage(file, 'avatar');
@@ -522,7 +519,7 @@ export default function KolProfileEditPage() {
                             }}
                           disabled={avatarUploading}
                         >
-                          {avatarUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          {avatarUploading ? <AfSpinner size={16} /> : <Upload className="w-4 h-4" />}
                           Tải ảnh lên
                         </FilePickButton>
                         <Input
@@ -549,7 +546,7 @@ export default function KolProfileEditPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <FilePickButton
-                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold whitespace-nowrap"
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-md kol-surface bg-canvas hover:bg-surface-card cursor-pointer text-sm font-semibold whitespace-nowrap"
                           accept={ACCEPTED_IMAGE_ACCEPT} onFileChange={(e) => {
                               const file = e.target.files?.[0];
                               if (file) void uploadImage(file, 'cover');
@@ -557,7 +554,7 @@ export default function KolProfileEditPage() {
                             }}
                           disabled={coverUploading}
                         >
-                          {coverUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          {coverUploading ? <AfSpinner size={16} /> : <Upload className="w-4 h-4" />}
                           Tải ảnh lên
                         </FilePickButton>
                         <Input
@@ -880,7 +877,7 @@ export default function KolProfileEditPage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-sm">
             <span className="text-mute">Trạng thái:</span>
-            <Badge variant={profileStatusBadgeVariant(profile.status)}>{profileStatusDisplayLabel(profile.status)}</Badge>
+            <Badge tone={profileStatusTagTone(profile.status)}>{profileStatusDisplayLabel(profile.status)}</Badge>
             {isPendingReview(profile.status) && (
               <span className="text-mute hidden sm:inline">Hồ sơ đang chờ quản trị viên duyệt.</span>
             )}
@@ -891,7 +888,7 @@ export default function KolProfileEditPage() {
               disabled={isSaving || avatarUploading || coverUploading}
               variant="outline"
             >
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {isSaving ? <AfSpinner size={16} /> : <Save className="w-4 h-4" />}
               Lưu thay đổi
             </Button>
             {showSubmit && (
@@ -900,7 +897,7 @@ export default function KolProfileEditPage() {
                 disabled={isSubmitting || !canSubmit}
                 title={!canSubmit ? 'Cần đủ kênh, gói và portfolio' : undefined}
               >
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                {isSubmitting ? <AfSpinner size={16} /> : <Send className="w-4 h-4" />}
                 Gửi duyệt
               </Button>
             )}
@@ -984,7 +981,7 @@ function ChannelDialog({ onSubmit }: { onSubmit: (data: CreateChannelRequest) =>
         </label>
         <DialogFooter>
           <Button type="submit" disabled={busy}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {busy ? <AfSpinner size={16} /> : <Plus className="w-4 h-4" />}
             Thêm kênh
           </Button>
         </DialogFooter>
@@ -1066,7 +1063,7 @@ function PackageDialog({ onSubmit }: { onSubmit: (data: CreatePackageRequest) =>
         </div>
         <DialogFooter>
           <Button type="submit" disabled={busy}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {busy ? <AfSpinner size={16} /> : <Plus className="w-4 h-4" />}
             Thêm gói
           </Button>
         </DialogFooter>
@@ -1149,7 +1146,7 @@ function PortfolioDialog({ onSubmit }: { onSubmit: (data: CreatePortfolioItemReq
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input id="po-url" className="min-w-0" value={mediaUrl} maxLength={500} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/… hoặc link ảnh/mp4" />
             <FilePickButton
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-surface-card cursor-pointer sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md kol-surface bg-canvas px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-surface-card cursor-pointer sm:w-auto"
               accept={mediaType === 'VIDEO' ? ACCEPTED_VIDEO_ACCEPT : ACCEPTED_IMAGE_ACCEPT}
                 onFileChange={(e) => {
                   const file = e.target.files?.[0];
@@ -1158,7 +1155,7 @@ function PortfolioDialog({ onSubmit }: { onSubmit: (data: CreatePortfolioItemReq
                 }}
               disabled={uploading}
             >
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              {uploading ? <AfSpinner size={16} /> : <Upload className="w-4 h-4" />}
               Tải lên
             </FilePickButton>
           </div>
@@ -1170,7 +1167,7 @@ function PortfolioDialog({ onSubmit }: { onSubmit: (data: CreatePortfolioItemReq
         </div>
         <DialogFooter>
           <Button type="submit" disabled={busy}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {busy ? <AfSpinner size={16} /> : <Plus className="w-4 h-4" />}
             Thêm
           </Button>
         </DialogFooter>

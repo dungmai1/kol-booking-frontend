@@ -14,10 +14,12 @@ export const PRODUCT_STATUS_LABEL: Record<ProductStatus, string> = {
   CLOSED: 'Đã đóng',
 };
 
-/** Tailwind class pair (bg + text + border) for a product status badge. */
-export const PRODUCT_STATUS_CLASS: Record<ProductStatus, string> = {
-  OPEN: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  CLOSED: 'bg-gray-100 text-gray-600 border-gray-200',
+export type StatusTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+
+/** Aster tag tone per product status. */
+export const PRODUCT_STATUS_TONE: Record<ProductStatus, StatusTone> = {
+  OPEN: 'success',
+  CLOSED: 'neutral',
 };
 
 export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
@@ -30,14 +32,15 @@ export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   BOOKING_CANCELLED: 'Đặt lịch bị hủy',
 };
 
-export const APPLICATION_STATUS_CLASS: Record<ApplicationStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-  SHORTLISTED: 'bg-amber-50 text-amber-700 border-amber-200',
-  COUNTER_OFFERED: 'bg-orange-50 text-orange-700 border-orange-300',
-  ACCEPTED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  REJECTED: 'bg-red-50 text-red-700 border-red-200',
-  WITHDRAWN: 'bg-gray-100 text-gray-600 border-gray-200',
-  BOOKING_CANCELLED: 'bg-gray-100 text-gray-500 border-gray-200',
+/** Aster tag tone per application status. */
+export const APPLICATION_STATUS_TONE: Record<ApplicationStatus, StatusTone> = {
+  PENDING: 'warning',
+  SHORTLISTED: 'warning',
+  COUNTER_OFFERED: 'info',
+  ACCEPTED: 'success',
+  REJECTED: 'danger',
+  WITHDRAWN: 'neutral',
+  BOOKING_CANCELLED: 'neutral',
 };
 
 export const TOP_BY_OPTIONS: { value: TopApplicantsBy; label: string }[] = [

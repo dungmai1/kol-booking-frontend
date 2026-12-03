@@ -3,28 +3,9 @@
 import { MarketplaceTable } from '@/components/aster-table';
 import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Search,
-  Ban,
-  ShieldCheck,
-  Inbox,
-  Loader2,
-  RefreshCw,
-  AlertCircle,
-  X as XIcon,
-  ExternalLink,
-  Eye,
-  Mail,
-  User,
-  Shield,
-  Calendar,
-  Hash,
-  BadgeCheck,
-  Trash2,
-  UserPlus,
-} from 'lucide-react';
+import { Search, Ban, ShieldCheck, Inbox, RefreshCw, AlertCircle, X as XIcon, ExternalLink, Eye, Mail, User, Shield, Calendar, Hash, BadgeCheck, Trash2, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { afMessage as toast, AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -66,10 +47,10 @@ const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: 'INACTIVE', label: 'Đã xoá' },
 ];
 
-const ROLE_BADGE: Record<Role, string> = {
-  ADMIN: 'bg-pin-red text-on-dark',
-  BRAND: 'bg-sky-100 text-sky-700 border border-sky-200',
-  KOL: 'bg-violet-100 text-violet-700 border border-violet-200',
+const ROLE_TONE: Record<Role, 'accent' | 'info' | 'neutral'> = {
+  ADMIN: 'accent',
+  BRAND: 'info',
+  KOL: 'neutral',
 };
 
 const ROLE_LABEL: Record<Role, string> = {
@@ -78,11 +59,11 @@ const ROLE_LABEL: Record<Role, string> = {
   KOL: 'KOL',
 };
 
-const STATUS_PILL: Record<UserStatus, string> = {
-  ACTIVE: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
-  BANNED: 'bg-rose-100 text-rose-700 border border-rose-200',
-  PENDING_VERIFICATION: 'bg-amber-100 text-amber-700 border border-amber-200',
-  INACTIVE: 'bg-gray-100 text-gray-500 border border-gray-200',
+const STATUS_TONE: Record<UserStatus, 'success' | 'danger' | 'warning' | 'neutral'> = {
+  ACTIVE: 'success',
+  BANNED: 'danger',
+  PENDING_VERIFICATION: 'warning',
+  INACTIVE: 'neutral',
 };
 
 const STATUS_LABEL: Record<UserStatus, string> = {
@@ -260,7 +241,7 @@ export default function AdminUsersPage() {
           <ActionButton
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 bg-ink text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
+            variant="primary"
           >
             <UserPlus className="w-4 h-4" />
             Tạo tài khoản
@@ -278,7 +259,7 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="bg-canvas rounded-md border border-hairline p-3 sm:p-4 mb-4">
+      <div className="bg-canvas rounded-md kol-surface p-3 sm:p-4 mb-4">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute pointer-events-none" />
@@ -341,19 +322,19 @@ export default function AdminUsersPage() {
       {isLoading ? (
         <TableSkeleton />
       ) : error ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
           <ActionButton
             type="button"
             onClick={fetchList}
-            className="btn-pin-secondary !rounded-full"
+            variant="secondary"
           >
             Thử lại
           </ActionButton>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <Inbox className="w-12 h-12 text-mute mx-auto mb-4" />
           <p className="text-ink text-lg font-bold mb-1">
             Không tìm thấy người dùng
@@ -365,7 +346,7 @@ export default function AdminUsersPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+        <div className="bg-canvas rounded-md kol-surface overflow-hidden">
           <div className="overflow-x-auto">
             <MarketplaceTable
               label="Danh sách người dùng"
@@ -412,25 +393,21 @@ export default function AdminUsersPage() {
                           })()}
                         </div>
                         {isSelf && (
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-pin-red bg-pin-red/10 border border-pin-red/30 rounded-full px-2 py-0.5">
+                          <AfTag tone="accent" shape="pill" size="xs" className="font-bold uppercase tracking-wide">
                             BẠN
-                          </span>
+                          </AfTag>
                         )}
                       </div>
                     </>,
                     <>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[u.role]}`}
-                      >
+                      <AfTag tone={ROLE_TONE[u.role]} shape="pill" size="sm" className="font-semibold">
                         {ROLE_LABEL[u.role]}
-                      </span>
+                      </AfTag>
                     </>,
                     <>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_PILL[displayStatus]}`}
-                      >
+                      <AfTag tone={STATUS_TONE[displayStatus]} shape="pill" size="sm" dot className="font-semibold">
                         {STATUS_LABEL[displayStatus]}
-                      </span>
+                      </AfTag>
                     </>,
                     <div className="text-mute text-xs whitespace-nowrap">
                       {formatDate(u.createdAt)}
@@ -458,10 +435,10 @@ export default function AdminUsersPage() {
                                   setConfirmTarget({ user: u, action: 'ban' })
                                 }
                                 disabled={isRowPending}
-                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                variant="accent" className="text-xs"
                               >
                                 {isRowPending ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <AfSpinner size={14} />
                                 ) : (
                                   <Ban className="w-3.5 h-3.5" />
                                 )}
@@ -475,10 +452,10 @@ export default function AdminUsersPage() {
                                   setConfirmTarget({ user: u, action: 'unban' })
                                 }
                                 disabled={isRowPending}
-                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-emerald-500 text-on-dark hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               >
                                 {isRowPending ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <AfSpinner size={14} />
                                 ) : (
                                   <ShieldCheck className="w-3.5 h-3.5" />
                                 )}
@@ -501,7 +478,7 @@ export default function AdminUsersPage() {
                                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               >
                                 {isRowPending ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <AfSpinner size={14} />
                                 ) : (
                                   <Trash2 className="w-3.5 h-3.5" />
                                 )}
@@ -569,16 +546,12 @@ export default function AdminUsersPage() {
                         {isSelf ? ' • Tài khoản hiện tại' : ''}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[detailTarget.role]}`}
-                        >
+                        <AfTag tone={ROLE_TONE[detailTarget.role]} shape="pill" size="sm" className="font-semibold">
                           {ROLE_LABEL[detailTarget.role]}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_PILL[displayStatus]}`}
-                        >
+                        </AfTag>
+                        <AfTag tone={STATUS_TONE[displayStatus]} shape="pill" size="sm" dot className="font-semibold">
                           {STATUS_LABEL[displayStatus]}
-                        </span>
+                        </AfTag>
                       </div>
                     </div>
                   </div>
@@ -675,10 +648,10 @@ export default function AdminUsersPage() {
                           setConfirmTarget({ user: detailTarget, action: 'ban' });
                         }}
                         disabled={isDetailPending}
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 transition-colors"
+                        variant="accent" className="flex-1"
                       >
                         {isDetailPending ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <AfSpinner size={16} />
                         ) : (
                           <Ban className="w-4 h-4" />
                         )}
@@ -693,10 +666,10 @@ export default function AdminUsersPage() {
                           setConfirmTarget({ user: detailTarget, action: 'unban' });
                         }}
                         disabled={isDetailPending}
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold bg-emerald-500 text-on-dark hover:bg-emerald-600 disabled:opacity-50 transition-colors"
                       >
                         {isDetailPending ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <AfSpinner size={16} />
                         ) : (
                           <ShieldCheck className="w-4 h-4" />
                         )}
@@ -794,14 +767,14 @@ export default function AdminUsersPage() {
               disabled={pendingId !== null}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50 transition-colors ${
                 confirmTarget?.action === 'delete'
-                  ? 'bg-rose-600 text-white hover:bg-rose-700'
+                  ? 'bg-rose-600 text-on-dark hover:bg-rose-700'
                   : confirmTarget?.action === 'ban'
                     ? 'bg-pin-red text-on-dark hover:opacity-90'
-                    : 'bg-emerald-500 text-white hover:bg-emerald-600'
+                    : 'bg-emerald-500 text-on-dark hover:bg-emerald-600'
               }`}
             >
               {pendingId !== null && (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <AfSpinner size={16} />
               )}
               {confirmTarget?.action === 'delete'
                 ? 'Xác nhận xoá'
@@ -870,9 +843,9 @@ export default function AdminUsersPage() {
               <ActionButton
                 type="submit"
                 disabled={creating}
-                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-ink text-on-dark hover:opacity-90 disabled:opacity-50 transition-opacity"
+                variant="primary"
               >
-                {creating && <Loader2 className="w-4 h-4 animate-spin" />}
+                {creating && <AfSpinner size={16} />}
                 Tạo tài khoản
               </ActionButton>
             </DialogFooter>
@@ -920,19 +893,19 @@ function DetailRow({
 
 function TableSkeleton() {
   return (
-    <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+    <div className="bg-canvas rounded-md kol-surface overflow-hidden">
       <div className="bg-surface-card h-11" />
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
           className="flex items-center gap-3 px-4 py-3 border-t border-hairline-soft"
         >
-          <div className="w-10 h-4 bg-surface-card rounded animate-pulse" />
-          <div className="flex-1 h-4 bg-surface-card rounded animate-pulse" />
-          <div className="w-16 h-5 rounded-full bg-surface-card animate-pulse" />
-          <div className="w-20 h-5 rounded-full bg-surface-card animate-pulse" />
-          <div className="w-28 h-4 bg-surface-card rounded animate-pulse" />
-          <div className="w-20 h-7 rounded-full bg-surface-card animate-pulse" />
+          <div className="w-10 h-4 bg-surface-card rounded kol-shimmer" />
+          <div className="flex-1 h-4 bg-surface-card rounded kol-shimmer" />
+          <div className="w-16 h-5 rounded-full bg-surface-card kol-shimmer" />
+          <div className="w-20 h-5 rounded-full bg-surface-card kol-shimmer" />
+          <div className="w-28 h-4 bg-surface-card rounded kol-shimmer" />
+          <div className="w-20 h-7 rounded-full bg-surface-card kol-shimmer" />
         </div>
       ))}
     </div>

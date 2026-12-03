@@ -2,8 +2,8 @@
 
 import { ActionButton, TextAreaField, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
-import { Loader2, MessageSquare, Paperclip, Send, Upload, XCircle } from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
+import { MessageSquare, Paperclip, Send, Upload, XCircle } from 'lucide-react';
 import { bookingsApi } from '@/lib/api/bookings';
 import { filesApi } from '@/lib/api/files';
 import type { BookingMessageResponse } from '@/lib/api/types';
@@ -14,6 +14,7 @@ import {
   ACCEPTED_VIDEO_ACCEPT,
   validateUploadFile,
 } from '@/lib/uploads/validate';
+import { PageLoader } from '@/components/page-state';
 
 const ATTACHMENT_ACCEPT = `${ACCEPTED_IMAGE_ACCEPT},${ACCEPTED_VIDEO_ACCEPT}`;
 
@@ -274,9 +275,7 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
 
       <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
         {loading && messages.length === 0 ? (
-          <div className="grid place-items-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-ink" />
-          </div>
+          <PageLoader className="py-12" />
         ) : messages.length === 0 ? (
           error ? (
             <p className="text-center text-pin-red text-sm py-12">{error}</p>
@@ -431,7 +430,7 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
             title="Tải lên tệp"
           >
             {uploading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <AfSpinner size={16} />
             ) : (
               <Upload className="w-4 h-4" />
             )}
@@ -452,11 +451,11 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
           <ActionButton
             type="submit"
             disabled={sending || uploading || !content.trim()}
-            className="grid place-items-center w-11 h-11 rounded-full bg-ink text-on-dark hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+            className="grid place-items-center w-11 h-11 rounded-full bg-pin-red text-on-dark hover:bg-pin-red-pressed disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             aria-label="Gửi"
           >
             {sending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <AfSpinner size={16} />
             ) : (
               <Send className="w-4 h-4" />
             )}

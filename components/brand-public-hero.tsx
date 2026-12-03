@@ -88,7 +88,7 @@ export function BrandPublicHero({ brand }: { brand: BrandPublicHeroData }) {
         )}
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 max-w-lg">
-          <div className="bg-canvas rounded-md border border-hairline p-4">
+          <div className="bg-canvas rounded-md kol-surface p-4">
             <p className="text-xs text-mute font-bold uppercase tracking-wider mb-1">Đánh giá</p>
             <div className="flex items-baseline gap-1">
               <p className="font-display font-bold text-ink text-[22px] tracking-tight">
@@ -97,13 +97,13 @@ export function BrandPublicHero({ brand }: { brand: BrandPublicHeroData }) {
               <Star className="w-4 h-4 fill-ink text-ink" />
             </div>
           </div>
-          <div className="bg-canvas rounded-md border border-hairline p-4">
+          <div className="bg-canvas rounded-md kol-surface p-4">
             <p className="text-xs text-mute font-bold uppercase tracking-wider mb-1">Nhận xét</p>
             <p className="font-display font-bold text-ink text-[22px] tracking-tight">
               {brand.reviewCount ?? 0}
             </p>
           </div>
-          <div className="bg-canvas rounded-md border border-hairline p-4">
+          <div className="bg-canvas rounded-md kol-surface p-4">
             <p className="text-xs text-mute font-bold uppercase tracking-wider mb-1">Chiến dịch</p>
             <p className="font-display font-bold text-ink text-[22px] tracking-tight">
               {brand.campaignCount ?? 0}

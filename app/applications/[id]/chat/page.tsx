@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ApplicationNegotiationChat } from '@/components/application-negotiation-chat';
 import { applicationsApi } from '@/lib/api/applications';
@@ -11,6 +11,7 @@ import { productsApi } from '@/lib/api/products';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
 import type { ProductApplicationResponse, ApplicationStatus } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 const TERMINAL_STATUSES: ApplicationStatus[] = ['WITHDRAWN', 'REJECTED', 'BOOKING_CANCELLED'];
 
@@ -56,9 +57,7 @@ export default function ApplicationChatPage() {
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+        <PageLoader />
       </div>
     );
   }

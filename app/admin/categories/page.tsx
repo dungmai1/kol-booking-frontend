@@ -2,19 +2,8 @@
 
 import { ActionButton, TextField } from '@/components/aster-controls';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ChevronRight,
-  ChevronDown,
-  Plus,
-  Pencil,
-  Trash2,
-  FolderTree,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  Inbox,
-} from 'lucide-react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { ChevronRight, ChevronDown, Plus, Pencil, Trash2, FolderTree, AlertCircle, RefreshCw, Inbox } from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 
 import {
   Dialog,
@@ -250,7 +239,7 @@ export default function AdminCategoriesPage() {
           <ActionButton
             type="button"
             onClick={openCreateRoot}
-            className="inline-flex items-center gap-2 bg-pin-red text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
+            variant="accent"
           >
             <Plus className="w-4 h-4" />
             Thêm danh mục gốc
@@ -261,7 +250,7 @@ export default function AdminCategoriesPage() {
       {isLoading ? (
         <TreeSkeleton />
       ) : error ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <AlertCircle className="w-10 h-10 text-pin-red mx-auto mb-3" />
           <p className="text-pin-red text-base font-bold mb-4">{error}</p>
           <ActionButton
@@ -273,7 +262,7 @@ export default function AdminCategoriesPage() {
           </ActionButton>
         </div>
       ) : tree.length === 0 ? (
-        <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
+        <div className="bg-canvas rounded-md kol-surface p-12 text-center">
           <Inbox className="w-12 h-12 text-mute mx-auto mb-4" />
           <p className="text-ink text-lg font-bold mb-1">Chưa có danh mục</p>
           <p className="text-mute text-sm mb-4">
@@ -282,14 +271,14 @@ export default function AdminCategoriesPage() {
           <ActionButton
             type="button"
             onClick={openCreateRoot}
-            className="inline-flex items-center gap-2 bg-pin-red text-on-dark rounded-full px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
+            variant="accent"
           >
             <Plus className="w-4 h-4" />
             Thêm danh mục gốc
           </ActionButton>
         </div>
       ) : (
-        <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+        <div className="bg-canvas rounded-md kol-surface overflow-hidden">
           <ul className="divide-y divide-hairline-soft">
             {tree.map((node) => (
               <CategoryNode
@@ -343,7 +332,7 @@ export default function AdminCategoriesPage() {
                 maxLength={100}
                 autoFocus
                 disabled={isSubmitting}
-                className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-mute focus:outline-none focus:ring-2 focus:ring-focus-outer"
+                className="pin-input w-full"
               />
             </div>
 
@@ -365,7 +354,7 @@ export default function AdminCategoriesPage() {
                 placeholder="thoi-trang-lam-dep"
                 maxLength={120}
                 disabled={isSubmitting}
-                className="w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm font-mono text-ink placeholder:text-mute focus:outline-none focus:ring-2 focus:ring-focus-outer"
+                className="pin-input w-full font-mono"
               />
               <p className="text-xs text-mute">
                 Chỉ chữ thường, số và dấu gạch nối. Tự động sinh từ tên khi bạn gõ.
@@ -390,9 +379,9 @@ export default function AdminCategoriesPage() {
               type="button"
               onClick={submitForm}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 transition-opacity"
+              variant="accent"
             >
-              {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isSubmitting && <AfSpinner size={16} />}
               {stableDialogKind === 'edit' ? 'Lưu thay đổi' : 'Tạo danh mục'}
             </ActionButton>
           </DialogFooter>
@@ -438,9 +427,9 @@ export default function AdminCategoriesPage() {
               type="button"
               onClick={confirmDelete}
               disabled={isDeleting}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 transition-opacity"
+              variant="accent"
             >
-              {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isDeleting && <AfSpinner size={16} />}
               Xác nhận xóa
             </ActionButton>
           </DialogFooter>
@@ -514,7 +503,7 @@ function CategoryNode({
           <ActionButton
             type="button"
             onClick={() => onDelete(node)}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold bg-pin-red text-on-dark hover:opacity-90 transition-opacity"
+            variant="accent" className="text-xs"
             title="Xóa danh mục"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -544,7 +533,7 @@ function CategoryNode({
 
 function TreeSkeleton() {
   return (
-    <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+    <div className="bg-canvas rounded-md kol-surface overflow-hidden">
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}

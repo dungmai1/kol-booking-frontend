@@ -3,15 +3,7 @@
 import { ActionButton } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  CreditCard,
-  ExternalLink,
-  Loader2,
-  ShieldCheck,
-  XCircle,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, ShieldCheck, XCircle } from 'lucide-react';
 import { Header } from '@/components/header';
 import { BookingStatusPill } from '@/components/booking-status-pill';
 import { bookingsApi } from '@/lib/api/bookings';
@@ -19,6 +11,8 @@ import { paymentsApi } from '@/lib/api/payments';
 import { useAuth } from '@/contexts/AuthContext';
 import type { BookingResponse, CheckoutResponse } from '@/lib/api/types';
 import { bookingCommission } from '@/lib/bookings/status';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 const PROVIDER = 'VNPAY' as const;
 
@@ -112,9 +106,7 @@ export default function BookingPaymentPage({
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -243,7 +235,7 @@ export default function BookingPaymentPage({
                     style={{ background: 'linear-gradient(135deg, #0066B3 0%, #004C8C 100%)' }}
                     aria-hidden
                   >
-                    <span className="text-white font-extrabold text-sm tracking-tight">VNPay</span>
+                    <span className="text-on-dark font-extrabold text-sm tracking-tight">VNPay</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-ink">Thanh toán qua VNPay</p>
@@ -268,7 +260,7 @@ export default function BookingPaymentPage({
                 <ActionButton
                   type="button"
                   onClick={runCheckout}
-                  className="btn-pin-primary w-full mt-5"
+                  variant="accent" className="w-full mt-5"
                 >
                   <CreditCard className="w-4 h-4" />
                   {phase === 'error' ? 'Thử lại' : `Thanh toán ${vnd.format(booking.budget)} qua VNPay`}
@@ -284,7 +276,7 @@ export default function BookingPaymentPage({
             {/* Active phase panel */}
             {(phase === 'creating' || phase === 'redirecting') && (
               <section className="pin-card p-6 md:p-8 mb-6 text-center">
-                <Loader2 className="w-10 h-10 animate-spin text-ink mx-auto mb-4" />
+                <AfSpinner size={40} className="text-ink mx-auto mb-4" />
                 <p className="font-bold text-ink text-lg mb-1">{phaseMessage}</p>
                 <p className="text-sm text-mute">Vui lòng không đóng cửa sổ.</p>
 

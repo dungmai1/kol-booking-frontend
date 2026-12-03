@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { ProductResponse, CategoryResponse, Platform } from '@/lib/api/types';
 import { PLATFORM_LABEL, PLATFORM_OPTIONS } from '@/lib/products/meta';
 import { CurrencyInput } from '@/components/currency-input';
+import { EmptyState } from '@/components/page-state';
 
 const PAGE_SIZE = 12;
 
@@ -112,18 +113,18 @@ export default function ProductsBrowsePage() {
             <div className="flex items-center gap-2">
               {user?.role === 'BRAND' && (
                 <>
-                  <Link href="/products/manage" className="btn-pin-secondary !rounded-full">
+                  <Link href="/products/manage" className="btn-pin-secondary">
                     <ClipboardList className="w-4 h-4" />
                     Tin của tôi
                   </Link>
-                  <Link href="/products/new" className="btn-pin-primary !rounded-full">
+                  <Link href="/products/new" className="btn-pin-primary">
                     <Plus className="w-4 h-4" />
                     Đăng sản phẩm
                   </Link>
                 </>
               )}
               {user?.role === 'KOL' && (
-                <Link href="/applications/mine" className="btn-pin-secondary !rounded-full">
+                <Link href="/applications/mine" className="btn-pin-secondary">
                   <ClipboardList className="w-4 h-4" />
                   Ứng tuyển của tôi
                 </Link>
@@ -134,7 +135,7 @@ export default function ProductsBrowsePage() {
           {/* Filter bar */}
           <form
             onSubmit={applyFilters}
-            className="bg-canvas rounded-2xl border border-hairline p-4 mb-8"
+            className="bg-canvas rounded-2xl kol-surface p-4 mb-8"
           >
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <div className="md:col-span-4 relative">
@@ -187,7 +188,7 @@ export default function ProductsBrowsePage() {
                 className="md:col-span-1 h-11 px-3 rounded-xl border border-hairline bg-surface-soft focus:border-ink focus:outline-none text-sm"
               />
 
-              <ActionButton type="submit" className="btn-pin-primary !rounded-xl md:col-span-1 justify-center">
+              <ActionButton type="submit" variant="accent" className="md:col-span-1">
                 <SlidersHorizontal className="w-4 h-4" />
                 Lọc
               </ActionButton>
@@ -210,11 +211,11 @@ export default function ProductsBrowsePage() {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="rounded-2xl border border-hairline bg-canvas overflow-hidden">
-                  <div className="aspect-[16/10] bg-surface-card animate-pulse" />
+                <div key={i} className="rounded-2xl kol-surface bg-canvas overflow-hidden">
+                  <div className="aspect-[16/10] bg-surface-card kol-shimmer" />
                   <div className="p-4 space-y-3">
-                    <div className="h-4 bg-surface-card rounded animate-pulse" />
-                    <div className="h-4 w-2/3 bg-surface-card rounded animate-pulse" />
+                    <div className="h-4 bg-surface-card rounded kol-shimmer" />
+                    <div className="h-4 w-2/3 bg-surface-card rounded kol-shimmer" />
                   </div>
                 </div>
               ))}
@@ -222,30 +223,26 @@ export default function ProductsBrowsePage() {
           ) : error ? (
             <div className="py-20 text-center">
               <p className="text-pin-red font-semibold mb-4">{error}</p>
-              <ActionButton onClick={() => fetchProducts()} className="btn-pin-secondary !rounded-full">
+              <ActionButton onClick={() => fetchProducts()} variant="secondary">
                 Thử lại
               </ActionButton>
             </div>
           ) : products.length === 0 ? (
-            <div className="py-20 text-center">
-              <PackageOpen className="w-12 h-12 text-mute mx-auto mb-4" />
-              <h2 className="font-display font-bold text-xl text-ink mb-2">
-                Chưa có chiến dịch nào
-              </h2>
-              <p className="text-mute text-sm mb-6">
-                {hasActiveFilters
-                  ? 'Không tìm thấy tin đăng khớp bộ lọc. Thử nới rộng tiêu chí.'
-                  : 'Hiện chưa có thương hiệu nào đăng tin tuyển KOL.'}
-              </p>
-              {hasActiveFilters && (
-                <ActionButton onClick={resetFilters} className="btn-pin-secondary !rounded-full">
+            <EmptyState
+              icon={<PackageOpen className="size-6" aria-hidden="true" />}
+              title="Chưa có chiến dịch nào"
+              description={hasActiveFilters
+                ? 'Không tìm thấy tin đăng khớp bộ lọc. Thử nới rộng tiêu chí.'
+                : 'Hiện chưa có thương hiệu nào đăng tin tuyển KOL.'}
+              action={hasActiveFilters ? (
+                <ActionButton onClick={resetFilters} variant="secondary">
                   Xoá bộ lọc
                 </ActionButton>
-              )}
-            </div>
+              ) : undefined}
+            />
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {products.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

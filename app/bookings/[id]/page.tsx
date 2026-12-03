@@ -7,25 +7,8 @@ import { DropdownField, ActionButton, TextAreaField, TextField } from '@/compone
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  CreditCard,
-  ExternalLink,
-  FileText,
-  Hash,
-  Loader2,
-  MessageSquare,
-  PenSquare,
-  Receipt,
-  RefreshCw,
-  Sparkles,
-  Star,
-  Upload,
-  XCircle,
-} from 'lucide-react';
+import { afMessage as toast, AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
+import { ArrowLeft, Calendar, CheckCircle2, CreditCard, ExternalLink, FileText, Hash, MessageSquare, PenSquare, Receipt, RefreshCw, Sparkles, Star, Upload, XCircle } from 'lucide-react';
 import { filesApi } from '@/lib/api/files';
 import { isValidContentUrl, resolveMediaUrl } from '@/lib/api/client';
 import {
@@ -79,6 +62,7 @@ import {
   parseBookingDeliverables,
   platformLabel,
 } from '@/lib/bookings/deliverables';
+import { PageLoader } from '@/components/page-state';
 
 const vnd = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -474,9 +458,7 @@ export default function BookingDetailPage({
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -510,7 +492,7 @@ export default function BookingDetailPage({
           <ActionButton
             type="button"
             onClick={() => router.push('/bookings')}
-            className="btn-pin-secondary"
+            variant="secondary"
           >
             Về danh sách đơn
           </ActionButton>
@@ -748,7 +730,7 @@ export default function BookingDetailPage({
               }
             >
               {actionLoading === 'request-revision' ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                <AfSpinner size={16} className="mr-2" />
               ) : (
                 <PenSquare className="w-4 h-4 mr-2" />
               )}
@@ -851,11 +833,11 @@ export default function BookingDetailPage({
                     disabled={
                       actionLoading === 'submit-deliverable' || deliverableUploading
                     }
-                    className="btn-pin-secondary shrink-0 disabled:opacity-50"
+                    variant="secondary" className="shrink-0"
                     title="Tải ảnh hoặc video lên"
                   >
                     {deliverableUploading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <AfSpinner size={16} />
                     ) : (
                       <Upload className="w-4 h-4" />
                     )}
@@ -976,7 +958,7 @@ export default function BookingDetailPage({
                   type="button"
                   onClick={closeDeliverableForm}
                   disabled={actionLoading === 'submit-deliverable'}
-                  className="btn-pin-secondary disabled:opacity-50"
+                  variant="secondary"
                 >
                   Huỷ
                 </ActionButton>
@@ -987,10 +969,10 @@ export default function BookingDetailPage({
                     deliverableUploading ||
                     !deliverableForm.submittedUrl.trim()
                   }
-                  className="btn-pin-primary disabled:opacity-50"
+                  variant="accent"
                 >
                   {actionLoading === 'submit-deliverable' ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <AfSpinner size={16} />
                   ) : (
                     <Upload className="w-4 h-4" />
                   )}
@@ -1053,10 +1035,10 @@ function DetailTab({
           type="button"
           onClick={onCancel}
           disabled={actionLoading !== null}
-          className="btn-pin-secondary disabled:opacity-50"
+          variant="secondary"
         >
           {actionLoading === 'cancel' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <XCircle className="w-4 h-4" />
           )}
@@ -1083,10 +1065,10 @@ function DetailTab({
           type="button"
           onClick={onApprove}
           disabled={actionLoading !== null}
-          className="btn-pin-primary disabled:opacity-50"
+          variant="accent"
         >
           {actionLoading === 'approve' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <CheckCircle2 className="w-4 h-4" />
           )}
@@ -1097,10 +1079,10 @@ function DetailTab({
           type="button"
           onClick={onRequestRevision}
           disabled={actionLoading !== null}
-          className="btn-pin-secondary disabled:opacity-50"
+          variant="secondary"
         >
           {actionLoading === 'request-revision' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <PenSquare className="w-4 h-4" />
           )}
@@ -1111,10 +1093,10 @@ function DetailTab({
           type="button"
           onClick={onRejectDelivery}
           disabled={actionLoading !== null}
-          className="btn-pin-secondary disabled:opacity-50"
+          variant="secondary"
         >
           {actionLoading === 'reject-delivery' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <XCircle className="w-4 h-4" />
           )}
@@ -1146,10 +1128,10 @@ function DetailTab({
           type="button"
           onClick={onAccept}
           disabled={actionLoading !== null}
-          className="btn-pin-primary disabled:opacity-50"
+          variant="accent"
         >
           {actionLoading === 'accept' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <CheckCircle2 className="w-4 h-4" />
           )}
@@ -1160,10 +1142,10 @@ function DetailTab({
           type="button"
           onClick={onReject}
           disabled={actionLoading !== null}
-          className="btn-pin-secondary disabled:opacity-50"
+          variant="secondary"
         >
           {actionLoading === 'reject' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : (
             <XCircle className="w-4 h-4" />
           )}
@@ -1191,10 +1173,10 @@ function DetailTab({
           type="button"
           onClick={onSubmitDeliverable}
           disabled={actionLoading !== null}
-          className="btn-pin-primary disabled:opacity-50"
+          variant="accent"
         >
           {actionLoading === 'submit-deliverable' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <AfSpinner size={16} />
           ) : isResubmit ? (
             <RefreshCw className="w-4 h-4" />
           ) : (
@@ -1300,7 +1282,7 @@ function DetailTab({
                 Đánh giá của bạn
               </h3>
               {myReview ? (
-                <div className="rounded-2xl border border-hairline bg-canvas p-4">
+                <div className="rounded-2xl kol-surface bg-canvas p-4">
                   <ReviewStars rating={myReview.rating} />
                   <p className="text-body whitespace-pre-wrap leading-relaxed mt-2">
                     {myReview.comment}
@@ -1335,7 +1317,7 @@ function DetailTab({
                 >
                   <ActionButton
                     type="button"
-                    className="btn-pin-primary !rounded-full w-full justify-center"
+                    variant="accent" className="w-full"
                   >
                     <Star className="w-4 h-4" />
                     Viết đánh giá cho {targetName}
@@ -1350,7 +1332,7 @@ function DetailTab({
                 Đánh giá từ {otherSideLabel}
               </h3>
               {otherReview ? (
-                <div className="rounded-2xl border border-hairline bg-canvas p-4">
+                <div className="rounded-2xl kol-surface bg-canvas p-4">
                   <ReviewStars rating={otherReview.rating} />
                   <p className="text-body whitespace-pre-wrap leading-relaxed mt-2">
                     {otherReview.comment}
@@ -1520,26 +1502,24 @@ function SubmittedDeliverablesSection({
           return (
           <div
             key={d.id}
-            className="rounded-2xl border border-hairline bg-canvas p-4 space-y-2"
+            className="rounded-2xl kol-surface bg-canvas p-4 space-y-2"
           >
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded-full bg-ink text-on-dark font-bold">
+              <AfTag tone="neutral" shape="pill" size="sm" className="font-semibold">
                 Lần nộp #{version}
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-surface-card font-bold text-ink">
+              </AfTag>
+              <AfTag tone="neutral" shape="pill" size="sm" variant="soft">
                 {d.type}
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-surface-card font-bold text-ink">
+              </AfTag>
+              <AfTag tone="neutral" shape="pill" size="sm" variant="soft">
                 {d.platform}
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded-full font-bold ${
-                  d.status === 'APPROVED'
-                    ? 'bg-green-100 text-green-700'
-                    : d.status === 'REJECTED'
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-amber-100 text-amber-700'
-                }`}
+              </AfTag>
+              <AfTag
+                tone={d.status === 'APPROVED' ? 'success' : d.status === 'REJECTED' ? 'danger' : 'warning'}
+                shape="pill"
+                size="sm"
+                dot
+                className="font-semibold"
               >
                 {d.status === 'SUBMITTED'
                   ? 'Chờ duyệt'
@@ -1548,13 +1528,13 @@ function SubmittedDeliverablesSection({
                     : d.status === 'REJECTED'
                       ? 'Cần chỉnh sửa'
                       : d.status}
-              </span>
+              </AfTag>
               {d.submittedAt && (
                 <span className="text-mute ml-auto">{formatDateTime(d.submittedAt)}</span>
               )}
             </div>
             {feedback && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm">
+              <div className="kol-alert kol-alert-warning px-3 py-2.5 text-sm">
                 <p className="text-xs uppercase tracking-wide font-bold text-amber-800 mb-1 flex items-center gap-1">
                   <PenSquare className="w-3.5 h-3.5" />
                   Feedback Brand

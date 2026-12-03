@@ -19,7 +19,7 @@ export default function KolProfileLoading() {
         </div>
         <div className="lg:col-span-7 lg:pl-4">
           {card ? <><h1 className="font-display font-extrabold text-ink text-[44px] lg:text-[56px] tracking-[-1.2px] leading-[1.05]">{card.displayName}</h1><p className="mt-3 text-sm font-semibold text-mute">{[card.city, card.country].filter(Boolean).join(', ')}</p></> : <div className="h-12 w-2/3 rounded-md bg-secondary-bg" />}
-          <div aria-hidden="true" className="mt-6 max-w-xl space-y-3 motion-safe:animate-pulse"><div className="h-3 rounded-full bg-secondary-bg" /><div className="h-3 w-3/4 rounded-full bg-secondary-bg" /></div>
+          <div aria-hidden="true" className="mt-6 max-w-xl space-y-3"><div className="h-3 rounded-full bg-secondary-bg kol-shimmer" /><div className="h-3 w-3/4 rounded-full bg-secondary-bg kol-shimmer" /></div>
         </div>
       </section>
     </main>

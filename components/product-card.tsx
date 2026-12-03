@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: ProductResponse }) {
   const deadlineSoon = left != null && left >= 0 && left <= 3;
 
   return (
-    <article className="group flex flex-col bg-canvas rounded-2xl border border-hairline overflow-hidden hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.22)] transition-shadow">
+    <article className="kol-lift group flex flex-col bg-canvas rounded-2xl kol-surface overflow-hidden">
       <Link
         href={`/products/${product.id}`}
         className="block relative aspect-[16/10] bg-surface-card overflow-hidden"

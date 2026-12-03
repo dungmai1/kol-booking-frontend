@@ -7,21 +7,7 @@ import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Loader2,
-  Star,
-  Users,
-  Trophy,
-  ListChecks,
-  X,
-  UserCheck,
-  ExternalLink,
-  Inbox,
-  ArrowLeftRight,
-  MessageSquare,
-  FileText,
-} from 'lucide-react';
+import { ArrowLeft, Star, Users, Trophy, ListChecks, X, UserCheck, ExternalLink, Inbox, ArrowLeftRight, MessageSquare, FileText } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ApplicationStatusPill } from '@/components/product-status-pill';
 import { PaginationBar } from '@/components/pagination-bar';
@@ -41,6 +27,8 @@ import type {
   TopApplicantsBy,
 } from '@/lib/api/types';
 import { vnd, formatFollowers, TOP_BY_OPTIONS } from '@/lib/products/meta';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 const TERMINAL_STATUSES: ApplicationStatus[] = ['WITHDRAWN', 'REJECTED', 'BOOKING_CANCELLED'];
 
@@ -200,9 +188,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -284,17 +270,17 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
         )}
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+          <div className="kol-alert kol-alert-danger mb-5 px-4 py-3 text-sm">{error}</div>
         )}
 
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-32 rounded-2xl bg-canvas border border-hairline animate-pulse" />
+              <div key={i} className="h-32 rounded-2xl bg-surface-card kol-shimmer" />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-20 text-center bg-canvas rounded-2xl border border-hairline">
+          <div className="py-20 text-center bg-canvas rounded-2xl kol-surface">
             <Inbox className="w-12 h-12 text-mute mx-auto mb-4" />
             <h2 className="font-display font-bold text-xl text-ink mb-2">Chưa có ứng viên</h2>
             <p className="text-mute text-sm">
@@ -305,7 +291,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
           </div>
         ) : (
           <>
-            <ul className="space-y-3">
+            <ul className="kol-stagger space-y-3">
               {items.map((a, idx) => (
                 <ApplicantCard
                   key={a.id}
@@ -373,7 +359,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 type="button"
                 onClick={() => setCounterFor(null)}
                 disabled={countering}
-                className="btn-pin-secondary !rounded-full disabled:opacity-50"
+                variant="secondary"
               >
                 Huỷ
               </ActionButton>
@@ -381,9 +367,9 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 type="button"
                 onClick={submitCounterOffer}
                 disabled={countering}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 text-on-dark text-sm font-bold hover:bg-amber-600 disabled:opacity-50"
               >
-                {countering ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowLeftRight className="w-4 h-4" />}
+                {countering ? <AfSpinner size={16} /> : <ArrowLeftRight className="w-4 h-4" />}
                 Gửi giá thương lượng
               </ActionButton>
             </div>
@@ -412,7 +398,7 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 type="button"
                 onClick={() => setRejectFor(null)}
                 disabled={rejecting}
-                className="btn-pin-secondary !rounded-full disabled:opacity-50"
+                variant="secondary"
               >
                 Huỷ
               </ActionButton>
@@ -420,9 +406,9 @@ export default function ProductApplicantsPage({ params }: { params: Promise<{ id
                 type="button"
                 onClick={submitReject}
                 disabled={rejecting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pin-red text-on-dark text-sm font-bold hover:opacity-90 disabled:opacity-50"
+                variant="accent"
               >
-                {rejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                {rejecting ? <AfSpinner size={16} /> : <X className="w-4 h-4" />}
                 Từ chối
               </ActionButton>
             </div>
@@ -497,7 +483,7 @@ function ApplicantCard({
   const initial = (app.kolDisplayName ?? 'K').charAt(0).toUpperCase();
 
   return (
-    <li className="bg-canvas rounded-2xl border border-hairline p-4">
+    <li className="bg-canvas rounded-2xl kol-surface p-4">
       <div className="flex items-start gap-4">
         {rank != null && (
           <span className="grid place-items-center w-7 h-7 rounded-full bg-ink text-on-dark text-xs font-extrabold flex-shrink-0 mt-0.5">
@@ -619,7 +605,7 @@ function ApplicantCard({
               type="button"
               onClick={onReject}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-pin-red bg-pin-red/10 hover:bg-pin-red/20 transition-colors disabled:opacity-50"
+              variant="destructive"
             >
               <X className="w-4 h-4" />
               Từ chối
@@ -630,9 +616,9 @@ function ApplicantCard({
               type="button"
               onClick={onAccept}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-on-dark bg-ink hover:bg-charcoal transition-colors disabled:opacity-50"
+              variant="primary"
             >
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
+              {busy ? <AfSpinner size={16} /> : <UserCheck className="w-4 h-4" />}
               Duyệt & tạo booking
             </ActionButton>
           )}

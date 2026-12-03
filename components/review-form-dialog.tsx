@@ -2,8 +2,8 @@
 
 import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useEffect, useState } from 'react';
-import { Star, Loader2 } from 'lucide-react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { Star } from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogContent,
@@ -192,9 +192,9 @@ export function ReviewFormDialog({
             type="button"
             onClick={handleSubmit}
             disabled={invalid || submitting}
-            className="btn-pin-primary !rounded-full disabled:opacity-50"
+            variant="accent"
           >
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+            {submitting && <AfSpinner size={16} />}
             {submitting
               ? 'Đang gửi...'
               : existingReview

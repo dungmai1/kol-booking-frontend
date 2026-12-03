@@ -6,17 +6,8 @@ import { MarketplaceModal } from '@/components/aster-modal';
 import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Loader2,
-  AlertCircle,
-  Banknote,
-  CircleDollarSign,
-  Inbox,
-  Info,
-  RefreshCw,
-  X,
-} from 'lucide-react';
-import { AfBreadcrumb } from '@fangxinyan/aster-ui/core';
+import { AlertCircle, Banknote, CircleDollarSign, Inbox, Info, RefreshCw, X } from 'lucide-react';
+import { AfBreadcrumb, AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
 import { PaginationBar } from '@/components/pagination-bar';
 import { withdrawalsApi } from '@/lib/api/withdrawals';
 import { ApiError } from '@/lib/api/client';
@@ -46,11 +37,11 @@ const TABS: { value: WithdrawStatus; label: string }[] = [
   { value: 'REJECTED', label: 'Từ chối' },
 ];
 
-const STATUS_CLASS: Record<WithdrawStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-  APPROVED: 'bg-blue-50 text-blue-700 border-blue-200',
-  PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  REJECTED: 'bg-red-50 text-red-700 border-red-200',
+const STATUS_TONE: Record<WithdrawStatus, 'warning' | 'info' | 'success' | 'danger'> = {
+  PENDING: 'warning',
+  APPROVED: 'info',
+  PAID: 'success',
+  REJECTED: 'danger',
 };
 
 const STATUS_LABEL: Record<WithdrawStatus, string> = {
@@ -201,7 +192,7 @@ export default function AdminWithdrawalsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 inline-flex items-center gap-2">
+        <div className="kol-alert kol-alert-danger px-4 py-3 text-sm inline-flex items-center gap-2">
           <AlertCircle className="w-4 h-4" /> {error}
         </div>
       )}
@@ -209,7 +200,7 @@ export default function AdminWithdrawalsPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 rounded-2xl bg-surface-card border border-hairline animate-pulse" />
+            <div key={i} className="h-24 rounded-2xl bg-surface-card kol-shimmer" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -220,7 +211,7 @@ export default function AdminWithdrawalsPage() {
         </div>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="kol-stagger space-y-3">
             {items.map((w) => (
               <li
                 key={w.id}
@@ -233,9 +224,9 @@ export default function AdminWithdrawalsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-display font-bold text-ink text-lg">{vnd(w.amount)}</span>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${STATUS_CLASS[w.status]}`}>
+                    <AfTag tone={STATUS_TONE[w.status]} shape="pill" size="sm" dot className="font-semibold">
                       {STATUS_LABEL[w.status]}
-                    </span>
+                    </AfTag>
                   </div>
                   <p className="text-sm text-ink">
                     <span className="font-semibold">{w.bankName}</span> • {w.bankAccount} • {w.accountName}
@@ -254,10 +245,10 @@ export default function AdminWithdrawalsPage() {
                         type="button"
                         onClick={() => doPaid(w)}
                         disabled={busyId === w.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-on-dark bg-ink hover:bg-charcoal transition-colors disabled:opacity-50"
+                        variant="primary"
                       >
                         {busyId === w.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <AfSpinner size={16} />
                         ) : (
                           <CircleDollarSign className="w-4 h-4" />
                         )}
@@ -270,7 +261,7 @@ export default function AdminWithdrawalsPage() {
                           setRejectFor(w);
                         }}
                         disabled={busyId === w.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-pin-red bg-pin-red/10 hover:bg-pin-red/20 transition-colors disabled:opacity-50"
+                        variant="destructive"
                       >
                         <X className="w-4 h-4" />
                         Từ chối
@@ -305,7 +296,7 @@ export default function AdminWithdrawalsPage() {
                 type="button"
                 onClick={() => setRejectFor(null)}
                 disabled={rejecting}
-                className="btn-pin-secondary !rounded-full disabled:opacity-50"
+                variant="secondary"
               >
                 Huỷ
               </ActionButton>
@@ -313,9 +304,9 @@ export default function AdminWithdrawalsPage() {
                 type="button"
                 onClick={submitReject}
                 disabled={rejecting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pin-red text-on-dark text-sm font-bold hover:opacity-90 disabled:opacity-50"
+                variant="accent"
               >
-                {rejecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                {rejecting ? <AfSpinner size={16} /> : <X className="w-4 h-4" />}
                 Từ chối
               </ActionButton>
             </div>

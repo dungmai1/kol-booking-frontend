@@ -2,7 +2,7 @@
 
 import { MarketplaceModal } from '@/components/aster-modal';
 import { ActionButton } from '@/components/aster-controls';
-import { X, Star, CheckCircle2, Heart, ArrowRight, Loader2 } from 'lucide-react';
+import { X, Star, CheckCircle2, Heart, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { rememberKolCard } from '@/lib/kol-navigation-preview';
@@ -13,6 +13,7 @@ import type { KolSummaryResponse, KolPublicResponse } from '@/lib/api/types';
 import { BookingFormDialog } from './booking-form';
 import { formatMinPrice } from '@/lib/utils';
 import { MediaImage } from '@/components/media-image';
+import { PageLoader } from '@/components/page-state';
 
 interface KOLDetailModalProps {
   kol: KolSummaryResponse;
@@ -133,9 +134,7 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
           </div>
 
           {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 text-pin-red animate-spin" />
-            </div>
+            <PageLoader className="py-8" />
           ) : (
             <>
               {profile?.bio && (
@@ -167,16 +166,16 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
                 kolName={kol.displayName}
                 defaultBudget={rawMinPrice > 0 ? rawMinPrice : undefined}
                 triggerLabel="Đặt ngay"
-                triggerClassName="btn-pin-primary !rounded-full w-full !py-3"
+                triggerClassName="btn-pin-primary w-full !py-3"
                 onSuccess={() => onClose()}
               />
             )}
             <div className="flex gap-3">
-              <Link href={`/kol/${kol.slug}`} onNavigate={() => { rememberKolCard(kol); onClose(); }} className="btn-pin-secondary !rounded-full flex-1 justify-center">
+              <Link href={`/kol/${kol.slug}`} onNavigate={() => { rememberKolCard(kol); onClose(); }} className="btn-pin-secondary flex-1 justify-center">
                 Xem hồ sơ đầy đủ
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <ActionButton onClick={onClose} className="btn-pin-tertiary !rounded-full flex-1">Đóng</ActionButton>
+              <ActionButton onClick={onClose} variant="ghost" className="flex-1">Đóng</ActionButton>
             </div>
           </div>
         </div>

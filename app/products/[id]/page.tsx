@@ -6,29 +6,7 @@ import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Users,
-  CalendarClock,
-  Layers,
-  Tag,
-  Briefcase,
-  Loader2,
-  XCircle,
-  CheckCircle2,
-  Send,
-  Pencil,
-  Lock,
-  Unlock,
-  Trash2,
-  ClipboardList,
-  ImageIcon,
-  AlertCircle,
-  FileText,
-  ExternalLink,
-  Paperclip,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, Users, CalendarClock, Layers, Tag, Briefcase, XCircle, CheckCircle2, Send, Pencil, Lock, Unlock, Trash2, ClipboardList, ImageIcon, AlertCircle, FileText, ExternalLink, Paperclip, X } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ProductStatusPill } from '@/components/product-status-pill';
 import { productsApi } from '@/lib/api/products';
@@ -56,6 +34,8 @@ import {
   isProductAcceptingApplications,
   isProductDeadlineExpired,
 } from '@/lib/products/meta';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { confirm } = useAsterDialog();
@@ -255,9 +235,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -270,7 +248,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <XCircle className="w-12 h-12 text-pin-red mx-auto mb-4" />
           <h1 className="font-display font-extrabold text-2xl text-ink mb-3">Không tìm thấy sản phẩm</h1>
           <p className="text-mute mb-6">Tin đăng có thể đã bị gỡ hoặc không tồn tại.</p>
-          <Link href="/products" className="btn-pin-primary !rounded-full">Về danh sách</Link>
+          <Link href="/products" className="btn-pin-primary">Về danh sách</Link>
         </main>
       </div>
     );
@@ -283,7 +261,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <main className="max-w-[640px] mx-auto px-4 py-20 text-center">
           <AlertCircle className="w-12 h-12 text-pin-red mx-auto mb-4" />
           <h1 className="font-display font-extrabold text-2xl text-ink mb-3">Không thể tải tin đăng</h1>
-          <ActionButton onClick={() => load()} className="btn-pin-primary !rounded-full">Thử lại</ActionButton>
+          <ActionButton onClick={() => load()} variant="accent">Thử lại</ActionButton>
         </main>
       </div>
     );
@@ -309,7 +287,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* ─── Left: details ──────────────────────────────────────────────── */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-canvas rounded-2xl border border-hairline overflow-hidden">
+            <div className="bg-canvas rounded-2xl kol-surface overflow-hidden">
               <div className="relative aspect-[16/9] bg-surface-card">
                 {product.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -347,7 +325,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             </div>
 
             {/* Requirements grid */}
-            <div className="bg-canvas rounded-2xl border border-hairline p-6">
+            <div className="bg-canvas rounded-2xl kol-surface p-6">
               <h2 className="font-display font-bold text-lg text-ink mb-4">Yêu cầu chiến dịch</h2>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <Fact icon={<Tag className="w-4 h-4" />} label="Danh mục" value={product.categoryName ?? '—'} />
@@ -372,7 +350,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             </div>
 
             {product.attachmentUrl && (
-              <div className="bg-canvas rounded-2xl border border-hairline p-6">
+              <div className="bg-canvas rounded-2xl kol-surface p-6">
                 <h2 className="font-display font-bold text-lg text-ink mb-2">Tài liệu đính kèm</h2>
                 <p className="text-sm text-mute mb-4">
                   Hợp đồng hoặc điều khoản từ thương hiệu — vui lòng xem trước khi ứng tuyển.
@@ -393,7 +371,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
           {/* ─── Right: action card (sticky) ────────────────────────────────── */}
           <div className="lg:col-span-1">
-            <div className="bg-canvas rounded-2xl border border-hairline p-6 lg:sticky lg:top-24">
+            <div className="bg-canvas rounded-2xl kol-surface p-6 lg:sticky lg:top-24">
               <p className="text-xs text-mute mb-1">Ngân sách</p>
               <p className="font-display font-extrabold text-2xl text-ink mb-1">{budgetText}</p>
               {left != null && (
@@ -446,7 +424,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <p className="text-sm text-mute mb-4">
                     Đăng nhập với tư cách KOL để ứng tuyển chiến dịch này.
                   </p>
-                  <Link href="/auth/login" className="btn-pin-primary !rounded-full w-full justify-center">
+                  <Link href="/auth/login" className="btn-pin-primary w-full justify-center">
                     Đăng nhập
                   </Link>
                 </div>
@@ -510,7 +488,7 @@ function OwnerPanel({
           type="button"
           onClick={onClose}
           disabled={busy}
-          className="btn-pin-secondary !rounded-xl w-full justify-center disabled:opacity-50"
+          variant="secondary" className="w-full"
         >
           <Lock className="w-4 h-4" />
           Đóng tin
@@ -520,7 +498,7 @@ function OwnerPanel({
           type="button"
           onClick={onReopen}
           disabled={busy}
-          className="btn-pin-secondary !rounded-xl w-full justify-center disabled:opacity-50"
+          variant="secondary" className="w-full"
         >
           <Unlock className="w-4 h-4" />
           Mở lại tin
@@ -593,7 +571,7 @@ function KolApplyPanel({
         </div>
         <p className="font-bold text-ink mb-1">Đã ứng tuyển</p>
         <p className="text-sm text-mute mb-4">Theo dõi trạng thái trong mục ứng tuyển của bạn.</p>
-        <Link href="/applications/mine" className="btn-pin-secondary !rounded-full w-full justify-center">
+        <Link href="/applications/mine" className="btn-pin-secondary w-full justify-center">
           Ứng tuyển của tôi
         </Link>
       </div>
@@ -618,7 +596,7 @@ function KolApplyPanel({
 
   if (kolApproved === false) {
     return (
-      <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+      <div className="kol-alert kol-alert-warning p-4 text-sm">
         <p className="font-bold mb-1">Hồ sơ chưa được duyệt</p>
         <p className="mb-3">Bạn cần hoàn thiện và được duyệt hồ sơ KOL trước khi ứng tuyển.</p>
         <Link href="/kol-dashboard/profile" className="font-bold underline">
@@ -651,7 +629,7 @@ function KolApplyPanel({
           />
 
           {fileUrl ? (
-            <div className="flex items-center gap-2 rounded-xl border border-hairline bg-canvas px-3 py-2.5">
+            <div className="flex items-center gap-2 rounded-xl kol-surface bg-canvas px-3 py-2.5">
               <FileText className="w-4 h-4 shrink-0 text-ink" />
               <a
                 href={resolveMediaUrl(fileUrl)}
@@ -680,7 +658,7 @@ function KolApplyPanel({
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-hairline bg-canvas px-3 py-2.5 text-sm font-semibold text-ink hover:border-ink disabled:opacity-50 transition-colors"
             >
               {uploadingFile ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <AfSpinner size={16} />
               ) : (
                 <Paperclip className="w-4 h-4" />
               )}
@@ -720,9 +698,9 @@ function KolApplyPanel({
       <ActionButton
         type="submit"
         disabled={applying || uploadingFile}
-        className="btn-pin-primary !rounded-xl w-full justify-center disabled:opacity-50"
+        variant="accent" className="w-full"
       >
-        {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+        {applying ? <AfSpinner size={16} /> : <Send className="w-4 h-4" />}
         Gửi ứng tuyển
       </ActionButton>
     </form>

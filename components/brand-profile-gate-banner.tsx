@@ -16,7 +16,7 @@ export function BrandProfileGateBanner({
 
   if (isPendingReview(status)) {
     return (
-      <div className="mb-6 rounded-md border border-blue-200 bg-blue-50 p-4 flex gap-3">
+      <div className="kol-alert kol-alert-info mb-6 p-4 flex gap-3">
         <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
         <div className="text-sm">
           <p className="font-bold text-blue-700">Hồ sơ Brand đang chờ admin duyệt</p>
@@ -29,7 +29,7 @@ export function BrandProfileGateBanner({
   }
 
   return (
-    <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-4 flex gap-3">
+    <div className="kol-alert kol-alert-warning mb-6 p-4 flex gap-3">
       <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
       <div className="text-sm">
         <p className="font-bold text-amber-700">Cần hoàn thiện và gửi hồ sơ Brand</p>

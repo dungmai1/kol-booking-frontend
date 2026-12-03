@@ -3,19 +3,7 @@
 import { MarketplaceModal } from '@/components/aster-modal';
 import { ActionButton, TextField } from '@/components/aster-controls';
 import { Header } from '@/components/header';
-import {
-  Wallet as WalletIcon,
-  Banknote,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Loader2,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { Wallet as WalletIcon, Banknote, ArrowDownToLine, ArrowUpFromLine, RefreshCw, AlertCircle, CheckCircle2, Clock, XCircle, ShieldCheck } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { walletApi } from '@/lib/api/wallet';
@@ -30,6 +18,7 @@ import type {
   TransactionType,
   WithdrawStatus,
 } from '@/lib/api/types';
+import { AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
 
 const vnd = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -46,13 +35,13 @@ const txTypeLabel: Record<TransactionType, string> = {
   FEE: 'Phí nền tảng',
 };
 
-const txTypeColor: Record<TransactionType, string> = {
-  DEPOSIT: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  RELEASE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  REFUND: 'bg-purple-50 text-purple-700 border-purple-200',
-  HOLD: 'bg-amber-50 text-amber-700 border-amber-200',
-  WITHDRAW: 'bg-orange-50 text-orange-700 border-orange-200',
-  FEE: 'bg-gray-50 text-gray-700 border-gray-200',
+const txTypeTone: Record<TransactionType, 'neutral' | 'info' | 'success' | 'warning' | 'accent'> = {
+  DEPOSIT: 'success',
+  RELEASE: 'success',
+  REFUND: 'info',
+  HOLD: 'warning',
+  WITHDRAW: 'accent',
+  FEE: 'neutral',
 };
 
 /** Credits add to the wallet (shown green, +); the rest are debits (−). */
@@ -64,26 +53,26 @@ const CREDIT_TYPES: ReadonlySet<TransactionType> = new Set<TransactionType>([
 
 const withdrawStatusMeta: Record<
   WithdrawStatus,
-  { label: string; color: string; icon: typeof Clock }
+  { label: string; tone: 'warning' | 'accent' | 'success' | 'danger'; icon: typeof Clock }
 > = {
   PENDING: {
     label: 'Chờ duyệt',
-    color: 'bg-amber-50 text-amber-700 border-amber-200',
+    tone: 'warning',
     icon: Clock,
   },
   APPROVED: {
     label: 'Đã duyệt',
-    color: 'bg-blue-50 text-blue-700 border-blue-200',
+    tone: 'accent',
     icon: ShieldCheck,
   },
   PAID: {
     label: 'Đã chi trả',
-    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    tone: 'success',
     icon: CheckCircle2,
   },
   REJECTED: {
     label: 'Đã từ chối',
-    color: 'bg-red-50 text-red-700 border-red-200',
+    tone: 'danger',
     icon: XCircle,
   },
 };
@@ -283,11 +272,11 @@ export default function KolWalletPage() {
     return (
       <>
         <Header />
-        <main className="min-h-screen bg-gray-50">
+        <main className="min-h-screen bg-surface-card">
           <div className="max-w-6xl mx-auto px-4 py-8">
-            <div className="h-24 rounded-2xl bg-white border border-gray-200 animate-pulse mb-6" />
-            <div className="h-40 rounded-2xl bg-white border border-gray-200 animate-pulse mb-6" />
-            <div className="h-72 rounded-2xl bg-white border border-gray-200 animate-pulse" />
+            <div className="h-24 rounded-2xl bg-surface-card kol-shimmer mb-6" />
+            <div className="h-40 rounded-2xl bg-surface-card kol-shimmer mb-6" />
+            <div className="h-72 rounded-2xl bg-surface-card kol-shimmer" />
           </div>
         </main>
       </>
@@ -298,16 +287,16 @@ export default function KolWalletPage() {
     return (
       <>
         <Header />
-        <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-          <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+        <main className="min-h-screen bg-surface-card flex items-center justify-center px-4">
+          <div className="bg-canvas border border-hairline rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
             <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-            <h1 className="font-bold text-xl text-gray-900 mb-2">Cần đăng nhập</h1>
-            <p className="text-sm text-gray-600 mb-5">
+            <h1 className="font-bold text-xl text-ink mb-2">Cần đăng nhập</h1>
+            <p className="text-sm text-mute mb-5">
               Bạn cần đăng nhập để xem ví và rút tiền.
             </p>
             <Link
               href="/auth/login"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-on-dark text-sm font-semibold hover:bg-charcoal transition-colors"
             >
               Đăng nhập
             </Link>
@@ -321,16 +310,16 @@ export default function KolWalletPage() {
     return (
       <>
         <Header />
-        <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-          <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
-            <ShieldCheck className="w-10 h-10 text-blue-500 mx-auto mb-3" />
-            <h1 className="font-bold text-xl text-gray-900 mb-2">Không có quyền truy cập</h1>
-            <p className="text-sm text-gray-600 mb-5">
+        <main className="min-h-screen bg-surface-card flex items-center justify-center px-4">
+          <div className="bg-canvas border border-hairline rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+            <ShieldCheck className="w-10 h-10 text-pin-red mx-auto mb-3" />
+            <h1 className="font-bold text-xl text-ink mb-2">Không có quyền truy cập</h1>
+            <p className="text-sm text-mute mb-5">
               Trang ví chỉ dành cho Brand và KOL. Tài khoản hiện tại của bạn là {user.role}.
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-on-dark text-sm font-semibold hover:bg-charcoal transition-colors"
             >
               Về trang chủ
             </Link>
@@ -348,15 +337,15 @@ export default function KolWalletPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gray-50">
+      <main className="min-h-screen bg-surface-card">
         <div className="max-w-6xl mx-auto px-4 py-8">
           {/* ─── Header row ──────────────────────────────────────────────── */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-ink">
                 {isBrand ? 'Ví Brand' : 'Ví KOL'}
               </h1>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-mute mt-1">
                 {isBrand
                   ? 'Tiền hoàn từ booking (từ chối nội dung, v.v.) nằm ở số dư khả dụng. Rút ra ngân hàng qua yêu cầu bên dưới — admin xác nhận chuyển khoản thủ công.'
                   : 'Tiền từ booking hoàn tất được cộng vào ví tự động khi Brand nghiệm thu. Rút ra ngân hàng là bước riêng.'}
@@ -367,10 +356,10 @@ export default function KolWalletPage() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-canvas border border-hairline text-sm font-semibold text-body hover:bg-surface-card transition-colors disabled:opacity-50"
               >
                 {isRefreshing ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <AfSpinner size={16} />
                 ) : (
                   <RefreshCw className="w-4 h-4" />
                 )}
@@ -380,7 +369,7 @@ export default function KolWalletPage() {
                 type="button"
                 onClick={openForm}
                 disabled={available <= 0}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50"
+                variant="primary"
               >
                 <ArrowUpFromLine className="w-4 h-4" />
                 Yêu cầu rút tiền
@@ -389,7 +378,7 @@ export default function KolWalletPage() {
           </div>
 
           {loadError && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-start gap-2">
+            <div className="kol-alert kol-alert-danger mb-6 px-4 py-3 text-sm flex items-start gap-2">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{loadError}</span>
             </div>
@@ -397,7 +386,7 @@ export default function KolWalletPage() {
 
           {/* ─── Balance cards ───────────────────────────────────────────── */}
           <div className="grid sm:grid-cols-3 gap-4 mb-8">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5 text-white shadow-sm">
+            <div className="bg-gradient-to-br from-pin-red to-pin-red-pressed rounded-2xl p-5 text-on-dark shadow-sm">
               <div className="flex items-center gap-2 mb-3 opacity-90">
                 <WalletIcon className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -407,41 +396,41 @@ export default function KolWalletPage() {
               <p className="text-2xl md:text-3xl font-extrabold">
                 {vnd.format(available)}
               </p>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-mute mt-2">
                 {isBrand
                   ? 'Hoàn tiền và số dư có thể rút ra ngân hàng'
                   : 'Từ booking đã hoàn tất — rút được ngay'}
               </p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div className="bg-canvas border border-hairline rounded-2xl p-5 shadow-sm">
               <div className="flex items-center gap-2 mb-3 text-amber-600">
                 <Clock className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wide">
                   Đang giữ
                 </span>
               </div>
-              <p className="text-2xl md:text-3xl font-extrabold text-gray-900">
+              <p className="text-2xl md:text-3xl font-extrabold text-ink">
                 {vnd.format(held)}
               </p>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-mute mt-2">
                 {isBrand
                   ? 'Escrow các booking đang chạy hoặc yêu cầu rút đang chờ'
                   : 'Yêu cầu rút đang chờ admin chuyển khoản'}
               </p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-3 text-gray-600">
+            <div className="bg-canvas border border-hairline rounded-2xl p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-3 text-mute">
                 <Banknote className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wide">
                   Tổng
                 </span>
               </div>
-              <p className="text-2xl md:text-3xl font-extrabold text-gray-900">
+              <p className="text-2xl md:text-3xl font-extrabold text-ink">
                 {vnd.format(total)}
               </p>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-mute mt-2">
                 Đơn vị: {wallet?.currency ?? 'VND'}
               </p>
             </div>
@@ -450,20 +439,20 @@ export default function KolWalletPage() {
           {/* ─── Two-column: transactions + withdrawals ──────────────────── */}
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Transactions */}
-            <section className="bg-white border border-gray-200 rounded-2xl shadow-sm">
-              <header className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-                <ArrowDownToLine className="w-4 h-4 text-gray-600" />
-                <h2 className="font-bold text-gray-900">Giao dịch gần đây</h2>
-                <span className="ml-auto text-xs text-gray-500">
+            <section className="bg-canvas border border-hairline rounded-2xl shadow-sm">
+              <header className="px-5 py-4 border-b border-hairline-soft flex items-center gap-2">
+                <ArrowDownToLine className="w-4 h-4 text-mute" />
+                <h2 className="font-bold text-ink">Giao dịch gần đây</h2>
+                <span className="ml-auto text-xs text-mute">
                   {transactions.length} mục
                 </span>
               </header>
               {transactions.length === 0 ? (
-                <div className="px-5 py-12 text-center text-sm text-gray-500">
+                <div className="px-5 py-12 text-center text-sm text-mute">
                   Chưa có giao dịch nào.
                 </div>
               ) : (
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-hairline-soft">
                   {transactions.map((tx) => {
                     const isCredit = CREDIT_TYPES.has(tx.type);
                     return (
@@ -473,37 +462,35 @@ export default function KolWalletPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${txTypeColor[tx.type]}`}
-                            >
+                            <AfTag tone={txTypeTone[tx.type]} shape="pill" size="sm" className="font-semibold">
                               {txTypeLabel[tx.type]}
-                            </span>
+                            </AfTag>
                             {tx.bookingId && (
                               <Link
                                 href={`/bookings/${tx.bookingId}`}
-                                className="text-xs text-blue-600 hover:underline"
+                                className="text-xs text-pin-red hover:underline"
                               >
                                 Đơn #{tx.bookingId}
                               </Link>
                             )}
                           </div>
                           {tx.note && (
-                            <p className="text-sm text-gray-700 truncate">{tx.note}</p>
+                            <p className="text-sm text-body truncate">{tx.note}</p>
                           )}
-                          <p className="text-xs text-gray-500 mt-0.5">
+                          <p className="text-xs text-mute mt-0.5">
                             {formatDateTime(tx.createdAt)}
                           </p>
                         </div>
                         <div className="text-right flex-shrink-0">
                           <p
                             className={`font-bold text-sm ${
-                              isCredit ? 'text-emerald-600' : 'text-gray-900'
+                              isCredit ? 'text-emerald-600' : 'text-ink'
                             }`}
                           >
                             {isCredit ? '+' : '−'}
                             {vnd.format(Math.abs(tx.amount))}
                           </p>
-                          <p className="text-[11px] text-gray-500 mt-0.5">
+                          <p className="text-[11px] text-mute mt-0.5">
                             Sau GD: {vnd.format(tx.balanceAfter)}
                           </p>
                         </div>
@@ -515,20 +502,20 @@ export default function KolWalletPage() {
             </section>
 
             {/* Withdrawals */}
-            <section className="bg-white border border-gray-200 rounded-2xl shadow-sm">
-              <header className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-                <ArrowUpFromLine className="w-4 h-4 text-gray-600" />
-                <h2 className="font-bold text-gray-900">Yêu cầu rút tiền</h2>
-                <span className="ml-auto text-xs text-gray-500">
+            <section className="bg-canvas border border-hairline rounded-2xl shadow-sm">
+              <header className="px-5 py-4 border-b border-hairline-soft flex items-center gap-2">
+                <ArrowUpFromLine className="w-4 h-4 text-mute" />
+                <h2 className="font-bold text-ink">Yêu cầu rút tiền</h2>
+                <span className="ml-auto text-xs text-mute">
                   {withdrawals.length} mục
                 </span>
               </header>
               {withdrawals.length === 0 ? (
-                <div className="px-5 py-12 text-center text-sm text-gray-500">
+                <div className="px-5 py-12 text-center text-sm text-mute">
                   Chưa có yêu cầu rút tiền nào.
                 </div>
               ) : (
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-hairline-soft">
                   {withdrawals.map((wd) => {
                     const meta = withdrawStatusMeta[wd.status];
                     const StatusIcon = meta.icon;
@@ -536,30 +523,27 @@ export default function KolWalletPage() {
                       <li key={wd.id} className="px-5 py-3">
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div className="min-w-0 flex-1">
-                            <p className="font-bold text-gray-900">
+                            <p className="font-bold text-ink">
                               {vnd.format(wd.amount)}
                             </p>
-                            <p className="text-xs text-gray-500 mt-0.5">
+                            <p className="text-xs text-mute mt-0.5">
                               {formatDateTime(wd.createdAt)}
                             </p>
                           </div>
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border ${meta.color}`}
-                          >
-                            <StatusIcon className="w-3 h-3" />
+                          <AfTag tone={meta.tone} shape="pill" size="sm" icon={<StatusIcon className="w-3 h-3" />} className="font-semibold">
                             {meta.label}
-                          </span>
+                          </AfTag>
                         </div>
-                        <div className="text-xs text-gray-600 space-y-0.5">
+                        <div className="text-xs text-mute space-y-0.5">
                           <p>
-                            <span className="text-gray-500">Ngân hàng:</span>{' '}
-                            <span className="font-medium text-gray-800">
+                            <span className="text-mute">Ngân hàng:</span>{' '}
+                            <span className="font-medium text-ink">
                               {wd.bankName}
                             </span>
                           </p>
                           <p>
-                            <span className="text-gray-500">STK:</span>{' '}
-                            <span className="font-medium text-gray-800">
+                            <span className="text-mute">STK:</span>{' '}
+                            <span className="font-medium text-ink">
                               {wd.bankAccount}
                             </span>{' '}
                             • {wd.accountName}
@@ -584,19 +568,19 @@ export default function KolWalletPage() {
       {form.open && (
         <MarketplaceModal labelledBy="withdraw-title" onClose={closeForm} className="max-w-[480px]">
           <div
-            className="bg-white rounded-2xl shadow-xl w-full max-w-[480px] p-6"
+            className="bg-canvas rounded-2xl shadow-xl w-full max-w-[480px] p-6"
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2
                   id="withdraw-title"
-                  className="font-extrabold text-xl text-gray-900"
+                  className="font-extrabold text-xl text-ink"
                 >
                   Yêu cầu rút tiền
                 </h2>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-mute mt-1">
                   Số dư khả dụng:{' '}
-                  <span className="font-bold text-gray-900">
+                  <span className="font-bold text-ink">
                     {vnd.format(available)}
                   </span>
                 </p>
@@ -605,7 +589,7 @@ export default function KolWalletPage() {
                 type="button"
                 onClick={closeForm}
                 disabled={submitting}
-                className="grid place-items-center w-8 h-8 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-40"
+                className="grid place-items-center w-8 h-8 rounded-full text-ash hover:text-ink hover:bg-secondary-bg transition-colors disabled:opacity-40"
                 aria-label="Đóng"
               >
                 <XCircle className="w-5 h-5" />
@@ -615,7 +599,7 @@ export default function KolWalletPage() {
             <form onSubmit={handleSubmitWithdraw} className="space-y-4">
               {/* Amount */}
               <div>
-                <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
+                <label className="text-xs uppercase tracking-wide text-mute font-bold mb-1.5 block">
                   Số tiền muốn rút <span className="text-red-500">*</span>
                 </label>
                 <CurrencyInput
@@ -633,7 +617,7 @@ export default function KolWalletPage() {
                   placeholder="VD: 1,000,000 (tối thiểu 10,000)"
                   disabled={submitting}
                   className={`w-full px-3 py-2.5 rounded-xl border focus:outline-none text-sm disabled:opacity-50 ${
-                    form.amountError ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-gray-900'
+                    form.amountError ? 'border-red-500 focus:border-red-500' : 'border-hairline focus:border-gray-900'
                   }`}
                 />
                 {form.amountError && (
@@ -643,7 +627,7 @@ export default function KolWalletPage() {
 
               {/* Bank name */}
               <div>
-                <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
+                <label className="text-xs uppercase tracking-wide text-mute font-bold mb-1.5 block">
                   Ngân hàng <span className="text-red-500">*</span>
                 </label>
                 <TextField
@@ -661,7 +645,7 @@ export default function KolWalletPage() {
                   }
                   disabled={submitting}
                   className={`w-full px-3 py-2.5 rounded-xl border focus:outline-none text-sm disabled:opacity-50 ${
-                    form.bankNameError ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-gray-900'
+                    form.bankNameError ? 'border-red-500 focus:border-red-500' : 'border-hairline focus:border-gray-900'
                   }`}
                 />
                 {form.bankNameError && (
@@ -671,7 +655,7 @@ export default function KolWalletPage() {
 
               {/* Bank account */}
               <div>
-                <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
+                <label className="text-xs uppercase tracking-wide text-mute font-bold mb-1.5 block">
                   Số tài khoản <span className="text-red-500">*</span>
                 </label>
                 <TextField
@@ -694,7 +678,7 @@ export default function KolWalletPage() {
                   }
                   disabled={submitting}
                   className={`w-full px-3 py-2.5 rounded-xl border focus:outline-none text-sm disabled:opacity-50 ${
-                    form.bankAccountError ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-gray-900'
+                    form.bankAccountError ? 'border-red-500 focus:border-red-500' : 'border-hairline focus:border-gray-900'
                   }`}
                 />
                 {form.bankAccountError && (
@@ -704,7 +688,7 @@ export default function KolWalletPage() {
 
               {/* Account name */}
               <div>
-                <label className="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1.5 block">
+                <label className="text-xs uppercase tracking-wide text-mute font-bold mb-1.5 block">
                   Tên chủ tài khoản <span className="text-red-500">*</span>
                 </label>
                 <TextField
@@ -727,7 +711,7 @@ export default function KolWalletPage() {
                   }
                   disabled={submitting}
                   className={`w-full px-3 py-2.5 rounded-xl border focus:outline-none text-sm disabled:opacity-50 ${
-                    form.accountNameError ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-gray-900'
+                    form.accountNameError ? 'border-red-500 focus:border-red-500' : 'border-hairline focus:border-gray-900'
                   }`}
                 />
                 {form.accountNameError && (
@@ -736,12 +720,12 @@ export default function KolWalletPage() {
               </div>
 
               {form.error && (
-                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                <p className="kol-alert kol-alert-danger text-sm px-3 py-2">
                   {form.error}
                 </p>
               )}
 
-              <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <p className="text-xs text-mute bg-surface-card border border-hairline rounded-xl px-3 py-2">
                 {isBrand
                   ? 'Admin sẽ chuyển khoản thủ công sau khi nhận yêu cầu. Số tiền tạm giữ cho đến khi hoàn tất hoặc bị từ chối.'
                   : 'Tiền booking vào ví ngay khi Brand nghiệm thu (không cần admin duyệt). Rút ra ngân hàng là yêu cầu riêng — số tiền sẽ tạm giữ cho đến khi chuyển khoản xong.'}
@@ -752,7 +736,7 @@ export default function KolWalletPage() {
                   type="button"
                   onClick={closeForm}
                   disabled={submitting}
-                  className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl border border-hairline text-sm font-semibold text-body hover:bg-surface-card transition-colors disabled:opacity-50"
                 >
                   Huỷ
                 </ActionButton>
@@ -766,10 +750,10 @@ export default function KolWalletPage() {
                     !!form.bankAccountError ||
                     !!form.accountNameError
                   }
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50"
+                  variant="primary"
                 >
                   {submitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <AfSpinner size={16} />
                   ) : (
                     <ArrowUpFromLine className="w-4 h-4" />
                   )}

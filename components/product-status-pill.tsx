@@ -1,18 +1,17 @@
+import { AfTag } from '@fangxinyan/aster-ui/core';
 import type { ProductStatus, ApplicationStatus } from '@/lib/api/types';
 import {
   PRODUCT_STATUS_LABEL,
-  PRODUCT_STATUS_CLASS,
+  PRODUCT_STATUS_TONE,
   APPLICATION_STATUS_LABEL,
-  APPLICATION_STATUS_CLASS,
+  APPLICATION_STATUS_TONE,
 } from '@/lib/products/meta';
 
 export function ProductStatusPill({ status, className = '' }: { status: ProductStatus; className?: string }) {
   return (
-    <span
-      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${PRODUCT_STATUS_CLASS[status]} ${className}`}
-    >
+    <AfTag tone={PRODUCT_STATUS_TONE[status]} shape="pill" size="sm" dot className={`font-semibold ${className}`}>
       {PRODUCT_STATUS_LABEL[status]}
-    </span>
+    </AfTag>
   );
 }
 
@@ -24,10 +23,8 @@ export function ApplicationStatusPill({
   className?: string;
 }) {
   return (
-    <span
-      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${APPLICATION_STATUS_CLASS[status]} ${className}`}
-    >
+    <AfTag tone={APPLICATION_STATUS_TONE[status]} shape="pill" size="sm" dot className={`font-semibold ${className}`}>
       {APPLICATION_STATUS_LABEL[status]}
-    </span>
+    </AfTag>
   );
 }

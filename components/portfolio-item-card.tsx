@@ -55,7 +55,7 @@ export function PortfolioItemCard({ item, variant = 'grid', className = '' }: Po
 
   if (variant === 'editor') {
     return (
-      <div className={`overflow-hidden rounded-md border border-hairline bg-canvas ${className}`}>
+      <div className={`overflow-hidden rounded-md kol-surface bg-canvas ${className}`}>
         <div className="relative bg-surface-card">{media}</div>
         <div className="space-y-1 p-4">
           <p className="truncate font-bold text-ink">{item.title}</p>
@@ -67,11 +67,11 @@ export function PortfolioItemCard({ item, variant = 'grid', className = '' }: Po
 
   if (variant === 'compact') {
     return (
-      <div className={`overflow-hidden rounded-lg border border-gray-200 bg-white ${className}`}>
-        <div className="overflow-hidden bg-gray-100">{media}</div>
+      <div className={`overflow-hidden rounded-lg kol-surface bg-canvas ${className}`}>
+        <div className="overflow-hidden bg-secondary-bg">{media}</div>
         <div className="p-3">
-          <p className="text-sm font-medium text-gray-900">{item.title}</p>
-          {item.campaignName && <p className="text-xs text-gray-500">{item.campaignName}</p>}
+          <p className="text-sm font-medium text-ink">{item.title}</p>
+          {item.campaignName && <p className="text-xs text-mute">{item.campaignName}</p>}
         </div>
       </div>
     );

@@ -1,9 +1,10 @@
 'use client';
 
+import { AfTag } from '@fangxinyan/aster-ui/core';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/header';
 import { BrandProfileGateBanner } from '@/components/brand-profile-gate-banner';
 import { ProductForm } from '@/components/product-form';
@@ -11,6 +12,7 @@ import { productsApi } from '@/lib/api/products';
 import { ApiError } from '@/lib/api/client';
 import { useBrandProfileGate } from '@/lib/hooks/use-brand-profile-gate';
 import type { ProductCreateRequest } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -37,9 +39,7 @@ export default function NewProductPage() {
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function NewProductPage() {
         <Header />
         <main className="mx-auto max-w-[760px] px-4 py-16 text-center">
           <p className="text-pin-red font-bold mb-4">{loadError}</p>
-          <Link href="/profile" className="btn-pin-secondary !rounded-full">
+          <Link href="/profile" className="btn-pin-secondary">
             Đến hồ sơ Brand
           </Link>
         </main>
@@ -62,16 +62,19 @@ export default function NewProductPage() {
     <div className="min-h-screen bg-surface-soft">
       <Header />
       <main className="mx-auto max-w-[760px] px-4 sm:px-6 py-8">
-        <Link href="/products/manage" className="inline-flex items-center gap-1.5 text-sm text-mute hover:text-ink mb-4">
+        <Link href="/products/manage" className="flex w-fit items-center gap-1.5 text-sm text-mute hover:text-ink mb-5">
           <ArrowLeft className="w-4 h-4" />
           Tin của tôi
         </Link>
-        <h1 className="font-display font-extrabold text-2xl md:text-3xl text-ink mb-1">Đăng sản phẩm</h1>
-        <p className="text-mute mb-6">Tạo tin tuyển KOL để các nhà sáng tạo có thể ứng tuyển.</p>
+        <AfTag tone="accent" shape="pill" size="md" className="font-bold uppercase tracking-wider">
+          Chiến dịch mới
+        </AfTag>
+        <h1 className="mt-3 font-display font-extrabold text-3xl md:text-[40px] leading-tight tracking-tight text-ink mb-2">Đăng sản phẩm</h1>
+        <p className="text-mute mb-8">Tạo tin tuyển KOL để các nhà sáng tạo có thể ứng tuyển. Hoàn thành 4 bước bên dưới.</p>
 
         <BrandProfileGateBanner status={status} />
 
-        <div className="bg-canvas rounded-2xl border border-hairline p-6">
+        <div>
           <ProductForm
             submitLabel="Đăng tin"
             submitting={submitting}

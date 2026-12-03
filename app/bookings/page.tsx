@@ -1,7 +1,7 @@
 'use client';
 
 import { useAsterDialog } from '@/hooks/use-aster-dialog';
-import { afMessage } from '@fangxinyan/aster-ui/core';
+import { afMessage, AfSpinner, AfTag } from '@fangxinyan/aster-ui/core';
 
 import { MarketplaceModal } from '@/components/aster-modal';
 import { ActionButton } from '@/components/aster-controls';
@@ -12,20 +12,11 @@ import { bookingBrandLabel, bookingKolLabel } from '@/lib/bookings/display';
 import type { BookingResponse, BookingStatus } from '@/lib/api/types';
 import { PaginationBar } from '@/components/pagination-bar';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  Calendar,
-  CheckCircle2,
-  Clock,
-  X,
-  Eye,
-  Loader2,
-  AlertTriangle,
-  FileText,
-  ExternalLink,
-} from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, X, Eye, AlertTriangle, FileText, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { resolveMediaUrl } from '@/lib/api/client';
-import { canBrandCancelBooking } from '@/lib/bookings/status';
+import { BOOKING_STATUS_TONE, canBrandCancelBooking } from '@/lib/bookings/status';
+import { PageLoader, EmptyState } from '@/components/page-state';
 
 const statusLabels: Record<BookingStatus | 'all', string> = {
   all: 'Tất cả',
@@ -44,22 +35,6 @@ const statusLabels: Record<BookingStatus | 'all', string> = {
 const filterOptions: Array<BookingStatus | 'all'> = [
   'all', 'PENDING', 'ACCEPTED', 'IN_PROGRESS', 'DELIVERED', 'COMPLETED',
 ];
-
-function statusPillStyle(status: BookingStatus): string {
-  switch (status) {
-    case 'PENDING': return 'bg-surface-card text-ink';
-    case 'ACCEPTED':
-    case 'IN_PROGRESS':
-    case 'DELIVERED': return 'bg-ink text-on-dark';
-    case 'COMPLETED': return 'text-on-dark';
-    case 'DISPUTED':
-    case 'REJECTED':
-    case 'CANCELLED':
-    case 'CANCELLED_BY_ADMIN':
-    case 'DELIVERY_REJECTED': return 'bg-pin-red text-on-dark';
-    default: return 'bg-surface-card text-ink';
-  }
-}
 
 function statusIcon(status: BookingStatus) {
   switch (status) {
@@ -149,7 +124,7 @@ export default function BookingsPage() {
           <div className="text-center max-w-sm">
             <h1 className="font-display font-bold text-ink text-[28px] tracking-tight mb-3">Cần đăng nhập</h1>
             <p className="text-mute mb-6">Bạn cần đăng nhập để xem và quản lý đơn đặt của mình.</p>
-            <Link href="/auth/login" className="btn-pin-primary !rounded-full">Đăng nhập</Link>
+            <Link href="/auth/login" className="btn-pin-primary">Đăng nhập</Link>
           </div>
         </div>
       </>
@@ -182,29 +157,25 @@ export default function BookingsPage() {
           </div>
 
           {isLoading ? (
-            <div className="flex items-center justify-center py-32">
-              <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-            </div>
+            <PageLoader />
           ) : error ? (
-            <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
-              <p className="text-pin-red font-bold mb-4">{error}</p>
-              <ActionButton onClick={() => fetchBookings(0)} className="btn-pin-secondary !rounded-full">Thử lại</ActionButton>
-            </div>
+            <EmptyState
+              icon={<AlertTriangle className="size-6" aria-hidden="true" />}
+              title={error}
+              action={<ActionButton onClick={() => fetchBookings(0)} variant="secondary">Thử lại</ActionButton>}
+            />
           ) : filteredBookings.length === 0 ? (
-            <div className="bg-canvas rounded-md border border-hairline p-12 text-center">
-              <p className="text-ink text-lg font-bold mb-2">Chưa có đơn đặt nào</p>
-              {user?.role !== 'KOL' && (
-                <>
-                  <p className="text-mute mb-6">Hãy bắt đầu khám phá và đặt KOL</p>
-                  <Link href="/discover" className="btn-pin-primary !rounded-full">Khám phá KOL</Link>
-                </>
-              )}
-            </div>
+            <EmptyState
+              icon={<Calendar className="size-6" aria-hidden="true" />}
+              title="Chưa có đơn đặt nào"
+              description={user?.role !== 'KOL' ? 'Hãy bắt đầu khám phá và đặt KOL' : undefined}
+              action={user?.role !== 'KOL' ? <Link href="/discover" className="btn-pin-primary">Khám phá KOL</Link> : undefined}
+            />
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="kol-stagger grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredBookings.map((booking) => (
-                  <article key={booking.id} className="bg-canvas rounded-md border border-hairline overflow-hidden">
+                  <article key={booking.id} className="bg-canvas rounded-md kol-surface overflow-hidden">
                     <div className="p-6">
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div className="min-w-0">
@@ -219,10 +190,9 @@ export default function BookingsPage() {
                             )}
                           </p>
                         </div>
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${statusPillStyle(booking.status)}`} style={booking.status === 'COMPLETED' ? { background: 'var(--success-deep)' } : undefined}>
-                          {statusIcon(booking.status)}
+                        <AfTag tone={BOOKING_STATUS_TONE[booking.status]} shape="pill" size="md" icon={statusIcon(booking.status)} className="shrink-0 whitespace-nowrap font-semibold">
                           {statusLabels[booking.status]}
-                        </span>
+                        </AfTag>
                       </div>
 
                       <dl className="grid grid-cols-2 gap-4 mb-4">
@@ -255,28 +225,28 @@ export default function BookingsPage() {
                       )}
 
                       <div className="flex flex-wrap gap-2 pt-4 border-t border-hairline-soft">
-                        <ActionButton onClick={() => setSelectedBooking(booking)} className="btn-pin-secondary !rounded-full !py-2 !px-4 text-xs">
+                        <ActionButton onClick={() => setSelectedBooking(booking)} variant="secondary" className="text-xs">
                           <Eye className="w-3.5 h-3.5" /> Chi tiết
                         </ActionButton>
 
                         {user?.role === 'KOL' && booking.status === 'PENDING' && (
                           <>
-                            <ActionButton onClick={() => handleAccept(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs">
-                              {actionLoading === booking.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                            <ActionButton onClick={() => handleAccept(booking.id)} disabled={actionLoading === booking.id} variant="accent" className="text-xs">
+                              {actionLoading === booking.id ? <AfSpinner size={14} /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                               Chấp nhận
                             </ActionButton>
-                            <ActionButton onClick={() => handleReject(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
+                            <ActionButton onClick={() => handleReject(booking.id)} disabled={actionLoading === booking.id} variant="ghost" className="text-xs">
                               <X className="w-3.5 h-3.5" /> Từ chối
                             </ActionButton>
                           </>
                         )}
                         {user?.role === 'BRAND' && canBrandCancelBooking(booking.status) && (
-                          <ActionButton onClick={() => handleCancel(booking.id)} disabled={actionLoading === booking.id} className="btn-pin-tertiary !rounded-full !py-2 !px-4 text-xs">
+                          <ActionButton onClick={() => handleCancel(booking.id)} disabled={actionLoading === booking.id} variant="ghost" className="text-xs">
                             <X className="w-3.5 h-3.5" /> Hủy đơn
                           </ActionButton>
                         )}
                         {user?.role === 'BRAND' && booking.status === 'ACCEPTED' && (
-                          <Link href={`/bookings/${booking.id}/payment`} className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs">
+                          <Link href={`/bookings/${booking.id}/payment`} className="btn-pin-primary !py-2 !px-4 text-xs">
                             Thanh toán
                           </Link>
                         )}
@@ -290,7 +260,7 @@ export default function BookingsPage() {
                               finally { setActionLoading(null); }
                             }}
                             disabled={actionLoading === booking.id}
-                            className="btn-pin-primary !rounded-full !py-2 !px-4 text-xs"
+                            variant="accent" className="text-xs"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> Xác nhận hoàn thành
                           </ActionButton>
@@ -328,10 +298,9 @@ export default function BookingsPage() {
             <h2 className="font-display font-bold text-ink text-[22px] tracking-tight pr-12 mb-1">{selectedBooking.campaignTitle}</h2>
             <p className="text-xs text-mute mb-5">#{selectedBooking.id}</p>
 
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-6 ${statusPillStyle(selectedBooking.status)}`} style={selectedBooking.status === 'COMPLETED' ? { background: 'var(--success-deep)', color: 'var(--on-dark)' } : undefined}>
-              {statusIcon(selectedBooking.status)}
+            <AfTag tone={BOOKING_STATUS_TONE[selectedBooking.status]} shape="pill" size="md" icon={statusIcon(selectedBooking.status)} className="mb-6 font-semibold">
               {statusLabels[selectedBooking.status]}
-            </span>
+            </AfTag>
 
             <dl className="grid grid-cols-2 gap-5 mb-6">
               <div>
@@ -388,8 +357,8 @@ export default function BookingsPage() {
             )}
 
             <div className="flex gap-3 justify-end pt-4 border-t border-hairline-soft">
-              <Link href={`/bookings/${selectedBooking.id}`} className="btn-pin-primary !rounded-full">Xem đầy đủ</Link>
-              <ActionButton onClick={() => setSelectedBooking(null)} className="btn-pin-secondary !rounded-full">Đóng</ActionButton>
+              <Link href={`/bookings/${selectedBooking.id}`} className="btn-pin-primary">Xem đầy đủ</Link>
+              <ActionButton onClick={() => setSelectedBooking(null)} variant="secondary">Đóng</ActionButton>
             </div>
           </div>
         </MarketplaceModal>

@@ -60,7 +60,7 @@ function DialogContent({ className, children, showCloseButton = true }: {
       open={open}
       onOpenChange={setOpen}
       aria-labelledby={titleId}
-      className={cn('kol-dialog w-[calc(100%_-_2rem)] max-w-lg rounded-lg border border-hairline bg-canvas p-6', className)}
+      className={cn('kol-dialog w-[calc(100%_-_2rem)] max-w-lg rounded-lg kol-surface bg-canvas p-6', className)}
       bodyClassName="relative flex min-h-0 flex-col gap-4"
       padding={0}
     >

@@ -26,7 +26,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
   }
 
   return (
-    <article className="bg-canvas rounded-md border border-hairline p-6">
+    <article className="bg-canvas rounded-md kol-surface p-6">
       <header className="flex items-start justify-between gap-4 mb-4">
         <div className="min-w-0">
           <ReviewAuthorLink review={review} />

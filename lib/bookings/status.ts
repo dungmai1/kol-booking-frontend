@@ -101,6 +101,20 @@ export const BOOKING_STATUS_COLORS: Record<BookingStatus, BookingStatusColors> =
   },
 };
 
+/** Aster tag tone per booking status (pills, badges). */
+export const BOOKING_STATUS_TONE: Record<BookingStatus, 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'> = {
+  PENDING: 'warning',
+  ACCEPTED: 'info',
+  IN_PROGRESS: 'info',
+  DELIVERED: 'accent',
+  COMPLETED: 'success',
+  REJECTED: 'danger',
+  CANCELLED: 'neutral',
+  CANCELLED_BY_ADMIN: 'danger',
+  DISPUTED: 'warning',
+  DELIVERY_REJECTED: 'danger',
+};
+
 /** Linear happy-path steps. Branch states (REJECTED/CANCELLED/DISPUTED) are not in here. */
 export const BOOKING_MAIN_STEPS = [
   'PENDING',

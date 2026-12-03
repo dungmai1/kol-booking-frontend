@@ -2,7 +2,7 @@
 
 import { MarketplaceTable } from '@/components/aster-table';
 import { Header } from '@/components/header';
-import { BarChart3, BookOpen, Star, DollarSign, Loader2, ArrowRight, Megaphone, ClipboardList, Compass, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, Star, DollarSign, ArrowRight, Megaphone, ClipboardList, Compass, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -11,6 +11,8 @@ import { walletApi } from '@/lib/api/wallet';
 import { reviewsApi } from '@/lib/api/reviews';
 import { useAuth } from '@/contexts/AuthContext';
 import type { BookingResponse, ReviewResponse, WalletResponse } from '@/lib/api/types';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 const statusLabel: Record<string, string> = {
   PENDING: 'Chờ duyệt',
@@ -71,7 +73,7 @@ export default function DashboardPage() {
       <>
         <Header />
         <main className="min-h-screen bg-surface-soft grid place-items-center">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
+          <AfSpinner size={40} className="text-pin-red" />
         </main>
       </>
     );
@@ -90,13 +92,11 @@ export default function DashboardPage() {
 
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-16">
           {isLoading ? (
-            <div className="flex items-center justify-center py-32">
-              <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-            </div>
+            <PageLoader />
           ) : (
             <>
               {/* Stats — flat cream tiles */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+              <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
                 <StatTile icon={<BookOpen className="w-5 h-5" />} label="Tổng đơn đặt" value={bookings.length.toString()} sub={`${activeCount} đang hoạt động`} />
                 <StatTile icon={<DollarSign className="w-5 h-5" />} label="Ví của bạn" value={wallet ? vnd.format(wallet.balanceAvailable) : '—'} sub={wallet ? `Giữ: ${vnd.format(wallet.balanceHeld)}` : 'Chưa có dữ liệu'} />
                 <StatTile icon={<BarChart3 className="w-5 h-5" />} label="Tổng ngân sách" value={vnd.format(totalBudget)} sub="Toàn bộ chiến dịch" />
@@ -104,7 +104,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Role-aware quick actions */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+              <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
                 {user?.role === 'BRAND' ? (
                   <>
                     <QuickAction href="/products/new" icon={<Megaphone className="w-5 h-5" />} title="Đăng sản phẩm" desc="Tạo tin tuyển KOL mới" primary />
@@ -126,7 +126,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Recent bookings */}
                 <div className="lg:col-span-2">
-                  <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+                  <div className="bg-canvas rounded-md kol-surface overflow-hidden">
                     <div className="flex items-center justify-between p-6 border-b border-hairline-soft">
                       <h2 className="font-display font-bold text-ink text-[18px]">Đơn đặt gần đây</h2>
                       <Link href="/bookings" className="text-sm font-bold text-ink-soft hover:text-pin-red inline-flex items-center gap-1">
@@ -164,7 +164,7 @@ export default function DashboardPage() {
 
                 {/* Recent reviews */}
                 <div>
-                  <div className="bg-canvas rounded-md border border-hairline overflow-hidden">
+                  <div className="bg-canvas rounded-md kol-surface overflow-hidden">
                     <div className="flex items-center justify-between p-6 border-b border-hairline-soft">
                       <h2 className="font-display font-bold text-ink text-[18px]">Nhận xét gần đây</h2>
                       <Link href="/reviews" className="text-sm font-bold text-ink-soft hover:text-pin-red">→</Link>
@@ -201,7 +201,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <div className="md:col-span-4 flex md:justify-end gap-3 flex-wrap">
-                  <Link href="/discover" className="btn-pin-primary !rounded-full">Khám phá KOL</Link>
+                  <Link href="/discover" className="btn-pin-primary">Khám phá KOL</Link>
                 </div>
               </div>
             </>
@@ -249,7 +249,7 @@ function QuickAction({
 
 function StatTile({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub: string }) {
   return (
-    <div className="bg-canvas rounded-md border border-hairline p-5">
+    <div className="bg-canvas rounded-md kol-surface p-5">
       <div className="flex items-center justify-between mb-4">
         <span className="text-xs font-bold text-mute uppercase tracking-wider">{label}</span>
         <span className="grid place-items-center w-8 h-8 rounded-full bg-surface-card text-ink">{icon}</span>

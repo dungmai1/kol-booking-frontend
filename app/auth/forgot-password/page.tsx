@@ -3,9 +3,10 @@
 import { ActionButton, TextField } from '@/components/aster-controls';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -94,9 +95,9 @@ export default function ForgotPasswordPage() {
                 <ActionButton
                   type="submit"
                   disabled={isLoading || cooldown > 0}
-                  className="btn-pin-secondary !rounded-full w-full justify-center disabled:opacity-50"
+                  variant="secondary" className="w-full"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLoading && <AfSpinner size={16} />}
                   {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại email'}
                 </ActionButton>
               </form>
@@ -149,9 +150,9 @@ export default function ForgotPasswordPage() {
                 <ActionButton
                   type="submit"
                   disabled={isLoading}
-                  className="btn-pin-primary w-full !py-3 !rounded-full text-base"
+                  variant="accent" className="w-full"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLoading && <AfSpinner size={16} />}
                   {isLoading ? 'Đang gửi…' : 'Gửi liên kết đặt lại'}
                 </ActionButton>
               </form>

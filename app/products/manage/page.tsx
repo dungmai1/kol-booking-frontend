@@ -4,18 +4,7 @@ import { ActionButton } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Plus,
-  Loader2,
-  PackageOpen,
-  Users,
-  CalendarClock,
-  Pencil,
-  ClipboardList,
-  Lock,
-  Unlock,
-  ExternalLink,
-} from 'lucide-react';
+import { Plus, PackageOpen, Users, CalendarClock, Pencil, ClipboardList, Lock, Unlock, ExternalLink } from 'lucide-react';
 import { Header } from '@/components/header';
 import { BrandProfileGateBanner } from '@/components/brand-profile-gate-banner';
 import { ProductStatusPill } from '@/components/product-status-pill';
@@ -26,6 +15,8 @@ import { ApiError, resolveMediaUrl } from '@/lib/api/client';
 import { useBrandProfileGate } from '@/lib/hooks/use-brand-profile-gate';
 import type { ProductResponse } from '@/lib/api/types';
 import { vnd, formatDate, isProductDeadlineExpired } from '@/lib/products/meta';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader, EmptyState } from '@/components/page-state';
 
 const PAGE_SIZE = 10;
 
@@ -89,9 +80,7 @@ export default function ManageProductsPage() {
     return (
       <div className="min-h-screen bg-surface-soft">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -107,7 +96,7 @@ export default function ManageProductsPage() {
           </div>
           <Link
             href={canProceed ? '/products/new' : '/profile'}
-            className={`btn-pin-primary !rounded-full ${!canProceed ? 'opacity-80' : ''}`}
+            className={`btn-pin-primary ${!canProceed ? 'opacity-80' : ''}`}
           >
             <Plus className="w-4 h-4" />
             {canProceed ? 'Đăng sản phẩm' : 'Hoàn thiện hồ sơ'}
@@ -117,7 +106,7 @@ export default function ManageProductsPage() {
         <BrandProfileGateBanner status={status} />
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="kol-alert kol-alert-danger mb-5 px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -125,26 +114,28 @@ export default function ManageProductsPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 rounded-2xl bg-canvas border border-hairline animate-pulse" />
+              <div key={i} className="h-28 rounded-2xl bg-surface-card kol-shimmer" />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="py-20 text-center bg-canvas rounded-2xl border border-hairline">
-            <PackageOpen className="w-12 h-12 text-mute mx-auto mb-4" />
-            <h2 className="font-display font-bold text-xl text-ink mb-2">Chưa có tin đăng nào</h2>
-            <p className="text-mute text-sm mb-6">Đăng chiến dịch đầu tiên để KOL có thể ứng tuyển.</p>
-            <Link href={canProceed ? '/products/new' : '/profile'} className="btn-pin-primary !rounded-full">
-              <Plus className="w-4 h-4" />
-              {canProceed ? 'Đăng sản phẩm' : 'Hoàn thiện hồ sơ Brand'}
-            </Link>
-          </div>
+          <EmptyState
+            icon={<PackageOpen className="size-6" aria-hidden="true" />}
+            title="Chưa có tin đăng nào"
+            description="Đăng chiến dịch đầu tiên để KOL có thể ứng tuyển."
+            action={(
+              <Link href={canProceed ? '/products/new' : '/profile'} className="btn-pin-primary">
+                <Plus className="w-4 h-4" />
+                {canProceed ? 'Đăng sản phẩm' : 'Hoàn thiện hồ sơ Brand'}
+              </Link>
+            )}
+          />
         ) : (
           <>
-            <ul className="space-y-3">
+            <ul className="kol-stagger space-y-3">
               {products.map((p) => (
                 <li
                   key={p.id}
-                  className="bg-canvas rounded-2xl border border-hairline p-4 flex flex-col sm:flex-row sm:items-center gap-4"
+                  className="bg-canvas rounded-2xl kol-surface p-4 flex flex-col sm:flex-row sm:items-center gap-4"
                 >
                   <div className="w-full sm:w-28 h-24 sm:h-20 rounded-xl bg-surface-card overflow-hidden flex-shrink-0">
                     {p.imageUrl ? (
@@ -202,7 +193,7 @@ export default function ManageProductsPage() {
                       aria-label={p.status === 'OPEN' ? 'Đóng tin' : 'Mở lại tin'}
                     >
                       {busyId === p.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <AfSpinner size={16} />
                       ) : p.status === 'OPEN' ? (
                         <Lock className="w-4 h-4" />
                       ) : (

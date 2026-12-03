@@ -4,7 +4,7 @@ import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CheckCheck, Inbox, Loader2 } from 'lucide-react';
+import { Bell, CheckCheck, Inbox } from 'lucide-react';
 import { Header } from '@/components/header';
 import { PaginationBar } from '@/components/pagination-bar';
 import { notificationsApi } from '@/lib/api/notifications';
@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import type { NotificationResponse, PageResponse } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 const PAGE_SIZE = 15;
 
@@ -104,9 +105,7 @@ export default function NotificationsPage() {
       <>
         <Header />
         <main className="mx-auto max-w-[840px] px-4 sm:px-6 py-10">
-          <div className="flex items-center justify-center py-20 text-mute">
-            <Loader2 className="w-6 h-6 animate-spin" />
-          </div>
+          <PageLoader className="py-20" />
         </main>
       </>
     );
@@ -142,7 +141,7 @@ export default function NotificationsPage() {
             <ActionButton
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-full bg-ink text-on-dark hover:bg-charcoal font-bold text-sm transition-colors"
+              variant="primary"
             >
               <CheckCheck className="w-4 h-4" />
               Đánh dấu tất cả đã đọc
@@ -183,9 +182,7 @@ export default function NotificationsPage() {
         {/* List */}
         <section className="bg-canvas rounded-[20px] border border-hairline overflow-hidden">
           {isLoading ? (
-            <div className="flex items-center justify-center py-20 text-mute">
-              <Loader2 className="w-6 h-6 animate-spin" />
-            </div>
+            <PageLoader className="py-20" />
           ) : error ? (
             <div className="px-6 py-16 text-center">
               <p className="text-sm font-semibold text-pin-red">{error}</p>

@@ -6,10 +6,8 @@ import { useEffect, useState } from 'react';
 import { kolApi } from '@/lib/api/kol';
 import type { KolAnalyticsOverview, KolEarningsPoint } from '@/lib/api/kol';
 import { PeriodBars, StatusBreakdown, TrendChart } from '@/components/aster-charts';
-import {
-  Wallet, TrendingUp, BookOpen, Star, CheckCircle2, Clock,
-  XCircle, Loader2, AlertCircle, Award,
-} from 'lucide-react';
+import { Wallet, TrendingUp, BookOpen, Star, CheckCircle2, Clock, XCircle, AlertCircle, Award } from 'lucide-react';
+import { PageLoader } from '@/components/page-state';
 
 const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -96,13 +94,11 @@ export default function KolAnalyticsPage() {
         </div>
 
         {loading && (
-          <div className="flex items-center justify-center py-24">
-            <Loader2 className="w-8 h-8 animate-spin text-ink/40" />
-          </div>
+          <PageLoader />
         )}
 
         {error && (
-          <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-2xl p-4 text-red-600">
+          <div className="kol-alert kol-alert-danger flex items-center gap-3 p-4">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span className="text-sm font-semibold">{error}</span>
           </div>

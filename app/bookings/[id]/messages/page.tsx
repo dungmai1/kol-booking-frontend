@@ -2,7 +2,7 @@
 
 import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '@/components/header';
 import { BookingStatusPill } from '@/components/booking-status-pill';
 import { BookingChatTab } from '@/components/booking-chat-tab';
@@ -10,6 +10,7 @@ import { bookingsApi } from '@/lib/api/bookings';
 import { bookingBrandLabel, bookingKolLabel } from '@/lib/bookings/display';
 import { useAuth } from '@/contexts/AuthContext';
 import type { BookingResponse } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 export default function BookingMessagesPage({
   params,
@@ -52,9 +53,7 @@ export default function BookingMessagesPage({
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }

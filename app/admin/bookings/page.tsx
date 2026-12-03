@@ -4,15 +4,8 @@ import { MarketplaceModal } from '@/components/aster-modal';
 import { ActionButton, TextAreaField } from '@/components/aster-controls';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Loader2,
-  AlertCircle,
-  Briefcase,
-  Inbox,
-  ExternalLink,
-  Gavel,
-} from 'lucide-react';
-import { AfBreadcrumb, AfRadio } from '@fangxinyan/aster-ui/core';
+import { AlertCircle, Briefcase, Inbox, ExternalLink, Gavel } from 'lucide-react';
+import { AfBreadcrumb, AfRadio, AfSpinner } from '@fangxinyan/aster-ui/core';
 import { BookingStatusPill } from '@/components/booking-status-pill';
 import { PaginationBar } from '@/components/pagination-bar';
 import { adminApi } from '@/lib/api/admin';
@@ -218,7 +211,7 @@ export default function AdminBookingsPage() {
       </div>
 
       {error && !resolveFor && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 inline-flex items-center gap-2">
+        <div className="kol-alert kol-alert-danger px-4 py-3 text-sm inline-flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" /> {error}
         </div>
       )}
@@ -226,7 +219,7 @@ export default function AdminBookingsPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-surface-card border border-hairline animate-pulse" />
+            <div key={i} className="h-28 rounded-2xl bg-surface-card kol-shimmer" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -237,7 +230,7 @@ export default function AdminBookingsPage() {
         </div>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="kol-stagger space-y-3">
             {items.map((b) => {
               const { feePercent, feeAmount, netAmount } = bookingCommission(b);
               return (
@@ -297,7 +290,7 @@ export default function AdminBookingsPage() {
                       <ActionButton
                         type="button"
                         onClick={() => openResolve(b)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-on-dark bg-ink hover:bg-charcoal transition-colors"
+                        variant="primary"
                       >
                         <Gavel className="w-4 h-4" />
                         Giải quyết
@@ -323,7 +316,7 @@ export default function AdminBookingsPage() {
             </p>
 
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 mb-4 flex items-center gap-2">
+              <div className="kol-alert kol-alert-danger px-3 py-2 text-sm mb-4 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" /> {error}
               </div>
             )}
@@ -383,7 +376,7 @@ export default function AdminBookingsPage() {
                 type="button"
                 onClick={() => setResolveFor(null)}
                 disabled={resolving}
-                className="btn-pin-secondary !rounded-full disabled:opacity-50"
+                variant="secondary"
               >
                 Huỷ
               </ActionButton>
@@ -391,9 +384,9 @@ export default function AdminBookingsPage() {
                 type="button"
                 onClick={submitResolve}
                 disabled={resolving}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pin-red text-on-dark text-sm font-bold hover:opacity-90 disabled:opacity-50"
+                variant="accent"
               >
-                {resolving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gavel className="w-4 h-4" />}
+                {resolving ? <AfSpinner size={16} /> : <Gavel className="w-4 h-4" />}
                 Xác nhận
               </ActionButton>
             </div>

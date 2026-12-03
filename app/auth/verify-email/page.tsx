@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,6 +13,8 @@ import {
   hasHashAuthSession,
   parseEmailVerificationToken,
 } from '@/lib/auth/parse-verification-token';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { PageLoader } from '@/components/page-state';
 
 type Status = 'loading' | 'success' | 'error' | 'missing';
 
@@ -79,7 +81,7 @@ function VerifyEmailContent() {
         <div className="bg-canvas rounded-[2rem] p-8 shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] text-center">
           {status === 'loading' && (
             <>
-              <Loader2 className="w-12 h-12 text-pin-red animate-spin mx-auto mb-4" />
+              <AfSpinner size={48} className="text-pin-red mx-auto mb-4" />
               <h1 className="font-display font-bold text-ink text-[22px] tracking-tight mb-2">
                 Đang xác nhận…
               </h1>
@@ -113,7 +115,7 @@ function VerifyEmailContent() {
                 {errorMsg}
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/check-email" className="btn-pin-primary !rounded-full !py-3 justify-center">
+                <Link href="/auth/check-email" className="btn-pin-primary !py-3 justify-center">
                   Gửi lại email xác nhận
                 </Link>
                 <Link href="/auth/login" className="text-sm font-bold text-ink hover:text-pin-red">
@@ -134,7 +136,7 @@ function VerifyEmailContent() {
               <p className="text-mute text-sm leading-relaxed mb-6">
                 Không tìm thấy mã xác nhận trong đường dẫn này.
               </p>
-              <Link href="/auth/check-email" className="btn-pin-primary !rounded-full !py-3 justify-center">
+              <Link href="/auth/check-email" className="btn-pin-primary !py-3 justify-center">
                 Gửi lại email xác nhận
               </Link>
             </>
@@ -149,9 +151,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-soft flex items-center justify-center p-4">
-          <Loader2 className="w-10 h-10 text-pin-red animate-spin" />
-        </div>
+        <PageLoader fullScreen />
       }
     >
       <VerifyEmailContent />

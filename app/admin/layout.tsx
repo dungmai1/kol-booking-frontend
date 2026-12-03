@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import { AdminHeader } from '@/components/admin-header';
 import { useAuth } from '@/contexts/AuthContext';
+import { AfSpinner } from '@fangxinyan/aster-ui/core';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <main className="min-h-screen bg-surface-soft grid place-items-center">
         <div className="flex items-center gap-3 text-mute">
-          <Loader2 className="w-5 h-5 animate-spin" />
+          <AfSpinner size={20} />
           <span className="text-sm font-semibold">Đang kiểm tra quyền truy cập…</span>
         </div>
       </main>

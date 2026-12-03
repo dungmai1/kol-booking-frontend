@@ -22,14 +22,14 @@ import {
   isPendingReview,
   isProfileApproved,
   normalizeProfileStatus,
-  profileStatusBadgeVariant,
+  profileStatusTagTone,
   profileStatusDisplayLabel,
 } from '@/lib/profile-status';
 import type { NormalizedProfileStatus } from '@/lib/profile-status';
-import { AlertCircle, CheckCircle2, ExternalLink, Eye, Loader2, Save, Send, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Eye, Save, Send, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 import { ACCEPTED_IMAGE_ACCEPT, validateUploadFile } from '@/lib/uploads/validate';
 import { LocationSelect } from '@/components/location-select';
 import { isCompleteVietnamAddress } from '@/lib/location/address';
@@ -384,7 +384,7 @@ export default function ProfilePage() {
       <>
         <Header />
         <main className="min-h-screen bg-surface-soft flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-pin-red" />
+          <AfSpinner size={32} className="text-pin-red" />
         </main>
       </>
     );
@@ -400,7 +400,7 @@ export default function ProfilePage() {
               {isBrand ? 'Hồ sơ Brand' : 'Hồ sơ của tôi'}
             </h1>
             {isBrand && brandStatus && (
-              <Badge variant={profileStatusBadgeVariant(brandStatus)} className="text-sm">
+              <Badge tone={profileStatusTagTone(brandStatus)} className="text-sm">
                 {profileStatusDisplayLabel(brandStatus)}
               </Badge>
             )}
@@ -412,7 +412,7 @@ export default function ProfilePage() {
           </p>
 
           {isBrand && brandStatus === 'REJECTED' && rejectReason && (
-            <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-4 flex gap-3">
+            <div className="kol-alert kol-alert-danger mt-4 p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-bold text-red-700">Hồ sơ bị từ chối</p>
@@ -422,7 +422,7 @@ export default function ProfilePage() {
           )}
 
           {isBrand && showSubmitBrand && !canSubmitBrand && (
-            <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 flex gap-3">
+            <div className="kol-alert kol-alert-warning mt-4 p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-bold text-amber-700">Hồ sơ chưa đủ điều kiện gửi duyệt</p>
@@ -440,7 +440,7 @@ export default function ProfilePage() {
           )}
 
           {isBrand && isPendingReview(brandStatus) && (
-            <div className="mt-4 rounded-md border border-blue-200 bg-blue-50 p-4 flex gap-3">
+            <div className="kol-alert kol-alert-info mt-4 p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-bold text-blue-700">Đang chờ admin duyệt</p>
@@ -464,14 +464,14 @@ export default function ProfilePage() {
 
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-16">
           {!isBrand ? (
-            <div className="bg-canvas rounded-md border border-hairline p-8 text-center max-w-3xl">
+            <div className="bg-canvas rounded-md kol-surface p-8 text-center max-w-3xl">
               <p className="text-mute mb-4">Trang này dành cho tài khoản Brand.</p>
               <p className="text-sm text-mute">Email: {user?.email || '—'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
               <section className="xl:col-span-5 xl:sticky xl:top-24 xl:self-start space-y-4">
-                <div className="bg-canvas rounded-md border border-hairline p-6 lg:p-8">
+                <div className="bg-canvas rounded-md kol-surface p-6 lg:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                     <div>
                       <h2 className="font-display font-bold text-ink text-[18px]">Xem trước hồ sơ công khai</h2>
@@ -507,7 +507,7 @@ export default function ProfilePage() {
               </section>
 
               <form onSubmit={handleSubmit} className="xl:col-span-7 space-y-6">
-                <section className="bg-canvas rounded-md border border-hairline p-8">
+                <section className="bg-canvas rounded-md kol-surface p-8">
                   <SectionHeader
                     title="Thông tin hiển thị công khai"
                     description="Nội dung hiển thị trên trang /brand/{id}. Tất cả trường có dấu * phải được điền đầy đủ trước khi gửi duyệt."
@@ -548,9 +548,9 @@ export default function ProfilePage() {
                             type="button"
                             disabled={isUploading}
                             onClick={() => fileInputRef.current?.click()}
-                            className="btn-pin-primary !rounded-full inline-flex items-center gap-2"
+                            variant="accent"
                           >
-                            {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                            {isUploading ? <AfSpinner size={16} /> : <Upload className="w-4 h-4" />}
                             {isUploading ? 'Đang tải…' : 'Tải logo lên'}
                           </ActionButton>
                           <p className="text-xs text-mute mt-2">JPG, PNG, GIF hoặc WEBP (tối đa 5MB)</p>
@@ -692,7 +692,7 @@ export default function ProfilePage() {
                   <ActionButton
                     type="submit"
                     disabled={isSaving || isUploading || isSubmitting}
-                    className="btn-pin-primary !rounded-full flex-1 min-w-[140px] !py-3 inline-flex items-center justify-center gap-2"
+                    variant="accent" className="flex-1 min-w-[140px]"
                   >
                     <Save className="w-4 h-4" />
                     {isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}
@@ -707,9 +707,9 @@ export default function ProfilePage() {
                           ? `Cần điền đầy đủ: ${missingSubmitFields.map((field) => field.label).join(', ')}`
                           : undefined
                       }
-                      className="btn-pin-secondary !rounded-full flex-1 min-w-[140px] !py-3 inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                      variant="secondary" className="flex-1 min-w-[140px]"
                     >
-                      {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                      {isSubmitting ? <AfSpinner size={16} /> : <Send className="w-4 h-4" />}
                       {isSubmitting ? 'Đang gửi…' : 'Gửi duyệt'}
                     </ActionButton>
                   )}
@@ -717,7 +717,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={handleCancel}
                     disabled={isSaving || isSubmitting}
-                    className="btn-pin-tertiary !rounded-full flex-1 min-w-[140px] !py-3"
+                    variant="ghost" className="flex-1 min-w-[140px]"
                   >
                     Hủy
                   </ActionButton>
@@ -752,9 +752,9 @@ export default function ProfilePage() {
               type="button"
               onClick={() => void performSave()}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold bg-pin-red text-on-dark hover:opacity-90 disabled:opacity-50 transition-colors"
+              variant="accent"
             >
-              {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isSaving && <AfSpinner size={16} />}
               Tôi cam kết & lưu
             </ActionButton>
           </DialogFooter>

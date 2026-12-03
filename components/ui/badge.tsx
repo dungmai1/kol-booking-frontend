@@ -1,15 +1,21 @@
 'use client';
 
-import { AfBadge, type AfBadgeProps } from '@fangxinyan/aster-ui/core';
+import { AfTag, type AfTagProps } from '@fangxinyan/aster-ui/core';
 import { cn } from '@/lib/utils';
 
-const variants = {
-  default: 'bg-primary text-primary-foreground',
-  secondary: 'bg-secondary text-secondary-foreground',
-  destructive: 'bg-destructive text-white',
-  outline: 'border border-hairline bg-transparent text-ink',
+/** Legacy shadcn-style variants mapped onto Aster tag tones. */
+const tones = {
+  default: 'accent',
+  secondary: 'neutral',
+  destructive: 'danger',
+  outline: 'neutral',
+} as const;
+
+type BadgeProps = Omit<AfTagProps, 'tone' | 'variant'> & {
+  variant?: keyof typeof tones;
+  tone?: AfTagProps['tone'];
 };
 
-export function Badge({ className, variant = 'default', ...props }: AfBadgeProps & { variant?: keyof typeof variants }) {
-  return <AfBadge className={cn('rounded-full px-2.5', variants[variant], className)} {...props} />;
+export function Badge({ className, variant = 'default', tone, shape = 'pill', ...props }: BadgeProps) {
+  return <AfTag tone={tone ?? tones[variant]} shape={shape} className={cn('font-semibold', className)} {...props} />;
 }

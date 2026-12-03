@@ -1,12 +1,14 @@
 'use client';
 
+import { AfTag } from '@fangxinyan/aster-ui/core';
 import { ActionButton } from '@/components/aster-controls';
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2, Printer } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { Header } from '@/components/header';
 import { bookingsApi } from '@/lib/api/bookings';
 import type { BookingResponse } from '@/lib/api/types';
+import { PageLoader } from '@/components/page-state';
 
 const vnd = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -77,9 +79,7 @@ export default function InvoicePage({
     return (
       <div className="min-h-screen bg-canvas">
         <Header />
-        <div className="grid place-items-center py-32">
-          <Loader2 className="w-8 h-8 animate-spin text-ink" />
-        </div>
+        <PageLoader />
       </div>
     );
   }
@@ -121,7 +121,7 @@ export default function InvoicePage({
           <ActionButton
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 btn-pin-primary"
+            variant="accent"
           >
             <Printer className="w-4 h-4" />
             In hóa đơn
@@ -142,9 +142,9 @@ export default function InvoicePage({
             <div className="text-right">
               <p className="font-bold text-ink">{invoiceNo}</p>
               <p className="text-sm text-mute">Ngày phát hành: {fmtDate(booking.updatedAt)}</p>
-              <span className="inline-block mt-2 bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full">
+              <AfTag tone="success" shape="pill" size="sm" dot className="mt-2 font-semibold">
                 ĐÃ HOÀN TẤT
-              </span>
+              </AfTag>
             </div>
           </div>
 

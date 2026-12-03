@@ -3,7 +3,7 @@
 import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { AfAvatar, AfButton, AfInput } from '@fangxinyan/aster-ui/core';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Bot, Menu, X, Search, LogOut, User, LayoutDashboard, Settings, Megaphone, ClipboardList, ShieldCheck, BarChart2, Wallet, FileText } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +17,16 @@ export function Header() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { avatarSrc, label, initials } = useUserAvatar(user?.email, user?.role);
   const router = useRouter();
+  const pathname = usePathname();
+  const navLink = (href: string) => {
+    const active = pathname === href || pathname.startsWith(`${href}/`);
+    return {
+      'aria-current': active ? ('page' as const) : undefined,
+      className: `relative px-3 py-2 font-semibold text-[15px] rounded-full transition-colors ${
+        active ? 'text-pin-red bg-pin-red/5' : 'text-ink hover:bg-surface-card'
+      }`,
+    };
+  };
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -45,12 +55,12 @@ export function Header() {
 
   return (
     <>
-    <header className="bg-canvas border-b border-hairline sticky top-0 z-50">
+    <header className="bg-canvas/90 supports-[backdrop-filter]:backdrop-blur-md border-b border-hairline sticky top-0 z-50">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 h-16 flex items-center gap-4">
         {/* KOL Hub monogram: white K on the same red as the wordmark. */}
-        <Link href="/" aria-label="KOL Hub" className="flex items-center gap-2 shrink-0">
+        <Link href="/" aria-label="KOL Hub" className="group flex items-center gap-2 shrink-0">
           <span
-            className="grid place-items-center w-8 h-8 rounded-full bg-pin-red text-on-dark font-extrabold text-base"
+            className="grid place-items-center w-8 h-8 rounded-full bg-pin-red text-on-dark font-extrabold text-base transition-transform duration-300 motion-safe:group-hover:rotate-[-8deg] motion-safe:group-hover:scale-105"
             aria-hidden
           >
             K
@@ -62,13 +72,13 @@ export function Header() {
 
         {/* Ghost link cluster (visible on desktop) */}
         <nav className="hidden lg:flex items-center gap-1 shrink-0">
-          <Link href="/discover" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
+          <Link href="/discover" {...navLink('/discover')}>
             Hồ sơ KOL
           </Link>
-          <Link href="/products" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
+          <Link href="/products" {...navLink('/products')}>
             Chiến dịch
           </Link>
-          <Link href="/ai-assistant" className="px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
+          <Link href="/ai-assistant" {...navLink('/ai-assistant')}>
             AI KOL
           </Link>
         </nav>
@@ -104,21 +114,21 @@ export function Header() {
         <div className="flex items-center gap-2 shrink-0">
           {!mounted || isLoading ? (
             <div className="flex items-center gap-2" aria-hidden>
-              <div className="hidden sm:block w-[88px] h-10 rounded-full bg-surface-card animate-pulse" />
-              <div className="w-10 h-10 rounded-full bg-surface-card animate-pulse" />
+              <div className="hidden sm:block w-[88px] h-10 rounded-full bg-surface-card kol-shimmer" />
+              <div className="w-10 h-10 rounded-full bg-surface-card kol-shimmer" />
             </div>
           ) : isAuthenticated ? (
             <>
               {user?.role === 'ADMIN' ? (
                 <Link
                   href="/admin"
-                  className="hidden md:inline-flex items-center gap-1.5 btn-pin-primary !rounded-full !py-2 !px-4 text-sm"
+                  className="hidden md:inline-flex items-center gap-1.5 btn-pin-primary"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   Quản trị
                 </Link>
               ) : (
-                <Link href="/bookings" className="hidden md:inline-flex px-3 py-2 text-ink font-semibold text-[15px] hover:bg-surface-card rounded-full transition-colors">
+                <Link href="/bookings" {...navLink('/bookings')} className={`hidden md:inline-flex ${navLink('/bookings').className}`}>
                   Đơn đặt
                 </Link>
               )}
@@ -136,7 +146,7 @@ export function Header() {
                   <AfAvatar name={label || 'Tài khoản'} src={avatarSrc || undefined} initials={initials} size={40} color="var(--ink)" />
                 </ActionButton>
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-60 bg-canvas rounded-[16px] py-2 z-50 border border-hairline shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
+                  <div className="kol-pop absolute right-0 mt-2 w-60 bg-canvas rounded-[16px] py-2 z-50 border border-hairline shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
                     <div className="px-4 py-3 border-b border-hairline-soft">
                       <p className="text-sm font-bold text-ink truncate">{user?.email}</p>
                       <p className="text-xs text-mute mt-0.5">{user?.role}</p>
@@ -229,7 +239,7 @@ export function Header() {
 
       {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-hairline bg-canvas">
+        <div className="kol-drop lg:hidden border-t border-hairline bg-canvas">
           <nav className="flex flex-col p-3">
             <Link href="/discover" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
               Hồ sơ KOL
@@ -267,10 +277,10 @@ export function Header() {
               </>
             ) : (
               <div className="flex gap-2 mt-2">
-                <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)} className="flex-1 btn-pin-secondary !rounded-full">
+                <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)} className="flex-1 btn-pin-secondary">
                   Đăng nhập
                 </Link>
-                <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)} className="flex-1 btn-pin-primary !rounded-full">
+                <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)} className="flex-1 btn-pin-primary">
                   Đăng ký
                 </Link>
               </div>

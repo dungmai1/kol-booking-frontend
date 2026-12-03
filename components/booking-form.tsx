@@ -3,8 +3,8 @@
 import { FilePickButton, DateField, ActionButton } from '@/components/aster-controls';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ExternalLink, FileText, Info, Loader2, Paperclip, X } from 'lucide-react';
-import { afMessage as toast } from '@fangxinyan/aster-ui/core';
+import { ExternalLink, FileText, Info, Paperclip, X } from 'lucide-react';
+import { afMessage as toast, AfSpinner } from '@fangxinyan/aster-ui/core';
 import {
   Dialog,
   DialogClose,
@@ -231,10 +231,10 @@ export function BookingFormDialog({
         disabled={checking}
         className={
           triggerClassName ??
-          'btn-pin-primary w-full !rounded-full !py-3'
+          'btn-pin-primary w-full !py-3'
         }
       >
-        {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+        {checking ? <AfSpinner size={16} /> : null}
         {triggerLabel}
       </Button>
 
@@ -348,7 +348,7 @@ export function BookingFormDialog({
                     disabled={uploadingAttachment || submitting}
                 >
                   {uploadingAttachment ? (
-                    <Loader2 className="w-5 h-5 text-muted-foreground animate-spin shrink-0" />
+                    <AfSpinner size={20} className="text-muted-foreground shrink-0" />
                   ) : (
                     <Paperclip className="w-5 h-5 text-muted-foreground shrink-0" />
                   )}
@@ -473,7 +473,7 @@ export function BookingFormDialog({
                 disabled={submitting || uploadingAttachment || !isFormValid}
                 size="lg"
               >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {submitting && <AfSpinner size={16} />}
                 {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}
               </Button>
             </DialogFooter>
