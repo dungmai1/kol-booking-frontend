@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 @import '@fangxinyan/aster-ui/core.css' layer(aster);
 @import '@fangxinyan/aster-ui/ui-pro.css' layer(aster);
+@import '@fangxinyan/aster-ui/motion.css' layer(aster);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -32,6 +33,13 @@
 
 :root {
   --font-inter: 'Inter Variable';
+
+  /* --- Motion: one curve, three speeds (follows Aster's --af-ease) --- */
+  --kol-ease: var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  --kol-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --kol-dur-fast: 140ms;
+  --kol-dur: 220ms;
+  --kol-dur-slow: 420ms;
   --font-manrope: 'Manrope Variable';
 
   /* --- Brand & accent --- */
@@ -534,6 +542,55 @@
   .kol-drop {
     animation: kol-drop-in 0.22s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
   }
+  /* Exit phase from Aster's useExitTransition: quicker, ease-in, no clicks. */
+  .kol-pop[data-state='closing'] {
+    pointer-events: none;
+    animation: kol-pop-out var(--kol-dur-fast) var(--kol-ease-in) both;
+  }
+  .kol-drop[data-state='closing'] {
+    pointer-events: none;
+    animation: kol-drop-out 0.16s var(--kol-ease-in) both;
+  }
+
+  /* --- Photos fade in once decoded (MediaImage). Hidden only after hydration so
+         server-rendered pages never stay blank; cached images skip the fade. --- */
+  html[data-hydrated] .kol-img:not([data-loaded]) { opacity: 0; }
+  .kol-img[data-loaded='fresh'] {
+    animation: kol-page-in var(--kol-dur-slow) var(--kol-ease) both;
+  }
+
+  /* --- Micro-interactions --- */
+  .kol-badge-pop { animation: kol-badge-pop 0.36s var(--kol-ease) both; }
+  .kol-heart-pop { animation: kol-heart-pop 0.42s var(--kol-ease) both; }
+  .kol-icon-swap { animation: kol-icon-swap 0.2s var(--kol-ease) both; }
+
+  /* --- Current timeline step: soft ring ping (transform/opacity only) --- */
+  .kol-step-current::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    animation: kol-ping 1.8s var(--kol-ease) infinite;
+  }
+
+  /* --- Sliding tab underline (Aster useSlidingTabIndicator) --- */
+  .kol-tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    border-radius: 9999px 9999px 0 0;
+    background: var(--brand-red-action);
+    pointer-events: none;
+    will-change: transform, width;
+  }
+  .kol-tab-indicator[data-ready] {
+    transition:
+      transform var(--kol-dur) var(--kol-ease),
+      width var(--kol-dur) var(--kol-ease);
+  }
 }
 
 /* =====================================================================
@@ -557,14 +614,43 @@
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes kol-pop-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(2px) scale(0.98); }
+}
+@keyframes kol-drop-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes kol-badge-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes kol-heart-pop {
+  0% { transform: scale(0.7); }
+  45% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes kol-icon-swap {
+  from { opacity: 0; transform: rotate(-45deg) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kol-ping {
+  0% { transform: scale(1); opacity: 0.45; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
 @keyframes kol-progress-indeterminate {
   from { transform: translateX(-100%); }
   to { transform: translateX(260%); }
 }
 
-/* Opacity only: a transform here would re-anchor position:fixed descendants. */
-.kol-page {
-  animation: kol-page-in 0.28s var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+/* Opacity only: a transform here would re-anchor position:fixed descendants.
+   Pages render their own <Header />; it is left out of the fade so the sticky
+   navigation stays put while only the content below it changes. */
+.kol-page > :not(header):not(:has(> header)),
+.kol-page > :has(> header) > :not(header) {
+  animation: kol-page-in 0.28s var(--kol-ease) both;
 }
 
 /* Staggered reveal for direct children (grids of cards, stat rows). */
@@ -610,13 +696,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kol-page,
+  .kol-page > *,
+  .kol-page > * > *,
   .kol-stagger > *,
   .kol-pop,
   .kol-drop,
   .kol-alert,
-  .kol-shimmer {
+  .kol-shimmer,
+  .kol-img,
+  .kol-badge-pop,
+  .kol-heart-pop,
+  .kol-icon-swap,
+  .kol-step-current::after {
     animation: none !important;
+  }
+  .kol-tab-indicator { transition: none !important; }
+  /* Safety net for ad-hoc Tailwind transitions; spinners keep turning (Aster rule). */
+  *:not(.af-spinner, .af-spinner *, .kol-route-progress),
+  *:not(.af-spinner, .af-spinner *)::before,
+  *:not(.af-spinner, .af-spinner *)::after {
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
   .kol-lift,
   .kol-lift:hover,

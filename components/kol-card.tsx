@@ -93,12 +93,15 @@ export const KOLCard = memo(function KOLCard({
 function FavoriteToggle({ kolId, initial }: { kolId: number; initial: boolean }) {
   const [isFavorite, setIsFavorite] = useState(initial);
   const [pending, setPending] = useState(false);
+  // Only a click plays the heart "pop"; initial favourites render still.
+  const [touched, setTouched] = useState(false);
 
   async function toggle(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (pending) return;
     const next = !isFavorite;
+    setTouched(true);
     setIsFavorite(next);
     setPending(true);
     try {
@@ -119,7 +122,10 @@ function FavoriteToggle({ kolId, initial }: { kolId: number; initial: boolean })
       aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
       className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-full bg-canvas/90 backdrop-blur-sm text-ink hover:bg-canvas transition-colors shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
     >
-      <Heart className={`w-4 h-4 transition-colors ${isFavorite ? 'fill-pin-red text-pin-red' : 'text-ink'}`} />
+      <Heart
+        key={touched ? String(isFavorite) : 'idle'}
+        className={`w-4 h-4 transition-colors ${isFavorite ? 'fill-pin-red text-pin-red' : 'text-ink'} ${touched && isFavorite ? 'kol-heart-pop' : ''}`}
+      />
     </ActionButton>
   );
 }

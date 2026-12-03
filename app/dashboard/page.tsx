@@ -2,6 +2,7 @@
 
 import { MarketplaceTable } from '@/components/aster-table';
 import { Header } from '@/components/header';
+import { CountUp } from '@/components/count-up';
 import { BarChart3, BookOpen, Star, DollarSign, ArrowRight, Megaphone, ClipboardList, Compass, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -97,9 +98,9 @@ export default function DashboardPage() {
             <>
               {/* Stats — flat cream tiles */}
               <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-                <StatTile icon={<BookOpen className="w-5 h-5" />} label="Tổng đơn đặt" value={bookings.length.toString()} sub={`${activeCount} đang hoạt động`} />
-                <StatTile icon={<DollarSign className="w-5 h-5" />} label="Ví của bạn" value={wallet ? vnd.format(wallet.balanceAvailable) : '—'} sub={wallet ? `Giữ: ${vnd.format(wallet.balanceHeld)}` : 'Chưa có dữ liệu'} />
-                <StatTile icon={<BarChart3 className="w-5 h-5" />} label="Tổng ngân sách" value={vnd.format(totalBudget)} sub="Toàn bộ chiến dịch" />
+                <StatTile icon={<BookOpen className="w-5 h-5" />} label="Tổng đơn đặt" value={<CountUp value={bookings.length} />} sub={`${activeCount} đang hoạt động`} />
+                <StatTile icon={<DollarSign className="w-5 h-5" />} label="Ví của bạn" value={wallet ? <CountUp value={wallet.balanceAvailable} currency /> : '—'} sub={wallet ? `Giữ: ${vnd.format(wallet.balanceHeld)}` : 'Chưa có dữ liệu'} />
+                <StatTile icon={<BarChart3 className="w-5 h-5" />} label="Tổng ngân sách" value={<CountUp value={totalBudget} currency />} sub="Toàn bộ chiến dịch" />
                 <StatTile icon={<Star className="w-5 h-5" />} label="Đánh giá trung bình" value={avgRating ? `${avgRating}★` : '—'} sub={`Từ ${reviews.length} nhận xét`} />
               </div>
 
@@ -247,7 +248,7 @@ function QuickAction({
   );
 }
 
-function StatTile({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub: string }) {
+function StatTile({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: React.ReactNode; sub: string }) {
   return (
     <div className="bg-canvas rounded-md kol-surface p-5">
       <div className="flex items-center justify-between mb-4">

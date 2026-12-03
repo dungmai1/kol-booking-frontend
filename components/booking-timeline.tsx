@@ -83,7 +83,7 @@ export function BookingTimeline({ status, className = '' }: BookingTimelineProps
 
               <span
                 className={`relative z-10 grid place-items-center w-9 h-9 rounded-full text-sm font-bold ring-4 ring-canvas ${
-                  isCurrent && !branchedHere ? 'animate-pulse' : ''
+                  isCurrent && !branchedHere ? 'kol-step-current' : ''
                 }`}
                 style={circleStyle}
               >

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { resolveMediaUrl } from '@/lib/api/client';
+import { cn } from '@/lib/utils';
 
 type MediaImageProps = {
   src?: string | null;
@@ -17,10 +18,30 @@ export function MediaImage({ src, ...props }: MediaImageProps) {
   return <ImageWithFallback key={url} src={url} {...props} />;
 }
 
-function ImageWithFallback({ src, fallback = null, ...props }: MediaImageProps) {
+/**
+ * Photos fade in once decoded instead of painting top-to-bottom (`.kol-img`).
+ * Images already in cache are marked loaded on attach, so they never blink.
+ */
+function ImageWithFallback({ src, fallback = null, className, ...props }: MediaImageProps) {
   const [failed, setFailed] = useState(false);
+  // 'cached': ready on attach, shown as-is. 'fresh': arrived later, fades in.
+  const [loaded, setLoaded] = useState<'cached' | 'fresh' | null>(null);
+  const attach = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoaded('cached');
+  }, []);
   if (!src || failed) return fallback;
 
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img {...props} src={src} onError={() => setFailed(true)} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      {...props}
+      ref={attach}
+      src={src}
+      decoding="async"
+      data-loaded={loaded ?? undefined}
+      className={cn('kol-img', className)}
+      onLoad={() => setLoaded((prev) => prev ?? 'fresh')}
+      onError={() => setFailed(true)}
+    />
+  );
 }

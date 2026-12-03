@@ -2,13 +2,18 @@
 
 import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
-import { AfAvatar, AfButton, AfInput } from '@fangxinyan/aster-ui/core';
+import { AfAvatar, AfButton, AfInput, useExitTransition } from '@fangxinyan/aster-ui/core';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bot, Menu, X, Search, LogOut, User, LayoutDashboard, Settings, Megaphone, ClipboardList, ShieldCheck, BarChart2, Wallet, FileText } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationBell } from '@/components/notification-bell';
 import { useUserAvatar } from '@/hooks/use-user-avatar';
+import { useHydrated } from '@/hooks/use-hydrated';
+
+/** Dropdown row: one skin for every account menu entry. */
+const MENU_ITEM = 'flex items-center gap-2 px-4 py-2.5 mx-1.5 rounded-xl text-ink hover:bg-surface-card text-sm font-semibold transition-colors';
+const DRAWER_ITEM = 'px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card transition-colors';
 
 /**
  * Shared marketplace navigation: brand mark, pill search, and account actions.
@@ -27,15 +32,14 @@ export function Header() {
       }`,
     };
   };
-  const [mounted, setMounted] = useState(false);
+  // Auth-dependent UI waits for hydration; later navigations render it straight away.
+  const mounted = useHydrated();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-
-  // Defer auth-dependent UI until after mount to avoid SSR/client hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Keep overlays mounted briefly on close so they fade out instead of vanishing.
+  const userMenu = useExitTransition(userMenuOpen, 140);
+  const mobileMenu = useExitTransition(mobileMenuOpen, 160);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -43,8 +47,17 @@ export function Header() {
         setUserMenuOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setUserMenuOpen(false);
+      setMobileMenuOpen(false);
+    }
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   async function handleLogout() {
@@ -139,32 +152,38 @@ export function Header() {
               {/* Avatar + menu */}
               <div className="relative" ref={userMenuRef}>
                 <ActionButton
+                  type="button"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="rounded-full hover:opacity-90 transition-opacity"
                   aria-label="Tài khoản"
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
                 >
                   <AfAvatar name={label || 'Tài khoản'} src={avatarSrc || undefined} initials={initials} size={40} color="var(--ink)" />
                 </ActionButton>
-                {userMenuOpen && (
-                  <div className="kol-pop absolute right-0 mt-2 w-60 bg-canvas rounded-[16px] py-2 z-50 border border-hairline shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]">
+                {userMenu.mounted && (
+                  <div
+                    data-state={userMenu.phase}
+                    className="kol-pop absolute right-0 mt-2 w-60 bg-canvas rounded-[20px] py-1.5 z-50 border border-hairline shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)]"
+                  >
                     <div className="px-4 py-3 border-b border-hairline-soft">
                       <p className="text-sm font-bold text-ink truncate">{user?.email}</p>
                       <p className="text-xs text-mute mt-0.5">{user?.role}</p>
                     </div>
-                    <Link href="/profile" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                    <Link href="/profile" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                       <User className="w-4 h-4" /> Hồ sơ
                     </Link>
                     {user?.role === 'ADMIN' ? (
-                      <Link href="/admin" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                      <Link href="/admin" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                         <ShieldCheck className="w-4 h-4" /> Khu vực quản trị
                       </Link>
                     ) : (
                       <>
-                        <Link href="/dashboard" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/dashboard" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <LayoutDashboard className="w-4 h-4" /> Bảng điều khiển
                         </Link>
                         {(user?.role === 'BRAND' || user?.role === 'KOL') && (
-                          <Link href="/wallet" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                          <Link href="/wallet" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                             <Wallet className="w-4 h-4" /> Ví của tôi
                           </Link>
                         )}
@@ -172,40 +191,40 @@ export function Header() {
                     )}
                     {user?.role === 'BRAND' && (
                       <>
-                        <Link href="/products/manage" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/products/manage" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <Megaphone className="w-4 h-4" /> Tin đăng của tôi
                         </Link>
-                        <Link href="/brand-analytics" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/brand-analytics" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <BarChart2 className="w-4 h-4" /> Analytics
                         </Link>
                       </>
                     )}
                     {user?.role === 'KOL' && (
                       <>
-                        <Link href="/applications/mine" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/applications/mine" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <ClipboardList className="w-4 h-4" /> Ứng tuyển của tôi
                         </Link>
-                        <Link href="/kol-dashboard/me" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/kol-dashboard/me" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <Settings className="w-4 h-4" /> Trang quản lý KOL
                         </Link>
-                        <Link href="/kol-dashboard/wallet" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/kol-dashboard/wallet" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <Wallet className="w-4 h-4" /> Ví của tôi
                         </Link>
-                        <Link href="/kol-dashboard/analytics" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/kol-dashboard/analytics" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <BarChart2 className="w-4 h-4" /> Analytics
                         </Link>
-                        <Link href="/kol-dashboard/media-kit" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/kol-dashboard/media-kit" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <FileText className="w-4 h-4" /> Media Kit
                         </Link>
                       </>
                     )}
                     <div className="border-t border-hairline-soft mt-1 pt-1">
                       {(user?.role === 'KOL' || user?.role === 'BRAND') && (
-                        <Link href="/account" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold">
+                        <Link href="/account" onClick={() => setUserMenuOpen(false)} className={MENU_ITEM}>
                           <Settings className="w-4 h-4" /> Tài khoản
                         </Link>
                       )}
-                      <ActionButton onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-ink hover:bg-surface-card text-sm font-semibold text-left">
+                      <ActionButton onClick={handleLogout} type="button" className={`${MENU_ITEM} w-[calc(100%-12px)] text-left`}>
                         <LogOut className="w-4 h-4" /> Đăng xuất
                       </ActionButton>
                     </div>
@@ -228,26 +247,30 @@ export function Header() {
 
           {/* Mobile menu toggle */}
           <ActionButton
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden grid place-items-center w-10 h-10 rounded-full text-ink hover:bg-surface-card transition-colors"
             aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <span key={mobileMenuOpen ? 'close' : 'open'} className="kol-icon-swap grid place-items-center">
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </span>
           </ActionButton>
         </div>
       </div>
 
       {/* Mobile drawer */}
-      {mobileMenuOpen && (
-        <div className="kol-drop lg:hidden border-t border-hairline bg-canvas">
-          <nav className="flex flex-col p-3">
-            <Link href="/discover" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
+      {mobileMenu.mounted && (
+        <div data-state={mobileMenu.phase} className="kol-drop lg:hidden border-t border-hairline bg-canvas">
+          <nav className="kol-stagger flex flex-col p-3">
+            <Link href="/discover" onClick={() => setMobileMenuOpen(false)} className={DRAWER_ITEM}>
               Hồ sơ KOL
             </Link>
-            <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
+            <Link href="/products" onClick={() => setMobileMenuOpen(false)} className={DRAWER_ITEM}>
               Chiến dịch
             </Link>
-            <Link href="/ai-assistant" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card flex items-center gap-2">
+            <Link href="/ai-assistant" onClick={() => setMobileMenuOpen(false)} className={`${DRAWER_ITEM} flex items-center gap-2`}>
               <Bot className="w-4 h-4" /> AI KOL
             </Link>
             {!mounted || isLoading ? null : isAuthenticated ? (
@@ -258,20 +281,20 @@ export function Header() {
                   </Link>
                 ) : (
                   <>
-                    <Link href="/bookings" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
+                    <Link href="/bookings" onClick={() => setMobileMenuOpen(false)} className={DRAWER_ITEM}>
                       Đơn đặt
                     </Link>
-                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card">
+                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={DRAWER_ITEM}>
                       Bảng điều khiển
                     </Link>
                     {(user?.role === 'BRAND' || user?.role === 'KOL') && (
-                      <Link href="/wallet" onClick={() => setMobileMenuOpen(false)} className="px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card flex items-center gap-2">
+                      <Link href="/wallet" onClick={() => setMobileMenuOpen(false)} className={`${DRAWER_ITEM} flex items-center gap-2`}>
                         <Wallet className="w-4 h-4" /> Ví của tôi
                       </Link>
                     )}
                   </>
                 )}
-                <ActionButton onClick={handleLogout} className="text-left px-4 py-3 text-ink font-semibold rounded-full hover:bg-surface-card flex items-center gap-2">
+                <ActionButton onClick={handleLogout} type="button" className={`${DRAWER_ITEM} text-left flex items-center gap-2`}>
                   <LogOut className="w-4 h-4" /> Đăng xuất
                 </ActionButton>
               </>

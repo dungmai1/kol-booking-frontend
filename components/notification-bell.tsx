@@ -11,11 +11,12 @@ import {
   formatRelative,
 } from '@/lib/notifications-meta';
 import type { NotificationResponse } from '@/lib/api/types';
-import { AfSpinner } from '@fangxinyan/aster-ui/core';
+import { AfSpinner, useExitTransition } from '@fangxinyan/aster-ui/core';
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const panel = useExitTransition(open, 140);
   const {
     unreadCount,
     recent,
@@ -65,16 +66,20 @@ export function NotificationBell() {
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-pin-red text-on-dark text-[10px] font-bold">
+          <span
+            key={unreadCount}
+            className="kol-badge-pop absolute -top-0.5 -right-0.5 grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-pin-red text-on-dark text-[10px] font-bold">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </ActionButton>
 
-      {open && (
+      {panel.mounted && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[360px] sm:w-[400px] bg-canvas rounded-[20px] z-50 border border-hairline shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] overflow-hidden"
+          data-state={panel.phase}
+          // Phones: pin to the viewport edges so the panel never overflows; sm+: anchor to the bell.
+          className="kol-pop fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[400px] bg-canvas rounded-[20px] z-50 border border-hairline shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] overflow-hidden"
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-hairline-soft">
             <div className="flex items-center gap-2">
@@ -97,7 +102,7 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-[440px] overflow-y-auto">
+          <div className="max-h-[min(440px,calc(100dvh-200px))] overflow-y-auto overscroll-contain">
             {isLoadingRecent ? (
               <div className="flex items-center justify-center py-12 text-mute">
                 <AfSpinner size={20} />
@@ -113,7 +118,7 @@ export function NotificationBell() {
                 </p>
               </div>
             ) : (
-              <ul className="py-1">
+              <ul className="kol-stagger py-1">
                 {recent.map((n) => {
                   const Icon = notificationIcon(n.type);
                   const accent = notificationAccent(n.type);

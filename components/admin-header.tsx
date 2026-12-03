@@ -3,6 +3,8 @@
 import { ActionButton } from '@/components/aster-controls';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useRef } from 'react';
+import { useSlidingTabIndicator } from '@fangxinyan/aster-ui/core';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ADMIN_NAV } from '@/lib/admin-nav';
@@ -11,6 +13,9 @@ export function AdminHeader() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+  // One underline that glides between tabs instead of jumping on every navigation.
+  const indicator = useSlidingTabIndicator(navRef, '[aria-current="page"]', pathname ?? '');
 
   async function handleLogout() {
     await logout();
@@ -45,7 +50,8 @@ export function AdminHeader() {
         </div>
 
         <nav
-          className="flex items-center gap-1 overflow-x-auto pb-px -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          ref={navRef}
+          className="relative flex items-center gap-1 overflow-x-auto pb-px -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Quản trị"
         >
           {ADMIN_NAV.map((item) => {
@@ -55,18 +61,24 @@ export function AdminHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={`relative inline-flex items-center gap-2 px-3 sm:px-4 py-3 text-sm font-bold whitespace-nowrap transition-colors ${
                   active ? 'text-pin-red' : 'text-ink hover:text-pin-red'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 {item.label}
-                {active && (
-                  <span className="absolute left-0 right-0 -bottom-px h-[3px] bg-pin-red rounded-t-full" />
-                )}
               </Link>
             );
           })}
+          {indicator && (
+            <span
+              aria-hidden="true"
+              className="kol-tab-indicator"
+              data-ready={indicator.ready || undefined}
+              style={{ width: indicator.width, transform: `translateX(${indicator.x}px)` }}
+            />
+          )}
         </nav>
       </div>
     </header>

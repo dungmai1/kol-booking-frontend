@@ -1,7 +1,7 @@
 'use client';
 
 import { AsterThemeProvider } from '@fangxinyan/aster-ui/core';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 
 const tokens = {
   '--af-accent': 'var(--primary)',
@@ -29,6 +29,12 @@ const tokens = {
 };
 
 export function AsterUIProvider({ children }: { children: ReactNode }) {
+  // Hydration marker: load-in effects (e.g. `.kol-img`) only hide content once
+  // React can reveal it again, so server-rendered pages never stay blank.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.hydrated = '';
+  }, []);
+
   return (
     <AsterThemeProvider
       className="kol-aster"
