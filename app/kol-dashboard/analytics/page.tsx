@@ -189,10 +189,17 @@ export default function KolAnalyticsPage() {
                   <span className="font-black text-ink">{pct(overview.completionRate)}</span>
                 </div>
               </div>
-              <div className="w-full bg-ink/10 rounded-full h-3">
+              <div
+                role="progressbar"
+                aria-label="Tỷ lệ hoàn thành"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(Math.min(Math.max(overview.completionRate, 0), 1) * 100)}
+                className="w-full bg-ink/10 rounded-full h-3 overflow-hidden"
+              >
                 <div
-                  className="h-3 rounded-full bg-gradient-to-r from-green-400 to-green-600 transition-all duration-700"
-                  style={{ width: pct(overview.completionRate) }}
+                  className="kol-meter-fill h-3 w-full rounded-full bg-gradient-to-r from-green-400 to-green-600"
+                  style={{ '--kol-fill': `${Math.min(Math.max(overview.completionRate, 0), 1) * 100}%` } as React.CSSProperties}
                 />
               </div>
               <div className="flex justify-between mt-2 text-xs text-ink/50">

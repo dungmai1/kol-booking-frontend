@@ -575,6 +575,13 @@
     animation: kol-ping 1.8s var(--kol-ease) infinite;
   }
 
+  /* --- Meter fill: slides on transform instead of animating width (no layout). --- */
+  .kol-meter-fill {
+    transform: translateX(calc(var(--kol-fill, 0%) - 100%));
+    transition: transform var(--kol-dur-slow) var(--kol-ease);
+    animation: kol-meter-in 0.7s var(--kol-ease) both;
+  }
+
   /* --- Sliding tab underline (Aster useSlidingTabIndicator) --- */
   .kol-tab-indicator {
     position: absolute;
@@ -635,6 +642,9 @@
 @keyframes kol-icon-swap {
   from { opacity: 0; transform: rotate(-45deg) scale(0.8); }
   to { opacity: 1; transform: none; }
+}
+@keyframes kol-meter-in {
+  from { transform: translateX(-100%); }
 }
 @keyframes kol-ping {
   0% { transform: scale(1); opacity: 0.45; }
@@ -707,7 +717,8 @@
   .kol-badge-pop,
   .kol-heart-pop,
   .kol-icon-swap,
-  .kol-step-current::after {
+  .kol-step-current::after,
+  .kol-meter-fill {
     animation: none !important;
   }
   .kol-tab-indicator { transition: none !important; }
