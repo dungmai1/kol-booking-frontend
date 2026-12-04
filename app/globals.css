@@ -37,16 +37,21 @@
    White and graphite surfaces · Rausch accents · Inter and Manrope
    ===================================================================== */
 
-:root {
-  --font-inter: 'Inter Variable';
+/* Aster ships Inter as a base64 @font-face; that rule is stripped at build time
+   (postcss.config.mjs), so Aster controls use the app's next/font Inter instead. */
+.af,
+[data-af-theme] {
+  --af-font: var(--font-inter), 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}
 
+/* --font-inter / --font-manrope are set on <html> by next/font (app/fonts.ts). */
+:root {
   /* --- Motion: one curve, three speeds (follows Aster's --af-ease) --- */
   --kol-ease: var(--af-ease, cubic-bezier(0.22, 1, 0.36, 1));
   --kol-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --kol-dur-fast: 140ms;
   --kol-dur: 220ms;
   --kol-dur-slow: 420ms;
-  --font-manrope: 'Manrope Variable';
 
   /* --- Brand & accent --- */
   --brand-red: #ff5a5f;
@@ -133,7 +138,7 @@
 }
 
 @theme inline {
-  /* Inter for body, Manrope for display; both are loaded in app/layout.tsx. */
+  /* Inter for body, Manrope for display; both are loaded in app/fonts.ts. */
   --font-sans: var(--font-inter), -apple-system, system-ui, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), -apple-system,
@@ -502,6 +507,12 @@
   @media (min-width: 1024px) { .pin-masonry { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (min-width: 1440px) { .pin-masonry { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (min-width: 1920px) { .pin-masonry { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  /* Long card grids (/discover): skip layout/paint of off-screen cards so a fast scroll does not
+     render all of them at once. `auto` keeps each card's real height once it has been seen. */
+  .pin-masonry.kol-cv > * {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 440px;
+  }
 
   /* --- Aster empty state, marketplace framing --- */
   .kol-empty.af-empty-state {
@@ -663,9 +674,11 @@
 
 /* Opacity only: a transform here would re-anchor position:fixed descendants.
    Pages render their own <Header />; it is left out of the fade so the sticky
-   navigation stays put while only the content below it changes. */
-.kol-page > :not(header):not(:has(> header)),
-.kol-page > :has(> header) > :not(header) {
+   navigation stays put while only the content below it changes.
+   Client navigations only (`data-navigated` is set by RouteProgress): on the first load
+   the fade would keep the hero <h1> (LCP) at opacity 0 until the animation ran. */
+html[data-navigated] .kol-page > :not(header):not(:has(> header)),
+html[data-navigated] .kol-page > :has(> header) > :not(header) {
   animation: kol-page-in 0.28s var(--kol-ease) both;
 }
 

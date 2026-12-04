@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { useAuth } from '@/contexts/AuthContext';
 import { getPostAuthRedirectPath } from '@/lib/auth/post-auth-redirect';
 import { parseHashAuthTokens } from '@/lib/auth/parse-hash-tokens';
@@ -59,9 +59,7 @@ function VerifyEmailContent() {
       })
       .catch((err) => {
         setErrorMsg(
-          err instanceof ApiError
-            ? err.message
-            : 'Đường dẫn xác nhận không hợp lệ hoặc đã hết hạn.',
+          authErrorMessage(err, 'Đường dẫn xác nhận không hợp lệ hoặc đã hết hạn.'),
         );
         setStatus('error');
       });

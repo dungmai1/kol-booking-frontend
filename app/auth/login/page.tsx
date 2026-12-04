@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { Eye, EyeOff } from 'lucide-react';
 import { AfSpinner } from '@fangxinyan/aster-ui/core';
 import { PageLoader } from '@/components/page-state';
@@ -28,14 +28,20 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
+
+  function validateEmail(value: string): string {
+    if (!value.trim()) return 'Vui lòng nhập email.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return 'Email không đúng định dạng.';
+    return '';
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!email.trim()) return setError('Vui lòng nhập email.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return setError('Email không đúng định dạng.');
-    }
+    const eErr = validateEmail(email);
+    setEmailError(eErr);
+    if (eErr) return;
     if (!password) return setError('Vui lòng nhập mật khẩu.');
     setIsLoading(true);
     try {
@@ -58,7 +64,7 @@ function LoginForm() {
       else if (tokens.role === 'BRAND' && returnToAssistant) router.push('/ai-assistant');
       else router.push('/dashboard');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      setError(authErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -102,7 +108,8 @@ function LoginForm() {
             Đăng nhập để tiếp tục đặt KOL cho chiến dịch.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* noValidate: email format errors are shown inline below the field, not as a browser tooltip. */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {blockedNotice && (
               <div
                 role="alert"
@@ -128,11 +135,15 @@ function LoginForm() {
               <TextField id="login-email" autoComplete="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
+                onBlur={() => { if (email.trim()) setEmailError(validateEmail(email)); }}
                 required
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? 'login-email-error' : undefined}
                 placeholder="ban@email.com"
-                className="pin-input"
+                className={`pin-input${emailError ? ' border-red-500' : ''}`}
               />
+              {emailError && <p id="login-email-error" className="text-xs text-red-600 mt-1">{emailError}</p>}
             </div>
 
             <div>

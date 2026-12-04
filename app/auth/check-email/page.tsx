@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, CheckCircle2, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { AfSpinner } from '@fangxinyan/aster-ui/core';
 import { PageLoader } from '@/components/page-state';
 
@@ -62,7 +62,7 @@ function CheckEmailContent() {
       setSent(true);
       startResendCooldown();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Không gửi được email. Vui lòng thử lại.');
+      setError(authErrorMessage(err, 'Không gửi được email. Vui lòng thử lại.'));
     } finally {
       setSending(false);
     }

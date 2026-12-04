@@ -13,7 +13,8 @@ import { prefetchKolSearch, useKolSearchResults } from '@/lib/query/queries';
  * - URL writes go through `history.replaceState`, which Next syncs into `useSearchParams` without an
  *   RSC round trip; a filter click costs one cached-or-fetched API call and nothing else.
  * - Only free text is debounced; chips, ranges, sort and paging apply immediately.
- * - Results keep the previous page on screen while the next one loads; the next page is prefetched.
+ * - Results keep the previous page on screen while the next one loads. The next page is prefetched
+ *   only on demand (`prefetchNextPage`: pager scrolled near / hovered), never on mount.
  */
 
 export type SortValue = NonNullable<KolSearchParams['sort']>;
@@ -208,13 +209,14 @@ export function useKolSearch({ pageSize }: { pageSize: number }) {
   const params = useMemo(() => toSearchParams(filters, page, pageSize), [filters, page, pageSize]);
   const results = useKolSearchResults(params);
 
-  // Prefetch the next page once the current one is real (not a placeholder), so paging is a cache hit.
+  // Warm the next page when the user is about to need it (the page calls this when the pager comes
+  // near the viewport or is hovered/focused), so paging is a cache hit without fetching page 2 for
+  // everyone who opens /discover. Cached/in-flight keys make repeated calls free.
   const totalPages = results.data?.totalPages ?? 0;
-  useEffect(() => {
-    if (results.isPlaceholder || !results.data || page + 1 >= totalPages) return;
-    const id = window.setTimeout(() => prefetchKolSearch({ ...params, page: page + 1 }), 150);
-    return () => window.clearTimeout(id);
-  }, [params, page, totalPages, results.isPlaceholder, results.data]);
+  const canPrefetchNext = !results.isPlaceholder && !!results.data && page + 1 < totalPages;
+  const prefetchNextPage = useCallback(() => {
+    if (canPrefetchNext) prefetchKolSearch({ ...params, page: page + 1 });
+  }, [canPrefetchNext, params, page]);
 
   return {
     filters,
@@ -229,5 +231,6 @@ export function useKolSearch({ pageSize }: { pageSize: number }) {
     clearFilters,
     activeFilterCount: countActiveFilters(filters),
     results,
+    prefetchNextPage,
   };
 }

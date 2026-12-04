@@ -206,9 +206,11 @@ function PinBoardPreview() {
           <img
             src={t.img}
             srcSet={unsplashSrcSet(t.img)}
-            sizes="(min-width: 1024px) 17vw, 33vw"
+            sizes="(min-width: 1280px) 192px, (min-width: 1024px) calc((100vw - 96px) / 6), calc((100vw - 48px) / 3)"
             alt={t.alt}
-            loading="lazy"
+            // First tile is the hero's lead photo: fetch it right away; the rest wait for layout.
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchPriority={i === 0 ? 'high' : undefined}
             className="absolute inset-0 w-full h-full object-cover"
           />
           {t.pill && <span className="pin-overlay-pill top-3 left-3">{t.pill}</span>}
@@ -220,9 +222,9 @@ function PinBoardPreview() {
 
 /* Unsplash CDN helper — `images.unsplash.com/photo-{id}` is the public CDN.
    `auto=format` lets the CDN serve AVIF/WebP, `fit=crop` crops to the requested
-   aspect, `q=75` keeps the payload small enough for a marketing fold. */
+   aspect, `q=60` keeps the payload small enough for a marketing fold. */
 function unsplash(id: string, w: number, h: number): string {
-  return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=75`;
+  return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=60`;
 }
 
 /* ─────────────────────────────── Category tile ─────────────────────────────── */

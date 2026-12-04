@@ -57,8 +57,11 @@ export function looksLikeRaster(bytes: Uint8Array): boolean {
 
 /**
  * `srcset` for an Unsplash photo. Their CDN resizes for free (`auto=format` returns AVIF/WebP),
- * so these never go through /api/img.
+ * so these never go through /api/img. The small widths matter: home tiles are ~120–190 CSS px
+ * wide, so without them a 1x/2x screen still downloaded the 400w file.
  */
+export const UNSPLASH_WIDTHS = [200, 300, 400, 600, 800] as const;
+
 export function unsplashSrcSet(src: string): string | undefined {
   let url: URL;
   try {
@@ -70,7 +73,7 @@ export function unsplashSrcSet(src: string): string | undefined {
   const baseWidth = Number(url.searchParams.get('w'));
   const baseHeight = Number(url.searchParams.get('h'));
   if (!baseWidth || !baseHeight) return undefined;
-  return [400, 600, 800]
+  return UNSPLASH_WIDTHS
     .map((w) => {
       const variant = new URL(src);
       variant.searchParams.set('w', String(w));

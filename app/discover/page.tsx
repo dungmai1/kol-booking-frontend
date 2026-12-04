@@ -2,7 +2,7 @@
 
 import { AfButton, AfDrawer, AfSpinner } from '@fangxinyan/aster-ui/core';
 import dynamic from 'next/dynamic';
-import { Suspense, useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { ActionButton, DropdownField, TextField } from '@/components/aster-controls';
 import { Header } from '@/components/header';
@@ -62,7 +62,9 @@ function DiscoverFallback() {
  *     immediately and revalidates behind.
  *   • While a new query loads, the previous results stay on screen, dimmed — no empty flash, no
  *     layout collapse. Skeleton tiles are only used when there is nothing at all to show.
- *   • The next page is prefetched, so paging is usually a cache hit.
+ *   • Paging is a numbered pager (page lives in the URL), not infinite scroll. The next page is
+ *     prefetched only once the pager is within 300px of the viewport (or hovered/focused), so
+ *     opening /discover costs one search request and paging is still usually a cache hit.
  */
 function DiscoverPageContent() {
   const { user, isAuthenticated } = useAuth();
@@ -75,6 +77,21 @@ function DiscoverPageContent() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedKol, setSelectedKol] = useState<KolSummaryResponse | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const { prefetchNextPage } = search;
+
+  useEffect(() => {
+    const el = pagerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) prefetchNextPage();
+      },
+      { rootMargin: '0px 0px 300px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [prefetchNextPage, view, results.data]);
 
   const data = results.data;
   const kols = data?.content ?? [];
@@ -256,7 +273,7 @@ function DiscoverPageContent() {
               )}
             >
               {view === 'grid' ? (
-                <div className="pin-masonry kol-stagger">
+                <div className="pin-masonry kol-stagger kol-cv">
                   {kols.map((kol, index) => (
                     <KOLCard
                       key={kol.id}
@@ -271,14 +288,16 @@ function DiscoverPageContent() {
                 <KolResultsTable kols={kols} onPreview={setSelectedKol} />
               )}
 
-              <PaginationBar
-                page={page}
-                totalPages={totalPages}
-                total={totalElements}
-                pageSize={PAGE_SIZE}
-                onPage={handlePageChange}
-                className="mt-12"
-              />
+              <div ref={pagerRef} onPointerEnter={prefetchNextPage} onFocus={prefetchNextPage}>
+                <PaginationBar
+                  page={page}
+                  totalPages={totalPages}
+                  total={totalElements}
+                  pageSize={PAGE_SIZE}
+                  onPage={handlePageChange}
+                  className="mt-12"
+                />
+              </div>
             </div>
           )}
         </div>

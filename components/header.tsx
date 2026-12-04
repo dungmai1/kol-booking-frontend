@@ -41,6 +41,23 @@ export function Header() {
   const userMenu = useExitTransition(userMenuOpen, 140);
   const mobileMenu = useExitTransition(mobileMenuOpen, 160);
 
+  // Below `lg` the desktop nav is display:none, so its <Link>s never prefetch, and the drawer links
+  // only mount once the menu opens: a tap on "Chiến dịch" then waited for /products' payload and
+  // chunks (~600 ms on a slow phone). Warm the drawer's top-level routes when the browser is idle,
+  // like the desktop nav gets for free. Next dedupes prefetches, so later pages cost nothing.
+  useEffect(() => {
+    const warm = () => {
+      router.prefetch('/products');
+      router.prefetch('/ai-assistant');
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(warm, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 1000);
+    return () => window.clearTimeout(id);
+  }, [router]);
+
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {

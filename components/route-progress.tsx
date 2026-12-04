@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const SAFETY_TIMEOUT_MS = 10_000;
 
@@ -12,9 +12,17 @@ const SAFETY_TIMEOUT_MS = 10_000;
 export function RouteProgress() {
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
+  const firstPathname = useRef(pathname);
 
   useEffect(() => {
     setLoading(false);
+  }, [pathname]);
+
+  // The page fade (`html[data-navigated] .kol-page`, globals.css) is for client navigations only:
+  // on the first load it would hold the LCP heading at opacity 0. Layout effect, so the attribute
+  // is set in the same frame the new page commits, before it paints.
+  useLayoutEffect(() => {
+    if (pathname !== firstPathname.current) document.documentElement.dataset.navigated = '';
   }, [pathname]);
 
   useEffect(() => {

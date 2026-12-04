@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { Eye, EyeOff, Building2, Star } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -112,7 +112,7 @@ export default function RegisterPage() {
       await register({ email, password, role });
       router.push('/auth/check-email');
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      setServerError(authErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -137,7 +137,8 @@ export default function RegisterPage() {
             Bắt đầu hành trình của bạn — miễn phí, không cần thẻ.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* noValidate: field errors are shown inline (validate* below), not as browser tooltips. */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {serverError && (
               <div className="rounded-md px-4 py-3 text-sm font-bold" style={{ background: 'var(--success-pale)', color: 'var(--error)' }}>
                 {serverError}

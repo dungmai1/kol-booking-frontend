@@ -275,7 +275,9 @@ test('login: grown content (blocked notice + long error) is never clipped', asyn
     await context.route('**/api/v1/auth/login', (route) => route.fulfill({
       status: 401,
       json: {
-        success: false, errorCode: 'BAD_CREDENTIALS',
+        // Auth screens show Vietnamese text mapped from `errorCode` (lib/auth/error-messages.ts),
+        // never the backend `message`.
+        success: false, errorCode: 'INVALID_CREDENTIALS',
         message: 'Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại thông tin đăng nhập, hoặc dùng chức năng quên mật khẩu để đặt lại mật khẩu cho tài khoản của bạn.',
       },
     }));
@@ -634,7 +636,8 @@ test('forgot password: the card grows with a long error and the page scrolls ins
     const label = `forgot password grown ${size.width}x${size.height}`;
     await page.getByLabel('Email', { exact: true }).fill('brand@example.test');
     await page.getByRole('button', { name: 'Gửi liên kết đặt lại' }).click();
-    await expect(page.getByText(LONG_ERROR.slice(0, 40), { exact: false })).toBeVisible();
+    // 429: the mapped rate-limit text replaces the server message (lib/auth/error-messages.ts).
+    await expect(page.getByText('Bạn thao tác quá nhanh', { exact: false })).toBeVisible();
     await assertReachable(page.getByRole('button', { name: 'Gửi liên kết đặt lại' }), `${label}: submit`);
     await assertReachable(page.getByRole('link', { name: 'Quay lại đăng nhập' }), `${label}: back link`);
     await assertReachable(page.getByRole('link', { name: /KOL Hub/ }), `${label}: brand mark`);
@@ -648,7 +651,8 @@ test('reset password: a rejected long error keeps the form and the back link rea
     await page.getByLabel('Mật khẩu mới', { exact: true }).fill('mat-khau-moi-123');
     await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('mat-khau-moi-123');
     await page.getByRole('button', { name: 'Lưu mật khẩu mới' }).click();
-    await expect(page.getByText(LONG_ERROR.slice(0, 40), { exact: false })).toBeVisible();
+    // No errorCode: the page's own fallback replaces the server message (lib/auth/error-messages.ts).
+    await expect(page.getByText('Không thể đặt lại mật khẩu', { exact: false })).toBeVisible();
     await assertReachable(page.getByRole('button', { name: 'Lưu mật khẩu mới' }), `${label}: submit`);
     await assertReachable(page.getByRole('link', { name: 'Quay lại đăng nhập' }), `${label}: back link`);
     await assertReachable(page.getByRole('link', { name: /KOL Hub/ }), `${label}: brand mark`);

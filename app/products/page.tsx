@@ -1,16 +1,16 @@
 'use client';
 
 import { DropdownField, ActionButton, TextField } from '@/components/aster-controls';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, SlidersHorizontal, Loader2, PackageOpen, Plus, ClipboardList } from 'lucide-react';
 import { Header } from '@/components/header';
 import { ProductCard } from '@/components/product-card';
 import { PaginationBar } from '@/components/pagination-bar';
-import { productsApi } from '@/lib/api/products';
-import { getCategoriesCached } from '@/lib/query/queries';
+import { getCategoriesCached, useProductBrowse } from '@/lib/query/queries';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
-import type { ProductResponse, CategoryResponse, Platform } from '@/lib/api/types';
+import type { CategoryResponse, Platform, ProductBrowseParams } from '@/lib/api/types';
 import { PLATFORM_LABEL, PLATFORM_OPTIONS } from '@/lib/products/meta';
 import { CurrencyInput } from '@/components/currency-input';
 import { EmptyState } from '@/components/page-state';
@@ -35,13 +35,8 @@ const EMPTY_FILTERS: Filters = {
 
 export default function ProductsBrowsePage() {
   const { user } = useAuth();
-  const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
 
   // Draft filters (form) vs applied filters (committed to the query).
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
@@ -51,33 +46,25 @@ export default function ProductsBrowsePage() {
     getCategoriesCached().then(setCategories).catch(() => setCategories([]));
   }, []);
 
-  const fetchProducts = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const res = await productsApi.browse({
-        q: applied.q.trim() || undefined,
-        categoryId: applied.categoryId ? Number(applied.categoryId) : undefined,
-        platform: (applied.platform as Platform) || undefined,
-        minBudget: applied.minBudget ? Number(applied.minBudget) : undefined,
-        maxBudget: applied.maxBudget ? Number(applied.maxBudget) : undefined,
-        page,
-        size: PAGE_SIZE,
-      });
-      setProducts(res.content);
-      setTotalPages(res.totalPages);
-      setTotalElements(res.totalElements);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể tải danh sách sản phẩm.');
-      setProducts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [applied, page]);
-
-  useEffect(() => {
-    void fetchProducts();
-  }, [fetchProducts]);
+  // Client cache (same as /discover): a revisit within the stale window paints from cache with no
+  // request; while another page/filter loads, the previous results stay on screen, dimmed.
+  const params = useMemo<ProductBrowseParams>(() => ({
+    q: applied.q.trim() || undefined,
+    categoryId: applied.categoryId ? Number(applied.categoryId) : undefined,
+    platform: (applied.platform as Platform) || undefined,
+    minBudget: applied.minBudget ? Number(applied.minBudget) : undefined,
+    maxBudget: applied.maxBudget ? Number(applied.maxBudget) : undefined,
+    page,
+    size: PAGE_SIZE,
+  }), [applied, page]);
+  const results = useProductBrowse(params);
+  const products = results.data?.content ?? [];
+  const totalPages = results.data?.totalPages ?? 0;
+  const totalElements = results.data?.totalElements ?? 0;
+  const isLoading = results.isLoading;
+  const error = results.error
+    ? results.error instanceof Error ? results.error.message : 'Không thể tải danh sách sản phẩm.'
+    : '';
 
   function applyFilters(e?: React.FormEvent) {
     e?.preventDefault();
@@ -223,11 +210,11 @@ export default function ProductsBrowsePage() {
           ) : error ? (
             <div className="py-20 text-center">
               <p className="text-pin-red font-semibold mb-4">{error}</p>
-              <ActionButton onClick={() => fetchProducts()} variant="secondary">
+              <ActionButton onClick={() => void results.refetch()} variant="secondary">
                 Thử lại
               </ActionButton>
             </div>
-          ) : products.length === 0 ? (
+          ) : products.length === 0 && !results.isPlaceholder ? (
             <EmptyState
               icon={<PackageOpen className="size-6" aria-hidden="true" />}
               title="Chưa có chiến dịch nào"
@@ -241,14 +228,20 @@ export default function ProductsBrowsePage() {
               ) : undefined}
             />
           ) : (
-            <>
+            <div
+              aria-busy={results.isFetching}
+              className={cn(
+                'transition-opacity duration-150 ease-out motion-reduce:transition-none',
+                results.isPlaceholder && 'opacity-60',
+              )}
+            >
               <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {products.map((p, index) => (
                   <ProductCard key={p.id} product={p} priority={index === 0} />
                 ))}
               </div>
               <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />
-            </>
+            </div>
           )}
         </div>
       </main>

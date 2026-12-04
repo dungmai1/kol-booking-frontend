@@ -4,8 +4,9 @@ import { api } from '@/lib/api/client';
 import { brandApi } from '@/lib/api/brand';
 import { categoriesApi } from '@/lib/api/categories';
 import { kolApi } from '@/lib/api/kol';
+import { productsApi } from '@/lib/api/products';
 import { reviewsApi } from '@/lib/api/reviews';
-import type { KolSearchParams } from '@/lib/api/types';
+import type { KolSearchParams, ProductBrowseParams } from '@/lib/api/types';
 import { fetchQuery, prefetchQuery, STALE, useQuery } from './cache';
 
 /**
@@ -16,13 +17,14 @@ export const queryKeys = {
   categories: 'categories',
   kolSearch: (params: KolSearchParams) => `kols/search${canonicalQuery(params)}`,
   kolPublic: (slug: string) => `kols/public/${slug}`,
+  productBrowse: (params: ProductBrowseParams) => `products${canonicalQuery(params)}`,
   userReviews: (userId: number, page: number, size: number) => `reviews/user/${userId}?page=${page}&size=${size}`,
   myKolProfile: 'me/kol',
   myBrandProfile: 'me/brand',
 };
 
 /** Same params in any order (and array order) map to the same key. */
-function canonicalQuery(params: KolSearchParams): string {
+function canonicalQuery(params: object): string {
   const sorted: Record<string, unknown> = {};
   for (const key of Object.keys(params).sort()) {
     const value = (params as Record<string, unknown>)[key];
@@ -41,6 +43,14 @@ export function useCategories() {
 
 export function useKolSearchResults(params: KolSearchParams) {
   return useQuery(queryKeys.kolSearch(params), () => kolApi.search(params), {
+    staleTime: STALE.catalogue,
+    keepPreviousData: true,
+  });
+}
+
+/** Public campaign list (`/products`): same cache policy as the KOL search on `/discover`. */
+export function useProductBrowse(params: ProductBrowseParams) {
+  return useQuery(queryKeys.productBrowse(params), () => productsApi.browse(params), {
     staleTime: STALE.catalogue,
     keepPreviousData: true,
   });

@@ -6,8 +6,7 @@ import { EmailVerificationGate } from '@/components/email-verification-gate'
 import { AccountStatusGate } from '@/components/account-status-gate'
 import { AsterUIProvider } from '@/components/aster-ui-provider'
 import { RouteProgress } from '@/components/route-progress'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
+import { fontVariables } from './fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -30,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" style={fontVariables} suppressHydrationWarning>
       <body
         className="font-sans antialiased"
         style={{ fontFamily: 'var(--font-inter), -apple-system, system-ui, sans-serif' }}

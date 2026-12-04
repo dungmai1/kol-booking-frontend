@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, XCircle } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { AfSpinner } from '@fangxinyan/aster-ui/core';
 import { PageLoader } from '@/components/page-state';
 
@@ -37,9 +37,7 @@ function ResetPasswordContent() {
       setTimeout(() => router.push('/auth/login'), 2500);
     } catch (err) {
       setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Không thể đặt lại mật khẩu. Liên kết có thể đã hết hạn.',
+        authErrorMessage(err, 'Không thể đặt lại mật khẩu. Liên kết có thể đã hết hạn.'),
       );
     } finally {
       setIsLoading(false);

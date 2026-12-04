@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { authErrorMessage } from '@/lib/auth/error-messages';
 import { AfSpinner } from '@fangxinyan/aster-ui/core';
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -15,7 +15,14 @@ export default function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [cooldown, setCooldown] = useState(0);
+
+  function validateEmail(value: string): string {
+    if (!value.trim()) return 'Vui lòng nhập email.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return 'Email không đúng định dạng.';
+    return '';
+  }
 
   function startCooldown() {
     setCooldown(RESEND_COOLDOWN_SECONDS);
@@ -34,17 +41,16 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError('');
     const target = email.trim();
-    if (!target) return setError('Vui lòng nhập email.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
-      return setError('Email không đúng định dạng.');
-    }
+    const eErr = validateEmail(target);
+    setEmailError(eErr);
+    if (eErr) return;
     setIsLoading(true);
     try {
       await authApi.forgotPassword({ email: target });
       setSubmitted(true);
       startCooldown();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      setError(authErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -123,7 +129,8 @@ export default function ForgotPasswordPage() {
                 Nhập email đăng ký — chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              {/* noValidate: email format errors are shown inline below the field, not as a browser tooltip. */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {error && (
                   <div
                     role="alert"
@@ -143,12 +150,16 @@ export default function ForgotPasswordPage() {
                     id="forgot-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
+                    onBlur={() => { if (email.trim()) setEmailError(validateEmail(email)); }}
                     required
+                    aria-invalid={emailError ? true : undefined}
+                    aria-describedby={emailError ? 'forgot-email-error' : undefined}
                     placeholder="ban@email.com"
-                    className="pin-input"
+                    className={`pin-input${emailError ? ' border-red-500' : ''}`}
                     autoComplete="email"
                   />
+                  {emailError && <p id="forgot-email-error" className="text-xs text-red-600 mt-1">{emailError}</p>}
                 </div>
 
                 <ActionButton

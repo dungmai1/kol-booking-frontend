@@ -23,7 +23,10 @@ export interface UseNotificationsResult {
  * - `refreshRecent` is called on demand (e.g. when the dropdown opens).
  */
 export function useNotifications(): UseNotificationsResult {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated: signedIn, user } = useAuth();
+  // Notifications need an activated account: for a signed-in user whose email is not verified yet
+  // the backend answers 403, and EmailVerificationGate is already sending them to /auth/check-email.
+  const isAuthenticated = signedIn && user?.emailVerified === true;
   const [unreadCount, setUnreadCount] = useState(0);
   const [recent, setRecent] = useState<NotificationResponse[]>([]);
   const [isLoadingRecent, setIsLoadingRecent] = useState(false);
