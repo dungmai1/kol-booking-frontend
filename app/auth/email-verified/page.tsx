@@ -38,7 +38,11 @@ function EmailVerifiedContent() {
   }, [establishSessionFromTokens, router]);
 
   return (
-    <div className="min-h-screen bg-surface-soft flex items-center justify-center p-4">
+    // No height cap and nothing clipped: min-h-[100dvh] is exactly one viewport while
+    // the status card (about 400px) fits, so in that case the page does not scroll. When the card really is
+    // taller (a long error, a narrow window, landscape phone) the root grows past the
+    // viewport and the page scrolls instead of cutting the card off.
+    <div className="min-h-[100dvh] bg-surface-soft flex items-center justify-center p-4">
       <div className="relative w-full max-w-[440px]">
         <div className="text-center mb-6">
           <Link href="/" className="inline-flex items-center gap-2">

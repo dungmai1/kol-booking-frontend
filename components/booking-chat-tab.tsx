@@ -43,9 +43,16 @@ function sanitizeHref(url: string | null | undefined): string | undefined {
 interface BookingChatTabProps {
   bookingId: number;
   currentUserId: number;
+  /**
+   * Fill the parent instead of a fixed pane height. Only the /bookings/[id]/messages page
+   * passes it: there the pane is height-bounded by the page (viewport height >= 640px), so
+   * the message list is the only thing that scrolls. Below that height the fixed pane and
+   * the normal page scroll stay exactly as they are everywhere else.
+   */
+  fill?: boolean;
 }
 
-export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps) {
+export function BookingChatTab({ bookingId, currentUserId, fill = false }: BookingChatTabProps) {
   const [messages, setMessages] = useState<BookingMessageResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -245,7 +252,13 @@ export function BookingChatTab({ bookingId, currentUserId }: BookingChatTabProps
   }
 
   return (
-    <section className="pin-card p-0 overflow-hidden flex flex-col h-[min(70vh,640px)]">
+    <section
+      className={`pin-card p-0 overflow-hidden flex flex-col ${
+        fill
+          ? 'h-[min(70vh,640px)] [@media(min-height:640px)]:h-auto [@media(min-height:640px)]:flex-1 [@media(min-height:640px)]:min-h-0'
+          : 'h-[min(70vh,640px)]'
+      }`}
+    >
       <div className="px-4 py-3 border-b border-hairline-soft flex items-center justify-between gap-2">
         <p className="text-sm text-mute">
           {messages.length} tin nhắn

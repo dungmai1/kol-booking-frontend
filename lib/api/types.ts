@@ -185,9 +185,9 @@ export interface KolPricingPackageResponse {
 export interface KolPortfolioItemResponse {
   id: number;
   title: string;
-  mediaUrl: string;
+  mediaUrl: string | null;
   mediaType: MediaType;
-  campaignName: string;
+  campaignName: string | null;
 }
 
 export interface KolProfileResponse {

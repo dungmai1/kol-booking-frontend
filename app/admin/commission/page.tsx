@@ -24,16 +24,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { MarketplaceTable } from '@/components/aster-table';
 
-const vnd = (n: number) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n ?? 0);
+/** A missing value is unknown ('—'), never a made-up 0 ₫. */
+const vnd = (n: number | null | undefined) =>
+  n == null ? '—'
+    : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
 
 const fmtMonth = (raw: string) => {
+  if (!raw) return '—';
   const parts = raw.split('-');
   if (parts.length < 2) return raw;
   return `Tháng ${Number(parts[1])}/${parts[0]}`;
 };
 
 const fmtDateTime = (iso: string) => {
+  if (!iso) return '—';
   try {
     return new Date(iso).toLocaleString('vi-VN', {
       day: '2-digit',
@@ -78,7 +82,7 @@ export default function AdminCommissionPage() {
         adminApi.getRevenueStats().catch(() => [] as AdminRevenueStats[]),
       ]);
       setSummary(s);
-      setRevenue(r);
+      setRevenue(r ?? []);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Không tải được dữ liệu hoa hồng.');
     } finally {
@@ -91,9 +95,9 @@ export default function AdminCommissionPage() {
     setLedgerError(null);
     try {
       const res = await adminApi.getCommissionTransactions({ page: ledgerPage, size: PAGE_SIZE });
-      setLedger(res.content);
-      setLedgerTotalPages(res.totalPages);
-      setLedgerTotal(res.totalElements);
+      setLedger(res?.content ?? []);
+      setLedgerTotalPages(res?.totalPages ?? 0);
+      setLedgerTotal(res?.totalElements ?? 0);
     } catch (e) {
       setLedgerError(e instanceof ApiError ? e.message : 'Không tải được sổ giao dịch phí.');
       setLedger([]);
@@ -116,28 +120,28 @@ export default function AdminCommissionPage() {
   const cards = [
     {
       label: 'Tỷ lệ hoa hồng',
-      value: summary ? `${summary.defaultFeePercent}%` : '—',
+      value: summary?.defaultFeePercent != null ? `${summary.defaultFeePercent}%` : '—',
       icon: Percent,
       accent: 'text-pin-red',
       hint: `Phí = ngân sách booking × ${feePercent}% khi đơn hoàn tất`,
     },
     {
       label: 'Ví nền tảng khả dụng',
-      value: summary ? vnd(summary.platformWalletAvailable) : '—',
+      value: vnd(summary?.platformWalletAvailable),
       icon: Wallet,
       accent: 'text-success-deep',
       hint: 'Số dư ví hệ thống (user #0) sau các lần ghi FEE',
     },
     {
       label: 'Tổng hoa hồng đã thu',
-      value: summary ? vnd(summary.totalCommission) : '—',
+      value: vnd(summary?.totalCommission),
       icon: Coins,
       accent: 'text-accent-purple',
       hint: 'Tổng các giao dịch FEE trong sổ cái ví nền tảng',
     },
     {
       label: 'Số giao dịch phí',
-      value: summary ? summary.commissionTransactions.toLocaleString('vi-VN') : '—',
+      value: summary?.commissionTransactions?.toLocaleString('vi-VN') ?? '—',
       icon: Receipt,
       accent: 'text-accent-pressed-blue',
       hint: 'Mỗi booking giải ngân tạo 1 bản ghi FEE (xem bảng bên dưới)',
@@ -279,7 +283,7 @@ export default function AdminCommissionPage() {
                   const pct =
                   tx.feePercent != null
                   ? Number(tx.feePercent)
-                  : tx.bookingBudget && tx.bookingBudget > 0
+                  : tx.amount != null && tx.bookingBudget && tx.bookingBudget > 0
                   ? Math.round((tx.amount / tx.bookingBudget) * 1000) / 10
                   : feePercent;
                   return {
@@ -318,7 +322,7 @@ export default function AdminCommissionPage() {
                         <span className="font-semibold text-ink">{kol}</span>
                       </div>,
                       <div className="text-right text-sm tabular-nums whitespace-nowrap">
-                        {tx.bookingBudget != null ? vnd(tx.bookingBudget) : '—'}
+                        {vnd(tx.bookingBudget)}
                       </div>,
                       <div className="text-right whitespace-nowrap">
                         <span className="font-display font-bold text-pin-red tabular-nums">
@@ -390,7 +394,7 @@ export default function AdminCommissionPage() {
                     />
                   </div>
                   <span className="w-32 text-right text-sm font-semibold text-ink tabular-nums shrink-0">
-                    {vnd(r.fee ?? 0)}
+                    {vnd(r.fee)}
                   </span>
                 </li>
               ))}

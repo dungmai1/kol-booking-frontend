@@ -7,6 +7,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Aster tab strip wider than a phone (KOL profile tabs): scroll the strip, never the page. */
+.kol-profile-tabs .af-tabs__bar {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
 /* Aster controls keep their tokens without changing inherited app typography. */
 .kol-aster.af {
   color: inherit;

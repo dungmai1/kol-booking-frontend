@@ -79,25 +79,29 @@ export default function ApplicationChatPage() {
   const backHref = user.role === 'KOL' ? '/applications/mine' : `/products/${application.productId}/applications`;
 
   return (
-    <div className="min-h-screen bg-surface-soft">
+    // Same rule as /bookings/[id]/messages: one viewport and an inner-scrolling message list
+    // from 640px viewport height up; below that the root grows with the content, the page
+    // scrolls and the chat keeps its fixed 60vh pane, so the composer is never cut off.
+    <div className="min-h-[100dvh] flex flex-col bg-surface-soft [@media(min-height:640px)]:h-[100dvh] [@media(min-height:640px)]:overflow-hidden">
       <Header />
-      <div className="max-w-2xl mx-auto px-4 py-8">
+      <div className="w-full max-w-2xl mx-auto px-4 py-8 flex flex-col flex-1 min-h-0">
         <Link href={backHref} className="inline-flex items-center gap-2 text-sm text-mute hover:text-ink mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" />
           Quay lại
         </Link>
 
-        <div className="bg-canvas rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-canvas rounded-2xl shadow-sm overflow-hidden flex flex-col flex-1 min-h-0">
           <div className="px-5 py-4 border-b border-hairline">
             <h1 className="font-display font-bold text-lg text-ink">Chat thương lượng</h1>
             <p className="text-xs text-mute mt-0.5">{productTitle}</p>
           </div>
-          <div className="p-4">
+          <div className="p-4 flex flex-col flex-1 min-h-0">
             <ApplicationNegotiationChat
               applicationId={application.id}
               currentUserId={user.userId}
               currentUserRole={user.role as 'KOL' | 'BRAND'}
               isTerminal={TERMINAL_STATUSES.includes(application.status)}
+              fill
             />
           </div>
         </div>

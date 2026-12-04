@@ -244,8 +244,10 @@ export default function AdminBrandReviewPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-canvas rounded-md kol-surface overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="bg-canvas rounded-md kol-surface overflow-hidden lg:[@media(min-height:700px)]:flex lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:flex-col lg:[@media(min-height:700px)]:flex-1">
+          {/* Locked: the column headers stick to the top of this pane. The table's own wrappers
+              must not clip, or sticky would attach to them instead. */}
+          <div className="overflow-x-auto lg:[@media(min-height:700px)]:flex-1 lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:overflow-y-auto lg:[@media(min-height:700px)]:[&_.af-table-shell]:overflow-visible lg:[@media(min-height:700px)]:[&_.af-table-wrap]:overflow-visible lg:[@media(min-height:700px)]:[&_thead_th]:sticky lg:[@media(min-height:700px)]:[&_thead_th]:top-0 lg:[@media(min-height:700px)]:[&_thead_th]:z-10 lg:[@media(min-height:700px)]:[&_thead_th]:bg-canvas">
             <MarketplaceTable
               label="Danh sách duyệt Brand"
               headers={[

@@ -3,6 +3,7 @@
 import { AfButton } from '@fangxinyan/aster-ui/core';
 import { Header } from '@/components/header';
 import { IntroFaq } from '@/components/home/intro-faq';
+import { unsplashSrcSet } from '@/lib/media/image-src';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -204,6 +205,8 @@ function PinBoardPreview() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={t.img}
+            srcSet={unsplashSrcSet(t.img)}
+            sizes="(min-width: 1024px) 17vw, 33vw"
             alt={t.alt}
             loading="lazy"
             className="absolute inset-0 w-full h-full object-cover"
@@ -303,6 +306,8 @@ function CategoryTile({ id, label, bg, pill, img, alt }: { id: number; label: st
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img}
+          srcSet={unsplashSrcSet(img)}
+          sizes="(min-width: 1280px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 48vw"
           alt={alt}
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -344,7 +349,14 @@ function FeatureCard({
           style={{ background: `linear-gradient(150deg, ${tilePalette[0]} 0%, ${tilePalette[2]} 100%)` }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={tileImages[0]} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={tileImages[0]}
+            srcSet={unsplashSrcSet(tileImages[0])}
+            sizes="(min-width: 1024px) 19vw, 40vw"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
           <span className="pin-overlay-pill bottom-3 left-3">{pillLabel}</span>
         </div>
         <div
@@ -352,14 +364,28 @@ function FeatureCard({
           style={{ background: `linear-gradient(160deg, ${tilePalette[1]} 0%, ${tilePalette[0]} 100%)` }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={tileImages[1]} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={tileImages[1]}
+            srcSet={unsplashSrcSet(tileImages[1])}
+            sizes="(min-width: 1024px) 9vw, 26vw"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
         </div>
         <div
           className="relative aspect-square rounded-md overflow-hidden"
           style={{ background: `linear-gradient(160deg, ${tilePalette[2]} 0%, ${tilePalette[1]} 100%)` }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={tileImages[2]} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+          <img
+            src={tileImages[2]}
+            srcSet={unsplashSrcSet(tileImages[2])}
+            sizes="(min-width: 1024px) 9vw, 26vw"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
         </div>
       </div>
     </div>

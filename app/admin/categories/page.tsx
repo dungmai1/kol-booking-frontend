@@ -278,8 +278,8 @@ export default function AdminCategoriesPage() {
           </ActionButton>
         </div>
       ) : (
-        <div className="bg-canvas rounded-md kol-surface overflow-hidden">
-          <ul className="divide-y divide-hairline-soft">
+        <div className="bg-canvas rounded-md kol-surface overflow-hidden lg:[@media(min-height:700px)]:flex lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:flex-col lg:[@media(min-height:700px)]:flex-1">
+          <ul className="divide-y divide-hairline-soft lg:[@media(min-height:700px)]:flex-1 lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:overflow-y-auto">
             {tree.map((node) => (
               <CategoryNode
                 key={node.id}

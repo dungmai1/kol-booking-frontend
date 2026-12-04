@@ -32,6 +32,7 @@ export function KolResultsTable({ kols, onPreview }: {
                 alt={kol.displayName}
                 className="w-10 h-10 rounded-full object-cover"
                 loading="lazy"
+                sizes="40px"
                 fallback={(
                   <div aria-hidden="true" className="grid place-items-center w-10 h-10 rounded-full bg-ink text-on-dark font-bold text-sm">
                     {kol.displayName[0]}

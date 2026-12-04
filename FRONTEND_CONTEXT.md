@@ -217,7 +217,7 @@ GET  /api/v1/kols/{slug}          → KolDetailResponse
 | `city` / `country` | string | |
 | `gender` | Gender | |
 | `minRating` | 1–5 | |
-| `sort` | string | `featured`(default) · `rating` · `priceAsc` · `priceDesc` · `newest` |
+| `sort` | string | `featured`(default) · `rating` · `followers` · `price_asc` · `price_desc` · `newest` |
 | `page` | number | 0-based |
 | `size` | number | Default 20 |
 

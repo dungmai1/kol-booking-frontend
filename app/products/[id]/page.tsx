@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Users, CalendarClock, Layers, Tag, Briefcase, XCircle, CheckCircle2, Send, Pencil, Lock, Unlock, Trash2, ClipboardList, ImageIcon, AlertCircle, FileText, ExternalLink, Paperclip, X } from 'lucide-react';
 import { Header } from '@/components/header';
+import { MediaImage } from '@/components/media-image';
 import { ProductStatusPill } from '@/components/product-status-pill';
 import { productsApi } from '@/lib/api/products';
 import { brandApi } from '@/lib/api/brand';
@@ -290,8 +291,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <div className="bg-canvas rounded-2xl kol-surface overflow-hidden">
               <div className="relative aspect-[16/9] bg-surface-card">
                 {product.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={resolveMediaUrl(product.imageUrl)} alt={product.title} className="w-full h-full object-cover" />
+                  <MediaImage
+                    src={product.imageUrl}
+                    alt={product.title}
+                    priority
+                    sizes="(min-width: 1024px) 720px, 100vw"
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <div className="w-full h-full grid place-items-center text-mute">
                     <ImageIcon className="w-12 h-12" />

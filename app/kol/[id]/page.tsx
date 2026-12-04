@@ -113,12 +113,16 @@ export default function KOLDetailPage({ params }: { params: Promise<{ id: string
                   src={kol.coverUrl}
                   alt=""
                   className="absolute inset-0 w-full h-full object-cover opacity-50"
+                  loading="eager"
+                  sizes="(min-width: 1024px) 42vw, 100vw"
                   fallback={<div className="absolute inset-0" style={{ background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }} />}
                 />
                 <MediaImage
                   src={kol.avatarUrl}
                   alt={kol.displayName}
                   className="absolute inset-0 w-full h-full object-cover"
+                  priority
+                  sizes="(min-width: 1024px) 42vw, 100vw"
                   fallback={(
                     <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
                       <span className="font-display font-extrabold text-on-dark text-[120px]">{kol.displayName[0]}</span>

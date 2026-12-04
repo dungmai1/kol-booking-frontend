@@ -66,6 +66,7 @@ export function KOLDetailModal({ kol, onClose }: KOLDetailModalProps) {
             src={kol.avatarUrl}
             alt={kol.displayName}
             className="absolute inset-0 w-full h-full object-cover"
+            sizes="(min-width: 768px) 672px, 100vw"
             fallback={(
               <div aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: 'linear-gradient(150deg, #f6dccb 0%, #c47a55 100%)' }}>
                 <span className="font-display font-extrabold text-on-dark text-[80px]">{kol.displayName[0]}</span>

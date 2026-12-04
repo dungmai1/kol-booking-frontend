@@ -3,7 +3,7 @@ import { Users, CalendarClock, Briefcase, ImageIcon } from 'lucide-react';
 import type { ProductResponse } from '@/lib/api/types';
 import { ProductStatusPill } from '@/components/product-status-pill';
 import { brandProfilePath } from '@/lib/brands/display';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 import {
   PLATFORM_LABEL,
   vnd,
@@ -15,9 +15,10 @@ import {
 
 /**
  * Browse card for a brand product posting. Used on the public/KOL `/products`
- * grid. Self-contained (no client state) so it can render in a server context.
+ * grid. Resizes the photo through `MediaImage`; on `/products` the first photo is
+ * the LCP element, so that card passes `priority`.
  */
-export function ProductCard({ product }: { product: ProductResponse }) {
+export function ProductCard({ product, priority = false }: { product: ProductResponse; priority?: boolean }) {
   const left = daysUntil(product.deadline);
   const deadlineExpired = isProductDeadlineExpired(product.deadline);
   const deadlineSoon = left != null && left >= 0 && left <= 3;
@@ -29,10 +30,12 @@ export function ProductCard({ product }: { product: ProductResponse }) {
         className="block relative aspect-[16/10] bg-surface-card overflow-hidden"
       >
         {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={resolveMediaUrl(product.imageUrl)}
+          <MediaImage
+            src={product.imageUrl}
             alt={product.title}
+            priority={priority}
+            loading="lazy"
+            sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
         ) : (

@@ -243,8 +243,8 @@ export default function ProductsBrowsePage() {
           ) : (
             <>
               <div className="kol-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {products.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                {products.map((p, index) => (
+                  <ProductCard key={p.id} product={p} priority={index === 0} />
                 ))}
               </div>
               <PaginationBar page={page} totalPages={totalPages} total={totalElements} pageSize={PAGE_SIZE} onPage={setPage} />

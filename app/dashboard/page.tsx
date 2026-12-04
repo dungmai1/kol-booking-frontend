@@ -38,7 +38,7 @@ function statusPill(status: string): string {
 const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [bookings, setBookings] = useState<BookingResponse[]>([]);
   const [reviews, setReviews] = useState<ReviewResponse[]>([]);
@@ -68,6 +68,34 @@ export default function DashboardPage() {
   const activeCount = bookings.filter(b => b.status === 'ACCEPTED' || b.status === 'IN_PROGRESS').length;
   const totalBudget = bookings.reduce((s, b) => s + b.budget, 0);
   const avgRating = reviews.length > 0 ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
+
+  // Gate before any dashboard chrome: an anonymous visit used to render the full shell
+  // around a permanent "Đang tải…" (prod check F1). /bookings sets the same expectation.
+  if (authLoading) {
+    return (
+      <>
+        <Header />
+        <main className="min-h-screen bg-surface-soft grid place-items-center">
+          <AfSpinner size={40} className="text-pin-red" />
+        </main>
+      </>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <>
+        <Header />
+        <div className="min-h-screen flex items-center justify-center bg-surface-soft">
+          <div className="text-center max-w-sm">
+            <h1 className="font-display font-bold text-ink text-[28px] tracking-tight mb-3">Cần đăng nhập</h1>
+            <p className="text-mute mb-6">Bạn cần đăng nhập để xem bảng điều khiển của mình.</p>
+            <Link href="/auth/login" className="btn-pin-primary">Đăng nhập</Link>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (user?.role === 'ADMIN') {
     return (

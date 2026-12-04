@@ -21,7 +21,7 @@ function PaymentResultBody() {
   const code = params.get('code');
 
   return (
-    <main className="max-w-[560px] mx-auto px-4 py-12 md:py-20">
+    <main className="flex-1 w-full max-w-[560px] mx-auto px-4 py-12 md:py-20">
       <div className="pin-card p-8 md:p-10 text-center">
         {success ? (
           <>
@@ -83,7 +83,10 @@ function PaymentResultBody() {
 
 export default function PaymentResultPage() {
   return (
-    <div className="min-h-screen bg-canvas">
+    // Header plus one status card fill the viewport and nothing scrolls; when the card really is
+    // taller (about 380px of card plus 160px of page padding, so a landscape phone) the root
+    // grows past 100dvh and the page scrolls rather than clipping the card.
+    <div className="min-h-[100dvh] flex flex-col bg-canvas">
       <Header />
       <Suspense
         fallback={

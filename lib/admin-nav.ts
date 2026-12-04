@@ -10,6 +10,20 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+/**
+ * Admin pages whose body owns the scrolling at desktop sizes (lg wide, >= 700px tall): the
+ * header and toolbar stay put and only the table/list scrolls. Every other admin page keeps
+ * the normal document scroll. Read by app/admin/layout.tsx and app/admin/template.tsx.
+ */
+export const ADMIN_DESKTOP_LOCK = [
+  '/admin/bookings',
+  '/admin/brands/review',
+  '/admin/categories',
+  '/admin/kols/review',
+  '/admin/users',
+  '/admin/withdrawals',
+];
+
 export const ADMIN_NAV: Array<{ href: string; label: string; icon: LucideIcon; exact?: boolean }> = [
   { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard, exact: true },
   { href: '/admin/users', label: 'Người dùng', icon: Users },

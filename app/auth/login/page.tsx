@@ -65,9 +65,16 @@ function LoginForm() {
   }
 
   return (
-    <div className="relative min-h-screen bg-surface-soft flex items-center justify-center p-4">
-      {/* Decorative pin-board scrim — adds Pinterest atmosphere without an image */}
-      <div className="pointer-events-none absolute inset-0 grid grid-cols-6 gap-2 p-4 opacity-50">
+    // No height lock and no overflow clipping here: min-h-[100dvh] is exactly one viewport
+    // while the form fits (it is about 570px tall without alerts, so that is the height below which
+    // the page scrolls), so nothing scrolls at 1440x900/1280x720/390x844/360x640, and when
+    // the content really is taller (e.g. the blocked-account + error alerts together on a
+    // short window) the root grows and the page scrolls instead of cutting the form off.
+    <div className="relative min-h-[100dvh] bg-surface-soft flex items-center justify-center p-4">
+      {/* Decorative pin-board scrim — adds Pinterest atmosphere without an image. It is
+          absolute inside the page, so it clips itself: its tiles never extend the
+          document's scrollable area in either direction. */}
+      <div className="pointer-events-none absolute inset-0 grid grid-cols-6 gap-2 p-4 opacity-50 overflow-hidden">
         {DECOR_TILES.map((t, i) => (
           <div
             key={i}

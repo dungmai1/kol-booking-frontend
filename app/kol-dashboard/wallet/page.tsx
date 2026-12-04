@@ -437,7 +437,7 @@ export default function KolWalletPage() {
           </div>
 
           {/* ─── Two-column: transactions + withdrawals ──────────────────── */}
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Transactions */}
             <section className="bg-canvas border border-hairline rounded-2xl shadow-sm">
               <header className="px-5 py-4 border-b border-hairline-soft flex items-center gap-2">

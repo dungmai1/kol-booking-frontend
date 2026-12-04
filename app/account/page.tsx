@@ -40,9 +40,13 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-soft">
+    // One viewport, no fixed box: the header plus this short content is exactly the screen, so
+    // nothing scrolls until the content is really taller (about 430px of cards; the delete-account
+    // panel and its dialog grow lazily, and on a short window such as 844x390 the page scrolls
+    // again instead of the panel being cut off).
+    <div className="min-h-[100dvh] flex flex-col bg-surface-soft">
       <Header />
-      <main className="max-w-[640px] mx-auto px-4 py-8">
+      <main className="flex-1 w-full max-w-[640px] mx-auto px-4 py-8">
         <Link
           href={user.role === 'KOL' ? '/kol-dashboard/me' : '/dashboard'}
           className="inline-flex items-center gap-2 text-sm font-semibold text-mute hover:text-ink mb-6"

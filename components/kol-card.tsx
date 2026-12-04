@@ -31,11 +31,14 @@ export const KOLCard = memo(function KOLCard({
   kol,
   canFavorite = false,
   eager = false,
+  priority = false,
 }: {
   kol: KolSummaryResponse;
   canFavorite?: boolean;
   /** First row of the grid: load the photo eagerly. */
   eager?: boolean;
+  /** The route's LCP photo: eager and fetched at high priority. */
+  priority?: boolean;
 }) {
   const warm = () => prefetchKolPublicProfile(kol.slug);
 
@@ -55,6 +58,8 @@ export const KOLCard = memo(function KOLCard({
           alt={kol.displayName}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.02]"
           loading={eager ? 'eager' : 'lazy'}
+          priority={priority}
+          sizes="(min-width: 1920px) 300px, (min-width: 1440px) 280px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, (min-width: 480px) 48vw, 100vw"
           fallback={(
             <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-gradient-to-br from-secondary-bg to-stone">
               <span className="font-display font-extrabold text-6xl text-mute">

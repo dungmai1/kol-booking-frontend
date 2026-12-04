@@ -6,6 +6,7 @@ import {
   isTikTokUrl,
 } from '@/lib/portfolio/media';
 import type { KolPortfolioItemResponse } from '@/lib/api/types';
+import { MediaImage } from '@/components/media-image';
 import { TikTokPortfolioPlayer } from '@/components/tiktok-portfolio-player';
 import { resolveMediaUrl } from '@/lib/api/client';
 
@@ -38,19 +39,26 @@ function ExternalVideoLink({ url, title }: { url: string; title: string }) {
 
 export function PortfolioItemCard({ item, variant = 'grid', className = '' }: PortfolioItemCardProps) {
   const isImage = item.mediaType === 'IMAGE';
-  const tiktok = isTikTokUrl(item.mediaUrl);
-  const directVideo = isDirectVideoUrl(item.mediaUrl);
+  const url = item.mediaUrl?.trim() ?? '';
+  const tiktok = isTikTokUrl(url);
+  const directVideo = isDirectVideoUrl(url);
   const compact = variant === 'compact' || variant === 'grid';
 
-  const media = isImage ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={resolveMediaUrl(item.mediaUrl)} alt={item.title} className="h-full w-full object-cover" />
+  const media = !url ? (
+    <div className="grid min-h-[200px] place-items-center bg-surface-card p-4 text-center text-sm text-mute">Chưa có nội dung</div>
+  ) : isImage ? (
+    <MediaImage
+      src={url}
+      alt={item.title}
+      sizes={compact ? '(min-width: 1024px) 300px, 50vw' : '(min-width: 1024px) 33vw, 100vw'}
+      className="h-full w-full object-cover"
+    />
   ) : tiktok ? (
-    <TikTokPortfolioPlayer url={item.mediaUrl} title={item.title} compact={compact} />
+    <TikTokPortfolioPlayer url={url} title={item.title} compact={compact} />
   ) : directVideo ? (
-    <video src={item.mediaUrl} className="h-full w-full object-cover" controls playsInline />
+    <video src={url} className="h-full w-full object-cover" controls playsInline />
   ) : (
-    <ExternalVideoLink url={item.mediaUrl} title={item.title} />
+    <ExternalVideoLink url={url} title={item.title} />
   );
 
   if (variant === 'editor') {

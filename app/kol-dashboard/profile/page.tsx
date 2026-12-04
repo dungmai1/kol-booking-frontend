@@ -488,7 +488,7 @@ export default function KolProfileEditPage() {
         </div>
 
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <AfTabs defaultActiveKey="basic" className="w-full" variant="line" items={[
+          <AfTabs defaultActiveKey="basic" className="kol-profile-tabs w-full" variant="line" items={[
             { key: 'basic', label: 'Thông tin cơ bản', content: (
             <div className="mt-6">
               <Card>
@@ -496,7 +496,7 @@ export default function KolProfileEditPage() {
                   <CardTitle>Thông tin hiển thị</CardTitle>
                   <CardDescription>Hồ sơ này sẽ hiển thị công khai khi được duyệt.</CardDescription>
                 </CardHeader>
-                <CardContent className="grid gap-6 md:grid-cols-2">
+                <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {/* Avatar */}
                   <div className="md:col-span-2">
                     <Label className="mb-2 block">Ảnh đại diện</Label>
@@ -788,7 +788,7 @@ export default function KolProfileEditPage() {
                       <p>Chưa có gói nào. Nhấn "Thêm gói" để bắt đầu.</p>
                     </div>
                   ) : (
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {profile.pricingPackages.map(p => (
                         <Card key={p.id} className="border-hairline">
                           <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3">
@@ -842,7 +842,7 @@ export default function KolProfileEditPage() {
                       <p>Chưa có mục portfolio. Nhấn "Thêm portfolio" để bắt đầu.</p>
                     </div>
                   ) : (
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {profile.portfolio.map((item) => (
                         <div key={item.id} className="relative">
                           <PortfolioItemCard item={item} variant="editor" />

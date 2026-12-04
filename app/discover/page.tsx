@@ -258,7 +258,13 @@ function DiscoverPageContent() {
               {view === 'grid' ? (
                 <div className="pin-masonry kol-stagger">
                   {kols.map((kol, index) => (
-                    <KOLCard key={kol.id} kol={kol} canFavorite={canFavorite} eager={index < EAGER_CARDS} />
+                    <KOLCard
+                      key={kol.id}
+                      kol={kol}
+                      canFavorite={canFavorite}
+                      eager={index < EAGER_CARDS}
+                      priority={index === 0}
+                    />
                   ))}
                 </div>
               ) : (

@@ -114,9 +114,13 @@ export default function NotificationsPage() {
   const items = data?.content ?? [];
 
   return (
-    <>
+    // Desktop lock: from lg wide and 640px tall the page is exactly one viewport, so the page
+    // header, the filter tabs and the pager stay put and only the notification list scrolls.
+    // Below that (and on phones) the root grows with the content as before and the whole page
+    // scrolls, so a long list or a long item is never trapped in a shorter box.
+    <div className="min-h-[100dvh] flex flex-col lg:[@media(min-height:640px)]:h-[100dvh] lg:[@media(min-height:640px)]:overflow-hidden">
       <Header />
-      <main className="mx-auto max-w-[840px] px-4 sm:px-6 py-8 sm:py-10">
+      <main className="flex-1 min-h-0 w-full mx-auto max-w-[840px] px-4 sm:px-6 py-8 sm:py-10 flex flex-col">
         {/* Page header */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
           <div>
@@ -180,7 +184,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* List */}
-        <section className="bg-canvas rounded-[20px] border border-hairline overflow-hidden">
+        <section className="bg-canvas rounded-[20px] border border-hairline overflow-hidden lg:[@media(min-height:640px)]:flex lg:[@media(min-height:640px)]:flex-1 lg:[@media(min-height:640px)]:min-h-0 lg:[@media(min-height:640px)]:flex-col">
           {isLoading ? (
             <PageLoader className="py-20" />
           ) : error ? (
@@ -207,7 +211,7 @@ export default function NotificationsPage() {
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-hairline-soft">
+            <ul className="divide-y divide-hairline-soft lg:[@media(min-height:640px)]:flex-1 lg:[@media(min-height:640px)]:min-h-0 lg:[@media(min-height:640px)]:overflow-y-auto">
               {items.map((n) => {
                 const Icon = notificationIcon(n.type);
                 const accent = notificationAccent(n.type);
@@ -283,6 +287,6 @@ export default function NotificationsPage() {
           />
         )}
       </main>
-    </>
+    </div>
   );
 }

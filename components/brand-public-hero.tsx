@@ -7,7 +7,7 @@ import {
   MapPin,
   Star,
 } from 'lucide-react';
-import { resolveMediaUrl } from '@/lib/api/client';
+import { MediaImage } from '@/components/media-image';
 import type { ProfileStatus } from '@/lib/api/types';
 
 export type BrandPublicHeroData = {
@@ -31,7 +31,7 @@ function websiteHref(website?: string | null): string | null {
 }
 
 export function BrandPublicHero({ brand }: { brand: BrandPublicHeroData }) {
-  const logoSrc = resolveMediaUrl(brand.logoUrl);
+  const hasLogo = Boolean(brand.logoUrl?.trim());
   const href = websiteHref(brand.website);
   const location = [brand.address, brand.country].filter(Boolean).join(', ');
 
@@ -39,11 +39,12 @@ export function BrandPublicHero({ brand }: { brand: BrandPublicHeroData }) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div className="lg:col-span-4">
         <div className="relative aspect-square rounded-[2rem] overflow-hidden bg-secondary-bg border border-hairline">
-          {logoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={logoSrc}
+          {hasLogo ? (
+            <MediaImage
+              src={brand.logoUrl}
               alt={brand.companyName || 'Logo thương hiệu'}
+              priority
+              sizes="(min-width: 1024px) 33vw, 100vw"
               className="absolute inset-0 w-full h-full object-cover"
             />
           ) : (

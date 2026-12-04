@@ -5,8 +5,9 @@ import { ReviewAuthorLink } from '@/components/review-author-link';
 export function ReviewListItem({ review }: { review: ReviewResponse }) {
   return (
     <li className="py-5 first:pt-0 last:pb-0">
-      <div className="flex items-center justify-between gap-4 mb-2">
-        <ReviewAuthorLink review={review} className="text-sm font-bold text-ink hover:text-pin-red transition-colors" />
+      {/* Author on its own line on phones: the name plus the rating block does not fit a 360px card. */}
+      <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <ReviewAuthorLink review={review} className="min-w-0 text-sm font-bold text-ink hover:text-pin-red transition-colors" />
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1">
             {Array.from({ length: 5 }).map((_, i) => (

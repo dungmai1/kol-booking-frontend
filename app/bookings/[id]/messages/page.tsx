@@ -93,9 +93,13 @@ export default function BookingMessagesPage({
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
+    // Locked to one viewport only when the viewport is at least 640px tall (the same threshold
+    // /ai-assistant uses): above it the header and the page chrome stay put and the message list
+    // is the only thing that scrolls; below it this root grows with the content, the page scrolls
+    // as it did before and the chat keeps its fixed 70vh pane, so nothing is ever cut off.
+    <div className="min-h-[100dvh] flex flex-col bg-canvas [@media(min-height:640px)]:h-[100dvh] [@media(min-height:640px)]:overflow-hidden">
       <Header />
-      <main className="max-w-[840px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 min-h-0 w-full max-w-[840px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
         <Link
           href={`/bookings/${booking.id}`}
           className="inline-flex items-center gap-2 text-sm font-bold text-mute hover:text-ink mb-5 transition-colors"
@@ -124,7 +128,7 @@ export default function BookingMessagesPage({
           </div>
         </header>
 
-        <BookingChatTab bookingId={booking.id} currentUserId={user?.userId ?? -1} />
+        <BookingChatTab bookingId={booking.id} currentUserId={user?.userId ?? -1} fill />
       </main>
     </div>
   );

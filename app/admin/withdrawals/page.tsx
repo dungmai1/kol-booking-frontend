@@ -134,7 +134,7 @@ export default function AdminWithdrawalsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:[@media(min-height:700px)]:flex lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:flex-col lg:[@media(min-height:700px)]:flex-1">
       <AfBreadcrumb aria-label="Đường dẫn" separator="chevron" items={[
         { label: <Link href="/admin">Quản trị</Link>, asChild: true },
         { label: 'Rút tiền ngân hàng' },
@@ -211,7 +211,7 @@ export default function AdminWithdrawalsPage() {
         </div>
       ) : (
         <>
-          <ul className="kol-stagger space-y-3">
+          <ul className="kol-stagger space-y-3 lg:[@media(min-height:700px)]:flex-1 lg:[@media(min-height:700px)]:min-h-0 lg:[@media(min-height:700px)]:overflow-y-auto">
             {items.map((w) => (
               <li
                 key={w.id}

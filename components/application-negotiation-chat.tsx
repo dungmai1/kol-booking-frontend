@@ -28,6 +28,12 @@ export interface ApplicationNegotiationChatProps {
   currentUserRole: 'KOL' | 'BRAND';
   /** True when status is WITHDRAWN / REJECTED / BOOKING_CANCELLED — input disabled. */
   isTerminal: boolean;
+  /**
+   * Fill the parent instead of a fixed pane height. Only /applications/[id]/chat passes it:
+   * that page bounds the pane to the viewport when it is at least 640px tall, so the message
+   * list is the only thing that scrolls. Everywhere else the fixed pane is unchanged.
+   */
+  fill?: boolean;
 }
 
 export function ApplicationNegotiationChat({
@@ -35,6 +41,7 @@ export function ApplicationNegotiationChat({
   currentUserId,
   currentUserRole,
   isTerminal,
+  fill = false,
 }: ApplicationNegotiationChatProps) {
   const [messages, setMessages] = useState<ApplicationMessageResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -168,7 +175,13 @@ export function ApplicationNegotiationChat({
   const otherRole = currentUserRole === 'KOL' ? 'BRAND' : 'KOL';
 
   return (
-    <div className="flex flex-col h-[min(60vh,520px)] bg-canvas rounded-xl kol-surface overflow-hidden">
+    <div
+      className={`flex flex-col bg-canvas rounded-xl kol-surface overflow-hidden ${
+        fill
+          ? 'h-[min(60vh,520px)] [@media(min-height:640px)]:h-auto [@media(min-height:640px)]:flex-1 [@media(min-height:640px)]:min-h-0'
+          : 'h-[min(60vh,520px)]'
+      }`}
+    >
       {/* Header */}
       <div className="px-4 py-2.5 border-b border-hairline-soft flex items-center justify-between gap-2 bg-surface-soft">
         <p className="text-xs text-mute font-medium">

@@ -550,9 +550,12 @@ function AssistantGate({ kind, guest, onRetry }: {
   kind: 'checking' | 'restricted' | 'error'; guest?: boolean; onRetry?: () => void;
 }) {
   return (
-    <>
+    // Same locked shell as the workspace (see AssistantWorkspace), except that the card
+    // area scrolls itself: the closed-access card can grow (retry button, longer error
+    // text) and must stay reachable rather than be clipped.
+    <div className="[@media(min-height:640px)]:flex [@media(min-height:640px)]:h-[100dvh] [@media(min-height:640px)]:flex-col [@media(min-height:640px)]:overflow-hidden">
       <Header />
-      <main className="min-h-screen bg-surface-soft px-4 py-8">
+      <main className="min-h-screen bg-surface-soft px-4 py-8 [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:flex-1 [@media(min-height:640px)]:overflow-y-auto">
         <section className="mx-auto max-w-xl rounded-md kol-surface bg-canvas p-6">
           <h1 className="scroll-mt-24 font-display text-[22px] font-bold text-ink">Tìm KOL bằng AI</h1>
           {kind === 'checking' ? <p role="status">Đang kiểm tra quyền truy cập…</p>
@@ -567,7 +570,7 @@ function AssistantGate({ kind, guest, onRetry }: {
           {onRetry && <ActionButton type="button" onClick={onRetry} variant="secondary" className="mt-4">Kiểm tra lại hồ sơ</ActionButton>}
         </section>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -967,11 +970,19 @@ function AssistantWorkspace({ userId, email, session, onNotApproved }: {
   );
 
   return (
-    <>
+    // Scroll lock: at >=640px of viewport height the page is exactly one viewport tall
+    // (header in flow, main filling the rest) so the document never scrolls and each pane
+    // scrolls inside itself. Nothing is clipped: every part that can grow outside a pane is
+    // capped and scrolls itself — the criteria head at 65%, the composer block at 60% (so
+    // error/reset banners and a multi-line message scroll instead of pushing the send button
+    // out of the card). 640 is the lowest locked height: at 360x640 the chat pane still gets
+    // ~137px of scroll and the composer stays in view. Below it (landscape phone, soft
+    // keyboard, very short window) the page keeps its normal document scroll.
+    <div className="[@media(min-height:640px)]:flex [@media(min-height:640px)]:h-[100dvh] [@media(min-height:640px)]:flex-col [@media(min-height:640px)]:overflow-hidden">
       <Header />
-      <main className="min-h-screen bg-surface-soft text-body">
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-4 sm:py-6">
-          <section className="bg-canvas border border-hairline rounded-md overflow-hidden">
+      <main className="min-h-screen bg-surface-soft text-body [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:flex-1 [@media(min-height:640px)]:overflow-hidden">
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-4 sm:py-6 [@media(min-height:640px)]:h-full [@media(min-height:640px)]:min-h-0">
+          <section className="bg-canvas border border-hairline rounded-md overflow-hidden [@media(min-height:640px)]:flex [@media(min-height:640px)]:h-full [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:flex-col">
             <AssistantHeader
               status={serviceStatus}
               conversationId={conversationId}
@@ -990,7 +1001,7 @@ function AssistantWorkspace({ userId, email, session, onNotApproved }: {
               onNewConversation={startNewConversation}
             />
 
-            <div className="lg:hidden border-b border-hairline-soft bg-surface-soft px-3 py-2">
+            <div className="lg:hidden border-b border-hairline-soft bg-surface-soft px-3 py-2 [@media(min-height:640px)]:shrink-0">
               <div className="grid grid-cols-2 rounded-full bg-secondary-bg p-1">
                 <ActionButton
                   onClick={() => setActivePanel('chat')}
@@ -1011,18 +1022,18 @@ function AssistantWorkspace({ userId, email, session, onNotApproved }: {
               </div>
             </div>
 
-            <div className="grid min-h-[calc(100vh-148px)] lg:grid-cols-[minmax(360px,38%)_minmax(0,62%)]">
-              <div className={`border-r border-hairline-soft ${activePanel === 'chat' ? 'block' : 'hidden'} lg:block`}>
+            <div className="grid min-h-[calc(100vh-148px)] lg:grid-cols-[minmax(360px,38%)_minmax(0,62%)] [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:flex-1 [@media(min-height:640px)]:overflow-hidden">
+              <div className={`border-r border-hairline-soft ${activePanel === 'chat' ? 'block' : 'hidden'} lg:block [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:overflow-hidden`}>
                 {chatPanel}
               </div>
-              <div className={`${activePanel === 'results' ? 'block' : 'hidden'} lg:block`}>
+              <div className={`${activePanel === 'results' ? 'block' : 'hidden'} lg:block [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:overflow-hidden`}>
                 {resultsPanel}
               </div>
             </div>
           </section>
         </div>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -1042,7 +1053,7 @@ function AssistantHeader({
   onNewConversation: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-hairline-soft bg-canvas px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-hairline-soft bg-canvas px-4 py-4 sm:flex-row sm:items-center sm:justify-between [@media(min-height:640px)]:shrink-0">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="scroll-mt-24 font-display text-[22px] font-bold text-ink sm:text-[26px]">
@@ -1210,7 +1221,7 @@ function ChatPanel({
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
-    <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-canvas">
+    <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-canvas [@media(min-height:640px)]:min-h-0">
       <div className="flex-1 overflow-y-auto p-4 sm:p-5">
         {messages.length === 0 ? (
           <div className="flex min-h-[420px] flex-col justify-center">
@@ -1258,7 +1269,10 @@ function ChatPanel({
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t border-hairline-soft bg-canvas p-3 sm:p-4">
+      {/* Composer block: capped and scrollable at locked sizes, so a reset line, an error
+          banner with retry, or a multi-line message can never push the send button out of
+          the panel (60% leaves at least 40% of the panel for the message history). */}
+      <div className="border-t border-hairline-soft bg-canvas p-3 sm:p-4 [@media(min-height:640px)]:max-h-[60%] [@media(min-height:640px)]:shrink-0 [@media(min-height:640px)]:overflow-y-auto">
         {resetReason && (
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <p role="status">{RESET_MESSAGES[resetReason]}</p>
@@ -1404,13 +1418,16 @@ function ResultsPanel({
   editor: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-surface-soft">
-      <div className="border-b border-hairline-soft bg-canvas p-4 sm:p-5">
+    // Below xl (one column: criteria, list, compare pane) the whole panel scrolls as one
+    // region, which leaves the list far more room than three stacked scroll areas on a
+    // phone. From xl the head is capped and each pane keeps its own scrollbar.
+    <div className="flex h-full min-h-[calc(100vh-194px)] flex-col bg-surface-soft [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:overflow-y-auto xl:[@media(min-height:640px)]:overflow-hidden">
+      <div className="border-b border-hairline-soft bg-canvas p-4 sm:p-5 [@media(min-height:640px)]:shrink-0 xl:[@media(min-height:640px)]:min-h-0 xl:[@media(min-height:640px)]:max-h-[65%] xl:[@media(min-height:640px)]:overflow-y-auto">
         {editorOpen ? editor : <CriteriaSummary rows={criteriaRows} searchMode={searchMode} onEdit={onOpenEditor} />}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="min-h-0 overflow-y-auto p-4 sm:p-5">
+      <div className="flex min-h-0 flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_320px] max-xl:[@media(min-height:640px)]:flex-none">
+        <section className="min-h-0 overflow-y-auto p-4 sm:p-5 max-xl:[@media(min-height:640px)]:shrink-0">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-[20px] font-bold text-ink">KOL đề xuất</h2>
@@ -1485,7 +1502,7 @@ function ResultsPanel({
           )}
         </section>
 
-        <aside id="kol-detail" className="border-t border-hairline-soft bg-canvas p-4 sm:p-5 xl:border-l xl:border-t-0">
+        <aside id="kol-detail" className="border-t border-hairline-soft bg-canvas p-4 sm:p-5 xl:border-l xl:border-t-0 [@media(min-height:640px)]:min-h-0 [@media(min-height:640px)]:overflow-y-auto max-xl:[@media(min-height:640px)]:shrink-0">
           <SelectedKolDetail kol={selectedKol} onSelect={onSelectKol} />
         </aside>
       </div>
